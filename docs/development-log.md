@@ -69,3 +69,7 @@ Created `docs/plan.md` with 14 phases (Phase 0 through Phase 13), including curr
 ## 2026-11-30 — Phase 0 test harness made repeatable with tracked evidence
 
 A rerun after committing the evidence log exposed a harness issue: the script wrote output directly into the tracked evidence file before checking whether the source working tree was clean. That caused a self-induced preflight failure (3 checks passed before the clean-tree check failed). The script now writes to a temporary run log and copies it into the evidence register only when `ARCHIVE_PHASE0_RESULTS=1` is set, after verification and cleanup. The README now documents the archive option. This preserves the source-cleanliness check for repeated runs.
+
+## 2026-11-30 — Final Phase 0 rerun passed on published baseline
+
+After correcting the test harness so its normal output uses a temporary log (and only archives to the tracked evidence file when requested), reran `ARCHIVE_PHASE0_RESULTS=1 corepack pnpm test:phase0` from the synchronized local checkout. The script cloned GitHub main at `2faa7cb7b3199473ac7708761e1e743fd27bd839`, then reported **20 passed, 0 failed**. The resulting log is archived at `docs/evidence/phase-0-test-results.log`. The isolated test database, volume, network, and API process were cleaned up. The existing local development PostgreSQL container remained healthy.

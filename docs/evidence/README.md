@@ -8,7 +8,7 @@ Do not commit secrets, live access tokens, personal messages, private emails, or
 
 | Evidence ID | Item                                              | Date / commit        | Location                                                 | What it proves                                    |
 | ----------- | ------------------------------------------------- | -------------------- | -------------------------------------------------------- | ------------------------------------------------- |
-| E-013       | Phase 0 automated clean-checkout verification log | 2026-11-30 / 0c59857 | `phase-0-test-results.log`                               | 20 foundation checks passed with 0 failures       |
+| E-013       | Phase 0 automated clean-checkout verification log | 2026-11-30 / 2faa7cb | `phase-0-test-results.log`                               | 20 foundation checks passed with 0 failures       |
 | E-014       | Initial PostgreSQL/Drizzle migration              | 2026-11-30 / 0c59857 | `../../packages/db/drizzle/0000_special_enchantress.sql` | Initial users table schema migration is committed |
 
 No standalone UI screenshots have been archived yet. Capture those when actual product screens and workflows are implemented.

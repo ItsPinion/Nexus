@@ -5,10 +5,10 @@ Record the exact command, environment, scope, result, and date. A successful bui
 ## Phase 0 — Full clean-checkout verification
 
 **Date:** 30 November 2026  
-**Command:** `corepack pnpm test:phase0`  
+**Command:** `ARCHIVE_PHASE0_RESULTS=1 corepack pnpm test:phase0`  
 **Script:** [`scripts/test-phase-0.sh`](../scripts/test-phase-0.sh)  
 **Evidence:** [`phase-0-test-results.log`](evidence/phase-0-test-results.log)  
-**Verified commit:** `0c59857cf7484de521a956d853f3683fa5483d07`  
+**Verified commit:** `2faa7cb7b3199473ac7708761e1e743fd27bd839`  
 **Result:** **20 passed, 0 failed.**
 
 ### Test environment

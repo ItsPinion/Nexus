@@ -42,7 +42,7 @@ This is the execution plan for the project. Follow phases in order unless a depe
 
 **Goal:** Establish a reproducible repository and a reliable record of project decisions and progress.
 
-**Status:** Complete on 30 November 2026. The Phase 0 verification script passed 20 checks with 0 failures against a fresh GitHub clone at commit `0c59857cf7484de521a956d853f3683fa5483d07`.
+**Status:** Complete on 30 November 2026. The Phase 0 verification script passed 20 checks with 0 failures against a fresh GitHub clone at commit `2faa7cb7b3199473ac7708761e1e743fd27bd839`.
 
 **Baseline already present:**
 
@@ -67,7 +67,7 @@ This is the execution plan for the project. Follow phases in order unless a depe
 
 **Exit criteria:** **Satisfied.** A clean GitHub checkout installed from the frozen lockfile, passed workspace checks and production builds, started an isolated PostgreSQL service, applied the committed Drizzle migration, verified the `users` table and migration metadata, served the Hono health endpoint, and completed the Socket.IO handshake. The test checkout remained clean.
 
-**Report evidence:** The full output is archived at [phase-0-test-results.log](evidence/phase-0-test-results.log). The script reported **20 passed, 0 failed** against commit `0c59857cf7484de521a956d853f3683fa5483d07`. Repository structure, commit history, Node.js/pnpm versions, Docker/PostgreSQL health, migration output, frontend/API builds, health response, and Socket.IO handshake are recorded there.
+**Report evidence:** The full output is archived at [phase-0-test-results.log](evidence/phase-0-test-results.log). The script reported **20 passed, 0 failed** against commit `2faa7cb7b3199473ac7708761e1e743fd27bd839`. Repository structure, commit history, Node.js/pnpm versions, Docker/PostgreSQL health, migration output, frontend/API builds, health response, and Socket.IO handshake are recorded there.
 
 ## Phase 1 — Requirements and design finalization
 

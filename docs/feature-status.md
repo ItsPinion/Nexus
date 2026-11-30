@@ -1,7 +1,7 @@
 # Feature and Implementation Status
 
 **Last verified:** 30 November 2026  
-**Verified repository commit:** `0c59857cf7484de521a956d853f3683fa5483d07`  
+**Verified repository commit:** `2faa7cb7b3199473ac7708761e1e743fd27bd839`  
 **Interpretation:** Implemented means code exists; verified means a check was run and passed. Planned product features are not complete.
 
 ## Project foundation
