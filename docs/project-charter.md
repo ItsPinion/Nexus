@@ -1,9 +1,10 @@
 # Project Charter — Nexus
 
-**Record date:** 30 November 2026  
-**Project name:** Nexus  
-**Project type:** Internship development project  
-**Reporting requirement:** A project report must be submitted to the user's academic department.  
+**Record date:** 30 November 2026
+**Project name:** Nexus
+**Working report title:** Nexus: Design and Development of a Unified Social Media Management and Real-Time Team Collaboration Web Application
+**Project type:** Internship development project
+**Reporting requirement:** A project report must be submitted to the user's academic department.
 **Project status:** Foundation scaffold; feature development is pending.
 
 ## 1. Project overview
@@ -33,9 +34,10 @@ This statement describes the intended product motivation; it is not a measured c
 
 - PostgreSQL is the selected application database; a separate MongoDB database is not planned.
 - No dedicated media or object-storage service will be used.
-- The initial social integration may use mock data until API credentials, permissions, and access constraints are confirmed.
+- Social workflows begin with a provider-neutral mock adapter; no live platform is selected for the MVP.
+- The first release supports text-only drafts/content and excludes media attachments, media URLs and media storage.
 - The initial architecture is a modular monolith in a pnpm monorepo.
-- End-to-end encryption requirements and protocol design remain subject to a separate security decision; transport security alone must not be described as E2EE.
+- The recommended MVP security baseline is TLS in transit and deployment-managed encryption at rest; E2EE is excluded from the first release.
 
 ## 5. Deliverables
 
@@ -45,6 +47,13 @@ This statement describes the intended product motivation; it is not a measured c
 
 Success criteria will be made measurable as features and acceptance tests are defined. No production-readiness, user-adoption, performance, security-audit, or third-party API-access claim is made at this stage.
 
-## 7. Internship metadata still required
+## 7. Internship metadata
 
-The internship organization, official internship title, reporting period, supervisor/mentor, department's report format, evaluation criteria, and submission deadline have not yet been recorded. See [internship report preparation](internship-report-preparation.md).
+- **Organization:** Codec Technologies
+- **Named supervisor/contact:** Dr. Anurag Shrivastava
+- **Internship designation:** Web Developer Intern
+- **Location and mode:** Pan India, Hybrid
+- **Period:** 01 July 2026 to 01 September 2026
+- **Reporting:** Assigned Project Head(s)
+
+These details were supplied by the developer. Confirm formal labels and spellings against the official internship communication before final submission. The department report format, evaluation criteria, submission deadline, and any mandatory project-title wording remain to be collected. See [internship report preparation](internship-report-preparation.md).

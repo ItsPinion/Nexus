@@ -11,7 +11,7 @@
 | FR-03 | A user can connect and disconnect supported social accounts.                   | Planned; provider access pending      |
 | FR-04 | The application can retrieve or ingest metrics for connected accounts.         | Planned                               |
 | FR-05 | The dashboard can display metric summaries and historical charts.              | Planned                               |
-| FR-06 | A user can create, edit, and save post drafts.                                 | Planned                               |
+| FR-06 | A user can create, edit, and save text-only post drafts.                        | Planned                               |
 | FR-07 | A user can schedule content for supported platforms.                           | Planned; provider constraints pending |
 | FR-08 | A user can publish content where the provider API permits it.                  | Planned; provider constraints pending |
 | FR-09 | Users can start and participate in one-to-one conversations.                   | Planned                               |
@@ -25,7 +25,7 @@
 
 | ID     | Quality attribute | Requirement                                                                                                                                   |
 | ------ | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| NFR-01 | Security          | Password hashing, authenticated and authorized access, safe secret handling, input validation, and secure transport in deployed environments. |
+| NFR-01 | Security          | Password hashing, authenticated and authorized access, safe secret handling, input validation, TLS in transit, and deployment-managed encryption at rest. |
 | NFR-02 | Privacy           | Social tokens and personal conversation data must not be exposed in logs or client-visible responses.                                         |
 | NFR-03 | Reliability       | Persisted messages and scheduled-post state must survive application restarts.                                                                |
 | NFR-04 | Consistency       | Message ordering, membership checks, and read-state updates must be handled deliberately.                                                     |
@@ -34,13 +34,13 @@
 | NFR-07 | Compatibility     | Define and test supported browsers and runtime versions before release.                                                                       |
 | NFR-08 | Observability     | Log relevant server events without logging credentials, access tokens, or message contents unnecessarily.                                     |
 
-## 3. Security and encryption clarification
+## 3. Security and encryption baseline
 
-The requested chat encryption feature needs a precise definition. TLS protects data in transit; encryption at rest protects stored data under the applicable storage model. Neither by itself provides end-to-end encryption. E2EE would require client-side cryptography, identity/key verification, key lifecycle management, and a reviewed protocol. The final implementation and report must use the exact security properties that are actually delivered.
+The recommended first-release baseline is TLS for network transport and deployment-managed encryption at rest for the production database/storage environment. These controls protect different layers and neither provides end-to-end encryption (E2EE). E2EE is excluded from the MVP. It may be reconsidered only after a threat model, identity/key verification design, key lifecycle, and reviewed protocol/library are approved. Do not claim E2EE based on HTTPS/TLS or database encryption. Password hashing and secret handling remain mandatory, separate controls.
 
-## 4. Media constraint
+## 4. Text-only content constraint
 
-Dedicated media storage is excluded. The application must not introduce an S3, Cloudinary, or equivalent object-storage dependency. Whether posts may reference externally hosted media URLs, or whether the first version is text-only, remains to be specified.
+The first release supports text-only post drafts and content. Do not accept image/video/file attachments or external media URLs. Do not add media upload, media proxy, S3, Cloudinary, or equivalent object-storage functionality. A future change requires explicit scope approval and a separate storage/security review.
 
 ## 5. Acceptance criteria
 

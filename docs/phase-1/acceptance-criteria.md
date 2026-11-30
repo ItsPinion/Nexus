@@ -74,7 +74,9 @@
 - **AC-FR-06-C:** Delete a draft; it is no longer presented as an active draft.
 - **AC-FR-06-D:** Reject invalid content or unsupported platform options with clear validation feedback.
 - **AC-FR-06-E:** Enforce ownership on read, update and delete.
-- **AC-FR-06-F:** Enforce the approved media policy; never upload or persist media binaries to a dedicated storage service.
+- **AC-FR-06-F:** Enforce the text-only policy; never upload or persist media binaries to a dedicated storage service.
+- **AC-FR-06-G:** Reject image, video, file-attachment and externally hosted media-URL fields in draft create/update requests.
+- **AC-FR-06-H:** Display and persist accepted post content as text only; do not fetch, proxy, embed or store external media.
 
 ### FR-07 — Content scheduling
 
@@ -190,4 +192,4 @@ These are proposed engineering gates. Numeric thresholds and formal test environ
 
 ## Scope and approval note
 
-All AC-FR and NFR criteria are **design/test specifications**. They become executable product tests as the corresponding phases implement each feature. The media policy, target platforms, final MVP priorities and encryption guarantee remain pending approval; tests touching those decisions must use mocks or remain blocked until the decision is made.
+All AC-FR and NFR criteria are **design/test specifications**. They become executable product tests as the corresponding phases implement each feature. The working MVP priorities, text-only media policy, provider-neutral mock strategy and TLS/at-rest security baseline are recorded as planning defaults. Project-head/department approval, live provider selection, deployment encryption verification and any future E2EE scope remain open; tests must not imply that planned features are already implemented.

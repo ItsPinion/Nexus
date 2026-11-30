@@ -2,7 +2,27 @@
 
 This file will be used to assemble the department submission report after implementation. It is a preparation outline, not the final report.
 
-## 1. Recommended report structure
+## 1. Recommended report title
+
+**Nexus: Design and Development of a Unified Social Media Management and Real-Time Team Collaboration Web Application**
+
+Use this as the working title unless Codec Technologies or the academic department requires different official wording.
+
+## 2. Internship details supplied by the developer
+
+| Field | Details |
+| --- | --- |
+| Organization | Codec Technologies |
+| Named supervisor/contact | Dr. Anurag Shrivastava |
+| Designation | Web Developer Intern |
+| Location | Pan India |
+| Mode | Hybrid |
+| Duration | 01 July 2026 to 01 September 2026 |
+| Reporting | Assigned Project Head(s) |
+
+These details were supplied directly by the developer. Check exact spellings, role labels and any required organization address/designation against the official internship communication before submitting the final report. Do not infer a designation for Dr. Anurag Shrivastava that has not been supplied.
+
+## 3. Recommended report structure
 
 1. Title page and institutional certificate pages (use the department's official template).
 2. Declaration, acknowledgement, and abstract.
@@ -18,31 +38,39 @@ This file will be used to assemble the department submission report after implem
 12. Conclusion and future scope.
 13. References and appendices: setup guide, selected API contracts, schema/ERD, screenshots, and relevant logs.
 
-## 2. Facts currently confirmed
+## 4. Facts currently recorded
 
 - Project name: Nexus.
-- It combines a social media management dashboard and a real-time chat application.
+- Working report title: **Nexus: Design and Development of a Unified Social Media Management and Real-Time Team Collaboration Web Application**.
+- Organization: Codec Technologies.
+- Named supervisor/contact: Dr. Anurag Shrivastava.
+- Internship designation: Web Developer Intern.
+- Location and mode: Pan India, Hybrid.
+- Internship dates: 01 July 2026 to 01 September 2026.
+- Reporting to: Assigned Project Head(s).
+- The project combines a social media management dashboard and a real-time chat application.
 - Selected stack: React, TypeScript, Vite, Hono, Node.js, PostgreSQL, Drizzle ORM, Socket.IO, Zod, Recharts, pnpm, and Docker Compose.
-- A dedicated media/object-storage service is excluded.
-- The user stated that this is an internship project and a report must be submitted to the academic department.
+- The first-release content policy is text-only; no media uploads or external media URLs.
+- Social workflows begin with mock providers; no live social platform is selected yet.
+- Recommended MVP prioritizes authentication, the app shell and persistent direct/group chat.
+- Recommended MVP security baseline is TLS in transit and deployment-managed encryption at rest; E2EE is excluded from the first release.
 
-## 3. Information to collect later
+## 5. Information still required
 
+- Official department report template, required page order, formatting rules, and submission deadline.
+- Whether the department or organization mandates different official project-title wording.
+- Any required organization address, supervisor designation, certificate wording, evaluation criteria, or signature format.
 - Exact student name as it must appear on the report, roll/registration number, official department and institution wording.
-- Internship organization name, address/profile, supervisor/mentor name and designation.
-- Internship start/end dates, duration, work mode, and assigned role.
-- Official project title approved by the organization/department.
-- Department report template, required page order, formatting rules, and submission deadline.
-- Approved objectives, weekly attendance/work records, supervisor feedback, and completion certificate if applicable.
+- Approved objectives and weekly attendance/work records, supervisor feedback, and completion certificate if applicable.
 - Which features were implemented personally, which tools/services were used, and any external contributions.
-- Actual deployment details, API approvals, test results, screenshots, and demonstration evidence.
+- Actual deployment details, provider API approvals, test results, screenshots, and demonstration evidence.
 
-Do not fill these fields from assumptions. Request or verify them when preparing the final report.
+Do not fill missing items from assumptions. Use the department's official template if one exists; otherwise the structure above is a reasonable fallback for an engineering internship report.
 
-## 4. Evidence expected
+## 6. Evidence expected
 
 Capture dated screenshots of meaningful UI states, terminal/build output, API responses, database/ERD diagrams, test runs, and the final application workflows. Each item should have a corresponding entry in the evidence register. Redact tokens, private messages, emails, and other personal data.
 
-## 5. Reporting integrity
+## 7. Reporting integrity
 
-The report must distinguish implemented features from planned features. Do not claim that live Instagram/X publishing, E2EE, production deployment, load testing, or security audits were completed unless there is direct evidence. Use exact dates, versions, screenshots, and test outcomes wherever possible.
+The report must distinguish implemented features from planned features. Do not claim that live social publishing, E2EE, production deployment, load testing, or security audits were completed unless there is direct evidence. Use exact dates, versions, screenshots, and test outcomes wherever possible.

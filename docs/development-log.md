@@ -85,3 +85,24 @@ After correcting the test harness so its normal output uses a temporary log (and
 **Verification:** Ran `ARCHIVE_PHASE1_RESULTS=1 corepack pnpm test:phase1` against commit `2996e77e7d2b61e828343a47745bad2130e9bfd3`. Result: **146 passed, 0 failed**. Evidence is archived at `docs/evidence/phase-1-design-test-results.log`.
 
 **Phase outcome:** Phase 0 remains complete. Phase 1 remains in progress because the official project title/internship metadata/department report requirements and the MVP, media, social-provider and encryption decisions have not yet been approved. Authentication, messaging, analytics, content management and publishing are still not implemented.
+
+
+## 2026-12-01 — Internship details and Phase 1 working decisions recorded
+
+**Report title:** Selected the working title “Nexus: Design and Development of a Unified Social Media Management and Real-Time Team Collaboration Web Application”. Department-mandated title wording, if any, remains to be checked.
+
+**Internship details supplied:** Recorded Codec Technologies, Dr. Anurag Shrivastava as the named supervisor/contact, Web Developer Intern, Pan India / Hybrid, 01 July 2026 to 01 September 2026, and reporting to assigned Project Head(s). Formal labels and spellings must be checked against the official internship communication before the final report. Added a recommended engineering internship report structure; the department template and deadline are still unknown.
+
+**Working product decisions:**
+
+- Recommended P0: authentication, application shell, persistent direct/group chat and core realtime behavior.
+- Recommended P1: mock social-account foundation, fixture-based analytics, text-only drafts and mock scheduling/publishing.
+- Live platform selection and real API integration deferred until account eligibility, developer permissions and test access are known.
+- Text-only content selected for the first release; no attachments, external media URLs, uploads or media storage.
+- Recommended MVP security baseline: TLS in transit plus deployment-managed encryption at rest. E2EE is excluded from the MVP; this is not a claim that the application already implements either control.
+
+**Files updated:** project charter, internship report preparation, Phase 1 scope, open decisions, acceptance criteria, requirements, decision log, plan, feature status and Phase 1 validator.
+
+**Verification:** Committed the design update as `669a003b1bca10d57d769bb14c40c708e053c744`. Ran `ARCHIVE_PHASE1_RESULTS=1 corepack pnpm test:phase1`; result **152 passed, 0 failed**. The test is a design/document validator only, not a runtime feature test. Evidence is stored in `docs/evidence/phase-1-design-test-results.log`.
+
+**Phase outcome:** Phase 1 remains in progress pending department format/deadline, project-head/department review, live-provider selection/access, production at-rest encryption verification and remaining role/data-governance decisions.

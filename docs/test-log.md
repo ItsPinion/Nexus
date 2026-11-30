@@ -108,4 +108,36 @@ This is a **design-artifact validation**, not a feature/runtime test. It verifie
 
 It does **not** execute registration, authentication, chat, social-provider requests, analytics calculations, drafts, scheduled publishing, or authorization behavior in the running application. Those product features remain planned. Their runtime tests belong to the phases that implement them.
 
-Phase 1 therefore remains **In progress**: the design baseline and validator pass, but scope priorities, media policy, target platforms, encryption guarantee, official internship metadata and department report requirements still need approval or verified input.
+At the time of this 30 November validation, the MVP, media, provider, encryption and internship/report inputs were still awaiting clarification. The 1 December follow-up below records the developer-supplied internship details and working defaults; formal department/project-head approval and remaining dependencies still keep Phase 1 in progress.
+
+
+## Phase 1 follow-up — developer inputs and working defaults
+
+**Date:** 1 December 2026
+**Command:** `ARCHIVE_PHASE1_RESULTS=1 corepack pnpm test:phase1`
+**Script:** [`scripts/test-phase-1.sh`](../scripts/test-phase-1.sh)
+**Evidence:** [`phase-1-design-test-results.log`](evidence/phase-1-design-test-results.log)
+**Tested commit:** `669a003b1bca10d57d769bb14c40c708e053c744`
+**Result:** **152 passed, 0 failed.**
+
+### Updated checks
+
+| Area | Checks | Result |
+| --- | ---: | --- |
+| Required Phase 1 design artifacts | 11 | Passed |
+| FR-01–FR-14 and acceptance-scenario mapping | 42 | Passed |
+| NFR-01–NFR-08 and acceptance-criteria mapping | 16 | Passed |
+| Scope, text-only media, provider-neutral mock strategy, encryption baseline and internship metadata | 15 | Passed |
+| Roles and authorization principles | 5 | Passed |
+| REST API contract | 10 | Passed |
+| Socket.IO event and authorization contract | 14 | Passed |
+| ERD entities, integrity and conceptual-model guardrails | 16 | Passed |
+| Architecture and use-case diagrams | 5 | Passed |
+| Risk register and documentation integrity | 18 | Passed |
+| **Total** | **152** | **152 passed, 0 failed** |
+
+### Interpretation
+
+The validator checks the presence and consistency of requirements, design artifacts, the working report title, internship details, the text-only content policy, the provider-neutral mock approach and the recommended TLS/at-rest security baseline. It does not execute product features, connect to social networks, verify a production database's at-rest encryption, or test message encryption.
+
+Phase 1 remains **In progress**. The department report template/deadline and formal project-head/department approval remain open; exact live social platforms and API permissions are deferred; at-rest encryption must be verified in the eventual deployment; and E2EE is excluded from the MVP.

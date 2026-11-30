@@ -73,28 +73,28 @@ This is the execution plan for the project. Follow phases in order unless a depe
 
 **Goal:** Turn the initial concept into a bounded, testable specification before implementing product features.
 
-**Status:** Draft design baseline prepared on 30 November 2026. The Phase 1 design-artifact validator reports **146 passed, 0 failed**. This validates documentation coverage and consistency only; it does not test runtime feature behavior. Phase 1 remains in progress because scope/media/provider/encryption decisions and official internship/department inputs are awaiting confirmation.
+**Status:** Design baseline prepared and updated on 1 December 2026. The Phase 1 design-artifact validator previously reported **146 passed, 0 failed**; it validates documentation coverage and consistency only, not runtime feature behavior. The working report title, internship details, recommended MVP order, text-only content policy, provider-neutral mock strategy and TLS/at-rest security baseline are now recorded. Phase 1 remains in progress because the department template/deadline, formal project-head/department approval, some role/governance decisions, live provider selection/access and deployment encryption verification are still pending.
 
 **Design artifacts:** [Phase 1 index](phase-1/README.md), [acceptance criteria](phase-1/acceptance-criteria.md), [proposed scope](phase-1/proposed-scope.md), [roles and permissions](phase-1/roles-permissions.md), [ER model](phase-1/data-model.md), [architecture diagram](phase-1/architecture.mmd), [REST API contract](phase-1/api-contract.md), [Socket.IO contract](phase-1/socket-contract.md), [use cases](phase-1/use-cases.mmd), [risk register](phase-1/risk-register.md), and [open decisions](phase-1/open-decisions.md).
 
 **Tasks:**
 
-- [ ] Confirm the exact project title to use on internship and department documents.
-- [ ] Confirm the department's report format, expected chapters, formatting rules, and deadline.
-- [ ] Record internship organization, role, supervisor, and internship dates when verified.
-- [x] Draft MVP priorities versus optional features; stakeholder approval remains pending.
+- [x] Select a working report title: Nexus: Design and Development of a Unified Social Media Management and Real-Time Team Collaboration Web Application. Department-required wording remains to be checked.
+- [ ] Obtain the department's report format, expected chapters, formatting rules, and deadline.
+- [x] Record the supplied internship organization, designation, named supervisor/contact, location/mode, reporting line and dates in the report-preparation notes; verify formal labels against official records before submission.
+- [x] Select a recommended working MVP order: authentication/application shell/direct and group chat first; mock social workflows second; live integrations later. Project-head sign-off remains pending.
 - [x] Draft user roles and permission matrix; detailed admin/group governance remains pending approval.
 - [x] Draft functional and non-functional acceptance criteria for FR-01 through FR-14 and NFR-01 through NFR-08.
-- [ ] Decide whether the first release supports text-only posts or externally hosted media URLs. Dedicated media storage remains excluded.
-- [ ] Confirm target social platforms, account types, permissions and live API access prerequisites.
-- [ ] Approve the required chat encryption guarantee: transport security, encryption at rest and/or end-to-end encryption.
+- [x] Select text-only posts/drafts for the first release. No attachments, external media URLs or dedicated media storage.
+- [x] Select provider-neutral adapters and mock social accounts/data for the MVP; live platform selection, permissions and API access remain deferred.
+- [x] Record the recommended security baseline: TLS in transit and deployment-managed encryption at rest; E2EE is excluded from the MVP. Verify the production deployment before making at-rest claims.
 - [x] Draft the initial ER diagram, relationships, constraints, index recommendations and retention questions; final data decisions remain pending.
 - [x] Draft REST API conventions and Socket.IO event contracts.
 - [x] Record initial risks, assumptions, dependencies and out-of-scope items.
 
-**Deliverables:** Draft scope and backlog, acceptance criteria, role/permission matrix, ER diagram, API outline, realtime event outline, use-case diagram, risk register, open-decision register and updated decision log. Final approval is pending.
+**Deliverables:** Recommended MVP scope and backlog, acceptance criteria, role/permission matrix, ER diagram, API outline, realtime event outline, use-case diagram, risk register, open-decision register, internship metadata and updated decision log. Department template and formal stakeholder approval remain pending.
 
-**Exit criteria:** The design validator confirms that every declared functional requirement has at least one acceptance scenario, non-functional criteria are present, and important unresolved decisions are explicitly recorded. **The design-artifact checks pass; formal Phase 1 exit is still pending** until the MVP/scope and outstanding stakeholder-dependent decisions are reviewed and the official internship/department inputs are recorded.
+**Exit criteria:** The design validator confirms that every declared functional requirement has at least one acceptance scenario, non-functional criteria are present, and important unresolved decisions are explicitly recorded. **Formal Phase 1 exit remains pending** until the project-head/department reviews the working scope and security/media defaults, the department report format/deadline are known, and the remaining stakeholder-dependent decisions are closed.
 
 **Report evidence:** [Phase 1 design test report](evidence/phase-1-design-test-results.log), acceptance matrix, role/permission matrix, ER diagram, REST/socket contracts, use-case flowchart and risk register.
 

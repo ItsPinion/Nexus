@@ -1,5 +1,5 @@
 NEXUS PHASE 1 DESIGN VALIDATION
-Started: 2026-11-30T23:57:20+05:30
+Started: 2026-12-01T00:21:23+05:30
 Repository: /home/prottoy/Documents/Github/Nexus
 
 PASS: Required artifact exists: docs/phase-1/README.md
@@ -74,8 +74,14 @@ PASS: Acceptance criterion exists for NFR-08
 PASS: Scope proposal defines priority levels
 PASS: Proposed scope is not misrepresented as approved
 PASS: No-media-storage constraint is explicit
-PASS: Candidate social providers are clearly identified as candidates
+PASS: Social MVP uses a provider-neutral mock strategy
 PASS: Encryption claims are bounded
+PASS: Text-only media policy is explicit
+PASS: MVP transport-encryption baseline is explicit
+PASS: Working project/report title is recorded
+PASS: Internship organization is recorded
+PASS: Internship dates are recorded
+PASS: Internship designation is recorded
 PASS: Department format is tracked as an open decision
 PASS: Internship metadata is tracked as an open decision
 PASS: Provider selection is tracked as an open decision
@@ -151,5 +157,5 @@ PASS: Documentation distinguishes design from implementation
 
 All Phase 1 design-artifact checks passed. This is not a runtime feature test.
 
-Phase 1 design test summary: 146 passed, 0 failed.
-Tested repository commit: 2996e77e7d2b61e828343a47745bad2130e9bfd3
+Phase 1 design test summary: 152 passed, 0 failed.
+Tested repository commit: 669a003b1bca10d57d769bb14c40c708e053c744

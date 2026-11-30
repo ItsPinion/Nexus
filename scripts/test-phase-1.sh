@@ -91,10 +91,16 @@ done
 
 # Scope, boundaries and outstanding decisions must be explicit.
 check_contains "$DOCS/proposed-scope.md" "P0" "Scope proposal defines priority levels"
-check_contains "$DOCS/proposed-scope.md" "Pending approval" "Proposed scope is not misrepresented as approved"
+check_contains "$DOCS/proposed-scope.md" "approval remains pending" "Proposed scope is not misrepresented as approved"
 check_contains "$DOCS/proposed-scope.md" "No dedicated media/object-storage service" "No-media-storage constraint is explicit"
-check_contains "$DOCS/proposed-scope.md" "X and Instagram" "Candidate social providers are clearly identified as candidates"
+check_contains "$DOCS/proposed-scope.md" "provider-neutral adapter" "Social MVP uses a provider-neutral mock strategy"
 check_contains "$DOCS/proposed-scope.md" "E2EE" "Encryption claims are bounded"
+check_contains "$DOCS/proposed-scope.md" "Text-only" "Text-only media policy is explicit"
+check_contains "$DOCS/proposed-scope.md" "TLS in transit" "MVP transport-encryption baseline is explicit"
+check_contains "$ROOT/docs/internship-report-preparation.md" "Nexus: Design and Development of a Unified Social Media Management" "Working project/report title is recorded"
+check_contains "$ROOT/docs/internship-report-preparation.md" "Codec Technologies" "Internship organization is recorded"
+check_contains "$ROOT/docs/internship-report-preparation.md" "01 July 2026 to 01 September 2026" "Internship dates are recorded"
+check_contains "$ROOT/docs/internship-report-preparation.md" "Web Developer Intern" "Internship designation is recorded"
 check_contains "$DOCS/open-decisions.md" "Department report template" "Department format is tracked as an open decision"
 check_contains "$DOCS/open-decisions.md" "Internship organization and role" "Internship metadata is tracked as an open decision"
 check_contains "$DOCS/open-decisions.md" "Target social platforms" "Provider selection is tracked as an open decision"

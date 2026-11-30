@@ -1,6 +1,6 @@
 # Feature and Implementation Status
 
-**Last verified:** 30 November 2026
+**Last verified:** 1 December 2026 (Phase 1 documentation update; product features remain unimplemented)
 **Verified Phase 0 repository commit:** `79fff6e5dadcb7f3672457d3477ba85bf1639b88`
 **Interpretation:** Implemented means code exists; verified means a check was run and passed. Planned product features are not complete.
 
@@ -30,15 +30,15 @@
 | Social account connection       | Planned        | OAuth/provider adapter not implemented                       |
 | Social metric ingestion         | Planned        | Mock provider and normalization still needed                 |
 | Analytics charts                | Planned        | Recharts dependency exists; dashboard charts not implemented |
-| Post drafts                     | Planned        | Not implemented                                              |
-| Post publishing                 | Planned        | Provider capability and media policy need definition         |
-| Post scheduling                 | Planned        | Worker, retry, timezone, and idempotency design required     |
+| Post drafts                     | Planned        | Text-only policy selected; create/edit/delete workflows not implemented |
+| Post publishing                 | Planned        | Mock-provider workflow first; live platform/API access deferred |
+| Post scheduling                 | Planned        | Mock publishing first; worker, retry, timezone and idempotency implementation required |
 | One-to-one chat                 | Planned        | No persisted messaging workflow yet                          |
 | Group chat                      | Planned        | No conversation membership workflow yet                      |
 | Message delivery/read receipts  | Planned        | Not implemented                                              |
 | Online presence                 | Planned        | Not implemented                                              |
-| Message encryption              | Pending design | Must define transport, at-rest, or end-to-end guarantees     |
-| Media/object storage            | Excluded       | No dedicated storage service will be added                   |
+| Message encryption              | Design baseline | TLS + deployment-managed at-rest protection recommended; no E2EE in MVP; implementation/deployment not verified |
+| Media/object storage            | Excluded       | Text-only MVP; no attachments, media URLs or dedicated storage |
 
 ## Current limitations
 
@@ -52,13 +52,13 @@ Update this table whenever a feature changes state, and link relevant tests and 
 
 | Area                            | Current state                                                                 | Verification                                                    |
 | ------------------------------- | ----------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| Proposed MVP priority           | Draft P0/P1/P2 proposal; approval pending                                     | Included in Phase 1 design validator                            |
+| Proposed MVP priority           | Recommended working order recorded; project-head/department sign-off pending | Included in updated Phase 1 design validator                    |
 | FR-01–FR-14 acceptance criteria | Draft acceptance scenarios documented                                         | All 14 requirement mappings passed the Phase 1 validator        |
 | NFR-01–NFR-08 criteria          | Draft non-functional gates documented                                         | All 8 criteria passed the Phase 1 validator                     |
 | Roles and permissions           | Draft user/admin matrix; detailed policy pending approval                     | Role, default-deny, ownership and membership checks passed      |
 | REST API contract               | Draft route inventory, response envelope and status conventions               | API contract checks passed                                      |
 | Socket.IO event contract        | Draft handshake, rooms, events, acknowledgements and authorization rules      | Realtime contract checks passed                                 |
 | ER model                        | Conceptual 12-entity ERD; only users is implemented in the application schema | ERD artifact checks passed; no new feature tables were migrated |
-| Risks and open decisions        | Initial 16-item risk register and 17-item decision register                   | Register coverage checks passed                                 |
+| Risks and open decisions        | Initial 16-item risk register and 17-item decision register; internship details and working defaults recorded | Updated register coverage checks passed                         |
 
 **Important:** Passing Phase 1 design checks does not change product-feature states above. Authentication, chat, social analytics, posts and scheduling remain planned until implemented and runtime-tested.
