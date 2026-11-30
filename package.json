@@ -15,7 +15,8 @@
     "db:generate": "corepack pnpm --filter @nexus/db db:generate",
     "db:migrate": "corepack pnpm --filter @nexus/db db:migrate",
     "db:studio": "corepack pnpm --filter @nexus/db db:studio",
-    "test:phase0": "bash scripts/test-phase-0.sh"
+    "test:phase0": "bash scripts/test-phase-0.sh",
+    "test:phase1": "bash scripts/test-phase-1.sh"
   },
   "devDependencies": {
     "prettier": "^3.6.0",

@@ -1,0 +1,32 @@
+flowchart LR
+    User[Authenticated User]
+    Admin[Admin]
+    Identity((Register / sign in / manage profile))
+    Social((Connect supported social account))
+    Analytics((View social analytics))
+    Drafts((Create and manage drafts))
+    Schedule((Schedule / publish supported post))
+    Direct((Start direct conversation))
+    Group((Create / manage group))
+    Chat((Send and view messages))
+    Presence((View presence and read state))
+    Notify((View notifications and unread count))
+    Ops((Manage approved operational settings))
+
+    User --> Identity
+    User --> Social
+    User --> Analytics
+    User --> Drafts
+    User --> Schedule
+    User --> Direct
+    User --> Group
+    User --> Chat
+    User --> Presence
+    User --> Notify
+    Admin --> Identity
+    Admin --> Ops
+    Admin --> Group
+    Admin --> Notify
+
+    Social -. "provider capability / access pending" .-> Analytics
+    Social -. "provider capability / access pending" .-> Schedule

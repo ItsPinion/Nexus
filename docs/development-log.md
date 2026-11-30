@@ -73,3 +73,15 @@ A rerun after committing the evidence log exposed a harness issue: the script wr
 ## 2026-11-30 — Final Phase 0 rerun passed on published baseline
 
 After correcting the test harness so its normal output uses a temporary log (and only archives to the tracked evidence file when requested), reran `ARCHIVE_PHASE0_RESULTS=1 corepack pnpm test:phase0` from the synchronized local checkout. The script cloned GitHub main at `2faa7cb7b3199473ac7708761e1e743fd27bd839`, then reported **20 passed, 0 failed**. The resulting log is archived at `docs/evidence/phase-0-test-results.log`. The isolated test database, volume, network, and API process were cleaned up. The existing local development PostgreSQL container remained healthy.
+
+## 2026-11-30 — Phase 0 reverified and Phase 1 design baseline prepared
+
+**Phase 0 rerun:** Executed `ARCHIVE_PHASE0_RESULTS=1 corepack pnpm test:phase0` against the synchronized GitHub commit `79fff6e5dadcb7f3672457d3477ba85bf1639b88`. The fresh-clone suite again reported **20 passed, 0 failed**. It reinstalled from the frozen lockfile, type-checked all workspaces, built frontend/API, applied the initial Drizzle migration in an isolated PostgreSQL service, verified the users/migration tables, and checked Hono health plus Socket.IO polling handshake. Test resources were removed; the existing local PostgreSQL development service remained available.
+
+**Phase 1 artifacts created:** Added `docs/phase-1/` with a proposed priority/scope baseline, acceptance scenarios for FR-01 through FR-14, criteria for NFR-01 through NFR-08, role/permission matrix, REST API contract, Socket.IO event contract, conceptual 12-entity ER diagram, architecture diagram, use-case diagram, risk register and open-decision register. Added numbered NFR entries to the master requirements and linked the design package from the project documentation.
+
+**Automation:** Added `scripts/test-phase-1.sh` and `corepack pnpm test:phase1`. The validator checks the completeness and cross-references of the design artifacts. It does not exercise application features.
+
+**Verification:** Ran `ARCHIVE_PHASE1_RESULTS=1 corepack pnpm test:phase1` against commit `2996e77e7d2b61e828343a47745bad2130e9bfd3`. Result: **146 passed, 0 failed**. Evidence is archived at `docs/evidence/phase-1-design-test-results.log`.
+
+**Phase outcome:** Phase 0 remains complete. Phase 1 remains in progress because the official project title/internship metadata/department report requirements and the MVP, media, social-provider and encryption decisions have not yet been approved. Authentication, messaging, analytics, content management and publishing are still not implemented.

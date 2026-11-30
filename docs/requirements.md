@@ -1,6 +1,6 @@
 # Requirements Specification — Nexus
 
-**Status:** Initial requirements baseline; details and acceptance criteria will be refined during development.
+**Status:** Draft requirements baseline. Per-requirement draft acceptance criteria are documented in [Phase 1 acceptance criteria](phase-1/acceptance-criteria.md). The criteria define future feature tests; they do not mean those features are implemented.
 
 ## 1. Functional requirements
 
@@ -23,14 +23,16 @@
 
 ## 2. Non-functional requirements
 
-- **Security:** password hashing, authenticated and authorized access, safe secret handling, input validation, and secure transport in deployed environments.
-- **Privacy:** social tokens and personal conversation data must not be exposed in logs or client-visible responses.
-- **Reliability:** persisted messages and scheduled-post state must survive application restarts.
-- **Consistency:** message ordering, membership checks, and read-state updates must be handled deliberately.
-- **Maintainability:** use feature-oriented modules, shared types/schemas, and documented database migrations.
-- **Usability:** provide clear loading, empty, success, and error states; support common desktop and mobile viewports.
-- **Compatibility:** define and test supported browsers and runtime versions before release.
-- **Observability:** log relevant server events without logging credentials, access tokens, or message contents unnecessarily.
+| ID     | Quality attribute | Requirement                                                                                                                                   |
+| ------ | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| NFR-01 | Security          | Password hashing, authenticated and authorized access, safe secret handling, input validation, and secure transport in deployed environments. |
+| NFR-02 | Privacy           | Social tokens and personal conversation data must not be exposed in logs or client-visible responses.                                         |
+| NFR-03 | Reliability       | Persisted messages and scheduled-post state must survive application restarts.                                                                |
+| NFR-04 | Consistency       | Message ordering, membership checks, and read-state updates must be handled deliberately.                                                     |
+| NFR-05 | Maintainability   | Use feature-oriented modules, shared types/schemas, and documented database migrations.                                                       |
+| NFR-06 | Usability         | Provide clear loading, empty, success, and error states; support common desktop and mobile viewports.                                         |
+| NFR-07 | Compatibility     | Define and test supported browsers and runtime versions before release.                                                                       |
+| NFR-08 | Observability     | Log relevant server events without logging credentials, access tokens, or message contents unnecessarily.                                     |
 
 ## 3. Security and encryption clarification
 
@@ -42,4 +44,4 @@ Dedicated media storage is excluded. The application must not introduce an S3, C
 
 ## 5. Acceptance criteria
 
-Acceptance criteria will be added per requirement when each feature is designed. A requirement is not complete merely because a screen exists; it must have a verifiable behavior and a recorded test result.
+Acceptance criteria for FR-01 through FR-14 and NFR-01 through NFR-08 have been drafted in [Phase 1 acceptance criteria](phase-1/acceptance-criteria.md). The Phase 1 validator checks that each declared requirement has a design-level scenario. A requirement is not implemented or passed merely because its acceptance scenario exists; runtime tests must be added when the corresponding feature is built.

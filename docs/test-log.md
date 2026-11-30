@@ -4,11 +4,11 @@ Record the exact command, environment, scope, result, and date. A successful bui
 
 ## Phase 0 — Full clean-checkout verification
 
-**Date:** 30 November 2026  
-**Command:** `ARCHIVE_PHASE0_RESULTS=1 corepack pnpm test:phase0`  
-**Script:** [`scripts/test-phase-0.sh`](../scripts/test-phase-0.sh)  
-**Evidence:** [`phase-0-test-results.log`](evidence/phase-0-test-results.log)  
-**Verified commit:** `2faa7cb7b3199473ac7708761e1e743fd27bd839`  
+**Date:** 30 November 2026
+**Command:** `ARCHIVE_PHASE0_RESULTS=1 corepack pnpm test:phase0`
+**Script:** [`scripts/test-phase-0.sh`](../scripts/test-phase-0.sh)
+**Evidence:** [`phase-0-test-results.log`](evidence/phase-0-test-results.log)
+**Verified commit:** `79fff6e5dadcb7f3672457d3477ba85bf1639b88`
 **Result:** **20 passed, 0 failed.**
 
 ### Test environment
@@ -76,3 +76,36 @@ The script cloned the published GitHub branch into a temporary directory. It cre
 | YYYY-MM-DD |                   |             |                  |                 |               | Pending |          |
 
 Never mark a test as passed without recording what was run and what was observed.
+
+## Phase 1 — Requirements and design artifact validation
+
+**Date:** 30 November 2026
+**Command:** `ARCHIVE_PHASE1_RESULTS=1 corepack pnpm test:phase1`
+**Script:** [`scripts/test-phase-1.sh`](../scripts/test-phase-1.sh)
+**Evidence:** [`phase-1-design-test-results.log`](evidence/phase-1-design-test-results.log)
+**Tested commit:** `2996e77e7d2b61e828343a47745bad2130e9bfd3`
+**Result:** **146 passed, 0 failed.**
+
+### What the validator checks
+
+| Area                                                                                                  |  Checks | Result                   |
+| ----------------------------------------------------------------------------------------------------- | ------: | ------------------------ |
+| Required Phase 1 design artifacts                                                                     |      11 | Passed                   |
+| Master FR-01–FR-14 and acceptance-section/scenario mapping                                            |      42 | Passed                   |
+| Master NFR-01–NFR-08 and acceptance-criteria mapping                                                  |      16 | Passed                   |
+| Proposed priorities, pending status, media/provider/encryption constraints and open-decision coverage |       9 | Passed                   |
+| User/admin roles and authorization principles                                                         |       5 | Passed                   |
+| REST API base path, route inventory, status conventions, response correlation and idempotency         |      10 | Passed                   |
+| Socket.IO event inventory, handshake, persist-before-ack and authorization principles                 |      14 | Passed                   |
+| ERD presence, 12 entities, integrity/retention and conceptual-model status                            |      16 | Passed                   |
+| Architecture diagram and use-case diagram presence                                                    |       5 | Passed                   |
+| Risk register R-01–R-16, ownership and implementation/design distinction                              |      18 | Passed                   |
+| **Total**                                                                                             | **146** | **146 passed, 0 failed** |
+
+### Interpretation and limitations
+
+This is a **design-artifact validation**, not a feature/runtime test. It verifies that every declared functional requirement has a draft acceptance section and scenario, all eight non-functional requirements are numbered and mapped to acceptance criteria, and the proposed design documents contain the expected coverage.
+
+It does **not** execute registration, authentication, chat, social-provider requests, analytics calculations, drafts, scheduled publishing, or authorization behavior in the running application. Those product features remain planned. Their runtime tests belong to the phases that implement them.
+
+Phase 1 therefore remains **In progress**: the design baseline and validator pass, but scope priorities, media policy, target platforms, encryption guarantee, official internship metadata and department report requirements still need approval or verified input.

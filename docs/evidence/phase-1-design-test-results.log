@@ -1,0 +1,155 @@
+NEXUS PHASE 1 DESIGN VALIDATION
+Started: 2026-11-30T23:57:20+05:30
+Repository: /home/prottoy/Documents/Github/Nexus
+
+PASS: Required artifact exists: docs/phase-1/README.md
+PASS: Required artifact exists: docs/phase-1/proposed-scope.md
+PASS: Required artifact exists: docs/phase-1/acceptance-criteria.md
+PASS: Required artifact exists: docs/phase-1/roles-permissions.md
+PASS: Required artifact exists: docs/phase-1/api-contract.md
+PASS: Required artifact exists: docs/phase-1/socket-contract.md
+PASS: Required artifact exists: docs/phase-1/data-model.md
+PASS: Required artifact exists: docs/phase-1/architecture.mmd
+PASS: Required artifact exists: docs/phase-1/use-cases.mmd
+PASS: Required artifact exists: docs/phase-1/risk-register.md
+PASS: Required artifact exists: docs/phase-1/open-decisions.md
+PASS: Master requirement FR-01 is declared
+PASS: Acceptance section exists for FR-01
+PASS: At least one test scenario exists for FR-01
+PASS: Master requirement FR-02 is declared
+PASS: Acceptance section exists for FR-02
+PASS: At least one test scenario exists for FR-02
+PASS: Master requirement FR-03 is declared
+PASS: Acceptance section exists for FR-03
+PASS: At least one test scenario exists for FR-03
+PASS: Master requirement FR-04 is declared
+PASS: Acceptance section exists for FR-04
+PASS: At least one test scenario exists for FR-04
+PASS: Master requirement FR-05 is declared
+PASS: Acceptance section exists for FR-05
+PASS: At least one test scenario exists for FR-05
+PASS: Master requirement FR-06 is declared
+PASS: Acceptance section exists for FR-06
+PASS: At least one test scenario exists for FR-06
+PASS: Master requirement FR-07 is declared
+PASS: Acceptance section exists for FR-07
+PASS: At least one test scenario exists for FR-07
+PASS: Master requirement FR-08 is declared
+PASS: Acceptance section exists for FR-08
+PASS: At least one test scenario exists for FR-08
+PASS: Master requirement FR-09 is declared
+PASS: Acceptance section exists for FR-09
+PASS: At least one test scenario exists for FR-09
+PASS: Master requirement FR-10 is declared
+PASS: Acceptance section exists for FR-10
+PASS: At least one test scenario exists for FR-10
+PASS: Master requirement FR-11 is declared
+PASS: Acceptance section exists for FR-11
+PASS: At least one test scenario exists for FR-11
+PASS: Master requirement FR-12 is declared
+PASS: Acceptance section exists for FR-12
+PASS: At least one test scenario exists for FR-12
+PASS: Master requirement FR-13 is declared
+PASS: Acceptance section exists for FR-13
+PASS: At least one test scenario exists for FR-13
+PASS: Master requirement FR-14 is declared
+PASS: Acceptance section exists for FR-14
+PASS: At least one test scenario exists for FR-14
+PASS: Master non-functional requirement NFR-01 is declared
+PASS: Acceptance criterion exists for NFR-01
+PASS: Master non-functional requirement NFR-02 is declared
+PASS: Acceptance criterion exists for NFR-02
+PASS: Master non-functional requirement NFR-03 is declared
+PASS: Acceptance criterion exists for NFR-03
+PASS: Master non-functional requirement NFR-04 is declared
+PASS: Acceptance criterion exists for NFR-04
+PASS: Master non-functional requirement NFR-05 is declared
+PASS: Acceptance criterion exists for NFR-05
+PASS: Master non-functional requirement NFR-06 is declared
+PASS: Acceptance criterion exists for NFR-06
+PASS: Master non-functional requirement NFR-07 is declared
+PASS: Acceptance criterion exists for NFR-07
+PASS: Master non-functional requirement NFR-08 is declared
+PASS: Acceptance criterion exists for NFR-08
+PASS: Scope proposal defines priority levels
+PASS: Proposed scope is not misrepresented as approved
+PASS: No-media-storage constraint is explicit
+PASS: Candidate social providers are clearly identified as candidates
+PASS: Encryption claims are bounded
+PASS: Department format is tracked as an open decision
+PASS: Internship metadata is tracked as an open decision
+PASS: Provider selection is tracked as an open decision
+PASS: Encryption policy is tracked as an open decision
+PASS: User role is documented
+PASS: Admin role is documented
+PASS: Authorization defaults to deny
+PASS: Conversation membership authorization is defined
+PASS: Provider-token secrecy is specified
+PASS: API base path is documented
+PASS: Registration endpoint is specified
+PASS: Login endpoint is specified
+PASS: Current-user profile endpoint is specified
+PASS: Message history endpoint is specified
+PASS: Unauthenticated response convention is documented
+PASS: Forbidden response convention is documented
+PASS: Conflict response convention is documented
+PASS: Request correlation ID is part of response envelope
+PASS: Idempotency/concurrency policy is documented
+PASS: Socket.IO event documented: conversation:join
+PASS: Socket.IO event documented: message:send
+PASS: Socket.IO event documented: message:read
+PASS: Socket.IO event documented: typing:start
+PASS: Socket.IO event documented: typing:stop
+PASS: Socket.IO event documented: presence:subscribe
+PASS: Socket.IO event documented: message:new
+PASS: Socket.IO event documented: message:receipt
+PASS: Socket.IO event documented: conversation:typing
+PASS: Socket.IO event documented: presence:changed
+PASS: Socket.IO event documented: notification:new
+PASS: Socket handshake authentication is specified
+PASS: Messages must persist before success acknowledgement
+PASS: Every socket event requires server-side authorization
+PASS: ER diagram is included
+PASS: ER diagram defines USERS
+PASS: ER diagram defines SESSIONS
+PASS: ER diagram defines SOCIAL_ACCOUNTS
+PASS: ER diagram defines METRIC_SNAPSHOTS
+PASS: ER diagram defines POSTS
+PASS: ER diagram defines POST_TARGETS
+PASS: ER diagram defines SCHEDULED_JOBS
+PASS: ER diagram defines CONVERSATIONS
+PASS: ER diagram defines CONVERSATION_MEMBERS
+PASS: ER diagram defines MESSAGES
+PASS: ER diagram defines MESSAGE_RECEIPTS
+PASS: ER diagram defines NOTIFICATIONS
+PASS: Message deduplication constraint is documented
+PASS: Deletion/retention concerns are documented
+PASS: Conceptual model is not misrepresented as an implemented schema
+PASS: Architecture diagram source exists
+PASS: Architecture identifies Hono as HTTP framework
+PASS: Architecture identifies Socket.IO realtime gateway
+PASS: Architecture identifies PostgreSQL
+PASS: Use-case flowchart source exists
+PASS: Risk entry R-01 exists
+PASS: Risk entry R-02 exists
+PASS: Risk entry R-03 exists
+PASS: Risk entry R-04 exists
+PASS: Risk entry R-05 exists
+PASS: Risk entry R-06 exists
+PASS: Risk entry R-07 exists
+PASS: Risk entry R-08 exists
+PASS: Risk entry R-09 exists
+PASS: Risk entry R-10 exists
+PASS: Risk entry R-11 exists
+PASS: Risk entry R-12 exists
+PASS: Risk entry R-13 exists
+PASS: Risk entry R-14 exists
+PASS: Risk entry R-15 exists
+PASS: Risk entry R-16 exists
+PASS: Risk ownership is assigned by role
+PASS: Documentation distinguishes design from implementation
+
+All Phase 1 design-artifact checks passed. This is not a runtime feature test.
+
+Phase 1 design test summary: 146 passed, 0 failed.
+Tested repository commit: 2996e77e7d2b61e828343a47745bad2130e9bfd3

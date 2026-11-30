@@ -1,5 +1,5 @@
 NEXUS PHASE 0 VERIFICATION
-Started: 2026-11-30T23:40:46+05:30
+Started: 2026-11-30T23:46:18+05:30
 Source: /home/prottoy/Documents/Github/Nexus
 
 === Required command-line tools are available ===
@@ -17,14 +17,14 @@ PASS: pnpm workspace toolchain
 === Source Git working tree is clean ===
 
 PASS: Source Git working tree is clean
-PASS: GitHub origin/main is synchronized at 2faa7cb7b3199473ac7708761e1e743fd27bd839
+PASS: GitHub origin/main is synchronized at 79fff6e5dadcb7f3672457d3477ba85bf1639b88
 
 === Clone a clean checkout from GitHub ===
-PASS: Clean GitHub checkout at 2faa7cb7b3199473ac7708761e1e743fd27bd839
+PASS: Clean GitHub checkout at 79fff6e5dadcb7f3672457d3477ba85bf1639b88
 
 === Install dependencies from the frozen lockfile ===
 Scope: all 5 workspace projects
-(node:305542) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+(node:310882) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
 (Use `node --trace-deprecation ...` to show where the warning was created)
 Lockfile is up to date, resolution step is skipped
 Progress: resolved 1, reused 0, downloaded 0, added 0
@@ -39,14 +39,14 @@ devDependencies:
 The following dependencies have build scripts that were ignored: esbuild
 To allow the execution of build scripts for these packages, add their names to "pnpm.onlyBuiltDependencies" in your "package.json", then run "pnpm rebuild"
 
-Done in 1.1s
+Done in 1s
 
 PASS: Install dependencies from the frozen lockfile
 
 === Workspace TypeScript checks ===
 Scope: 4 of 5 workspace projects
-apps/web typecheck$ tsc --noEmit
 packages/db typecheck$ tsc --noEmit
+apps/web typecheck$ tsc --noEmit
 packages/shared typecheck$ tsc --noEmit
 packages/shared typecheck: Done
 apps/web typecheck: Done
@@ -58,7 +58,7 @@ PASS: Workspace TypeScript checks
 
 === Frontend production build ===
 
-> @nexus/web@0.1.0 build /tmp/nexus-phase0.7GFzEE/checkout/apps/web
+> @nexus/web@0.1.0 build /tmp/nexus-phase0.d4cmGg/checkout/apps/web
 > tsc -b && vite build
 
 vite v6.4.6 building for production...
@@ -69,13 +69,13 @@ computing gzip size...
 dist/index.html                   0.55 kB │ gzip:  0.34 kB
 dist/assets/index-D-o_Af4k.css    6.45 kB │ gzip:  2.21 kB
 dist/assets/index-DKah1pA6.js   225.89 kB │ gzip: 70.35 kB
-✓ built in 1.05s
+✓ built in 1.23s
 
 PASS: Frontend production build
 
 === API production build ===
 
-> @nexus/api@0.1.0 build /tmp/nexus-phase0.7GFzEE/checkout/apps/api
+> @nexus/api@0.1.0 build /tmp/nexus-phase0.d4cmGg/checkout/apps/api
 > tsc -p tsconfig.json
 
 
@@ -91,34 +91,34 @@ PASS: Workspace lockfile and Docker Compose definition exist
 PASS: Docker Compose configuration (services: db)
 
 === Start isolated PostgreSQL test service ===
- Volume nexus-phase0-23936-19007_nexus_pgdata Creating 
- Volume nexus-phase0-23936-19007_nexus_pgdata Creating 
- Network nexus-phase0-23936-19007_default Creating 
- Network nexus-phase0-23936-19007_default Creating 
- Volume nexus-phase0-23936-19007_nexus_pgdata Created 
- Volume nexus-phase0-23936-19007_nexus_pgdata Created 
- Network nexus-phase0-23936-19007_default Created 
- Network nexus-phase0-23936-19007_default Created 
- Container nexus-phase0-23936-19007-db-1 Creating 
- Container nexus-phase0-23936-19007-db-1 Created 
- Container nexus-phase0-23936-19007-db-1 Starting 
- Container nexus-phase0-23936-19007-db-1 Started 
- Container nexus-phase0-23936-19007-db-1 Waiting 
- Container nexus-phase0-23936-19007-db-1 Healthy 
+ Network nexus-phase0-15428-15761_default Creating
+ Volume nexus-phase0-15428-15761_nexus_pgdata Creating
+ Volume nexus-phase0-15428-15761_nexus_pgdata Creating
+ Network nexus-phase0-15428-15761_default Creating
+ Volume nexus-phase0-15428-15761_nexus_pgdata Created
+ Volume nexus-phase0-15428-15761_nexus_pgdata Created
+ Network nexus-phase0-15428-15761_default Created
+ Network nexus-phase0-15428-15761_default Created
+ Container nexus-phase0-15428-15761-db-1 Creating
+ Container nexus-phase0-15428-15761-db-1 Created
+ Container nexus-phase0-15428-15761-db-1 Starting
+ Container nexus-phase0-15428-15761-db-1 Started
+ Container nexus-phase0-15428-15761-db-1 Waiting
+ Container nexus-phase0-15428-15761-db-1 Healthy
 /run/postgresql:5432 - accepting connections
 PASS: PostgreSQL container reached healthy state
 
 === Generate Drizzle migration without schema drift ===
 
-> nexus@0.1.0 db:generate /tmp/nexus-phase0.7GFzEE/checkout
+> nexus@0.1.0 db:generate /tmp/nexus-phase0.d4cmGg/checkout
 > corepack pnpm --filter @nexus/db db:generate
 
 
-> @nexus/db@0.1.0 db:generate /tmp/nexus-phase0.7GFzEE/checkout/packages/db
+> @nexus/db@0.1.0 db:generate /tmp/nexus-phase0.d4cmGg/checkout/packages/db
 > drizzle-kit generate
 
 No config path provided, using default 'drizzle.config.ts'
-Reading config file '/tmp/nexus-phase0.7GFzEE/checkout/packages/db/drizzle.config.ts'
+Reading config file '/tmp/nexus-phase0.d4cmGg/checkout/packages/db/drizzle.config.ts'
 1 tables
 users 7 columns 0 indexes 0 fks
 
@@ -128,15 +128,15 @@ PASS: Generate Drizzle migration without schema drift
 
 === Apply database migrations ===
 
-> nexus@0.1.0 db:migrate /tmp/nexus-phase0.7GFzEE/checkout
+> nexus@0.1.0 db:migrate /tmp/nexus-phase0.d4cmGg/checkout
 > corepack pnpm --filter @nexus/db db:migrate
 
 
-> @nexus/db@0.1.0 db:migrate /tmp/nexus-phase0.7GFzEE/checkout/packages/db
+> @nexus/db@0.1.0 db:migrate /tmp/nexus-phase0.d4cmGg/checkout/packages/db
 > drizzle-kit migrate
 
 No config path provided, using default 'drizzle.config.ts'
-Reading config file '/tmp/nexus-phase0.7GFzEE/checkout/packages/db/drizzle.config.ts'
+Reading config file '/tmp/nexus-phase0.d4cmGg/checkout/packages/db/drizzle.config.ts'
 Using 'postgres' driver for database querying
 [⣷] applying migrations...[2K[1G[✓] migrations applied successfully!
 PASS: Apply database migrations
@@ -147,17 +147,17 @@ PASS: Hono health endpoint returned the expected JSON
 PASS: Socket.IO polling handshake returned an Engine.IO session
 PASS: Clean checkout remains free of uncommitted files
 
-Completed: 2026-11-30T23:41:09+05:30
-Verified commit: 2faa7cb7b3199473ac7708761e1e743fd27bd839
+Completed: 2026-11-30T23:46:40+05:30
+Verified commit: 79fff6e5dadcb7f3672457d3477ba85bf1639b88
 Remote configured: https://github.com/ItsPinion/Nexus.git
- Container nexus-phase0-23936-19007-db-1 Stopping 
- Container nexus-phase0-23936-19007-db-1 Stopped 
- Container nexus-phase0-23936-19007-db-1 Removing 
- Container nexus-phase0-23936-19007-db-1 Removed 
- Volume nexus-phase0-23936-19007_nexus_pgdata Removing 
- Network nexus-phase0-23936-19007_default Removing 
- Volume nexus-phase0-23936-19007_nexus_pgdata Removed 
- Network nexus-phase0-23936-19007_default Removed 
+ Container nexus-phase0-15428-15761-db-1 Stopping
+ Container nexus-phase0-15428-15761-db-1 Stopped
+ Container nexus-phase0-15428-15761-db-1 Removing
+ Container nexus-phase0-15428-15761-db-1 Removed
+ Volume nexus-phase0-15428-15761_nexus_pgdata Removing
+ Network nexus-phase0-15428-15761_default Removing
+ Volume nexus-phase0-15428-15761_nexus_pgdata Removed
+ Network nexus-phase0-15428-15761_default Removed
 
 Phase 0 test summary: 20 passed, 0 failed.
 Evidence log archived: /home/prottoy/Documents/Github/Nexus/docs/evidence/phase-0-test-results.log

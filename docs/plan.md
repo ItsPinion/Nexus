@@ -19,22 +19,22 @@ This is the execution plan for the project. Follow phases in order unless a depe
 
 ## Phase overview
 
-| Phase | Name                                            | Current status                            | Main output                                                               |
-| ----- | ----------------------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------- |
-| 0     | Project foundation and documentation            | Complete — 20/20 automated checks passed  | Reproducible monorepo and project record                                  |
-| 1     | Requirements and design finalization            | Not started                               | Approved scope, acceptance criteria, architecture and data-flow designs   |
-| 2     | Development environment and database foundation | Not started                               | Working PostgreSQL environment, migrations and backend configuration      |
-| 3     | Authentication and user management              | Not started                               | Secure registration, login, sessions and profiles                         |
-| 4     | Frontend application shell                      | Not started                               | Navigable, consistent application interface                               |
-| 5     | Core real-time chat                             | Not started                               | Persistent one-to-one and group messaging                                 |
-| 6     | Chat collaboration and security                 | Not started                               | Presence, typing, receipts, unread states and documented encryption model |
-| 7     | Social provider integration foundation          | Not started                               | Provider abstraction, mock provider and account connection foundation     |
-| 8     | Social analytics dashboard                      | Not started                               | Normalized metrics, charts and analytics views                            |
-| 9     | Content management and calendar                 | Not started                               | Drafts, post records and calendar UI                                      |
-| 10    | Scheduling and publishing workflow              | Not started                               | Reliable scheduled jobs and mock publishing flow                          |
-| 11    | Live social platform integrations               | Blocked by provider access until verified | Supported live account, metrics and publishing flows                      |
-| 12    | Integration testing and quality hardening       | Not started                               | Verified end-to-end behavior and security/reliability fixes               |
-| 13    | Deployment, handover and internship report      | Not started                               | Demonstrable release, technical handover and final department report      |
+| Phase | Name                                            | Current status                                            | Main output                                                               |
+| ----- | ----------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------- |
+| 0     | Project foundation and documentation            | Complete — 20/20 automated checks passed                  | Reproducible monorepo and project record                                  |
+| 1     | Requirements and design finalization            | In progress — 146 design checks passed; approvals pending | Approved scope, acceptance criteria, architecture and data-flow designs   |
+| 2     | Development environment and database foundation | Not started                                               | Working PostgreSQL environment, migrations and backend configuration      |
+| 3     | Authentication and user management              | Not started                                               | Secure registration, login, sessions and profiles                         |
+| 4     | Frontend application shell                      | Not started                                               | Navigable, consistent application interface                               |
+| 5     | Core real-time chat                             | Not started                                               | Persistent one-to-one and group messaging                                 |
+| 6     | Chat collaboration and security                 | Not started                                               | Presence, typing, receipts, unread states and documented encryption model |
+| 7     | Social provider integration foundation          | Not started                                               | Provider abstraction, mock provider and account connection foundation     |
+| 8     | Social analytics dashboard                      | Not started                                               | Normalized metrics, charts and analytics views                            |
+| 9     | Content management and calendar                 | Not started                                               | Drafts, post records and calendar UI                                      |
+| 10    | Scheduling and publishing workflow              | Not started                                               | Reliable scheduled jobs and mock publishing flow                          |
+| 11    | Live social platform integrations               | Blocked by provider access until verified                 | Supported live account, metrics and publishing flows                      |
+| 12    | Integration testing and quality hardening       | Not started                                               | Verified end-to-end behavior and security/reliability fixes               |
+| 13    | Deployment, handover and internship report      | Not started                                               | Demonstrable release, technical handover and final department report      |
 
 ---
 
@@ -42,7 +42,7 @@ This is the execution plan for the project. Follow phases in order unless a depe
 
 **Goal:** Establish a reproducible repository and a reliable record of project decisions and progress.
 
-**Status:** Complete on 30 November 2026. The Phase 0 verification script passed 20 checks with 0 failures against a fresh GitHub clone at commit `2faa7cb7b3199473ac7708761e1e743fd27bd839`.
+**Status:** Complete on 30 November 2026. The Phase 0 verification script passed 20 checks with 0 failures against a fresh GitHub clone at commit `79fff6e5dadcb7f3672457d3477ba85bf1639b88`.
 
 **Baseline already present:**
 
@@ -67,32 +67,36 @@ This is the execution plan for the project. Follow phases in order unless a depe
 
 **Exit criteria:** **Satisfied.** A clean GitHub checkout installed from the frozen lockfile, passed workspace checks and production builds, started an isolated PostgreSQL service, applied the committed Drizzle migration, verified the `users` table and migration metadata, served the Hono health endpoint, and completed the Socket.IO handshake. The test checkout remained clean.
 
-**Report evidence:** The full output is archived at [phase-0-test-results.log](evidence/phase-0-test-results.log). The script reported **20 passed, 0 failed** against commit `2faa7cb7b3199473ac7708761e1e743fd27bd839`. Repository structure, commit history, Node.js/pnpm versions, Docker/PostgreSQL health, migration output, frontend/API builds, health response, and Socket.IO handshake are recorded there.
+**Report evidence:** The full output is archived at [phase-0-test-results.log](evidence/phase-0-test-results.log). The latest rerun reported **20 passed, 0 failed** against commit `79fff6e5dadcb7f3672457d3477ba85bf1639b88`. Repository structure, commit history, Node.js/pnpm versions, Docker/PostgreSQL health, migration output, frontend/API builds, health response, and Socket.IO handshake are recorded there.
 
 ## Phase 1 — Requirements and design finalization
 
 **Goal:** Turn the initial concept into a bounded, testable specification before implementing product features.
+
+**Status:** Draft design baseline prepared on 30 November 2026. The Phase 1 design-artifact validator reports **146 passed, 0 failed**. This validates documentation coverage and consistency only; it does not test runtime feature behavior. Phase 1 remains in progress because scope/media/provider/encryption decisions and official internship/department inputs are awaiting confirmation.
+
+**Design artifacts:** [Phase 1 index](phase-1/README.md), [acceptance criteria](phase-1/acceptance-criteria.md), [proposed scope](phase-1/proposed-scope.md), [roles and permissions](phase-1/roles-permissions.md), [ER model](phase-1/data-model.md), [architecture diagram](phase-1/architecture.mmd), [REST API contract](phase-1/api-contract.md), [Socket.IO contract](phase-1/socket-contract.md), [use cases](phase-1/use-cases.mmd), [risk register](phase-1/risk-register.md), and [open decisions](phase-1/open-decisions.md).
 
 **Tasks:**
 
 - [ ] Confirm the exact project title to use on internship and department documents.
 - [ ] Confirm the department's report format, expected chapters, formatting rules, and deadline.
 - [ ] Record internship organization, role, supervisor, and internship dates when verified.
-- [ ] Prioritize MVP features versus optional features.
-- [ ] Define user roles and the permissions each role needs.
-- [ ] Define functional and non-functional acceptance criteria.
+- [x] Draft MVP priorities versus optional features; stakeholder approval remains pending.
+- [x] Draft user roles and permission matrix; detailed admin/group governance remains pending approval.
+- [x] Draft functional and non-functional acceptance criteria for FR-01 through FR-14 and NFR-01 through NFR-08.
 - [ ] Decide whether the first release supports text-only posts or externally hosted media URLs. Dedicated media storage remains excluded.
-- [ ] Define which social platforms are targets and identify their required account types, permissions, and API access prerequisites.
-- [ ] Define chat encryption requirements precisely: transport security, encryption at rest, or end-to-end encryption. Do not use these terms interchangeably.
-- [ ] Draw the initial ER diagram and specify relationships, constraints, indexes, and deletion/retention behavior.
-- [ ] Specify REST API conventions and Socket.IO event contracts.
-- [ ] Identify risks, assumptions, dependencies, and out-of-scope items.
+- [ ] Confirm target social platforms, account types, permissions and live API access prerequisites.
+- [ ] Approve the required chat encryption guarantee: transport security, encryption at rest and/or end-to-end encryption.
+- [x] Draft the initial ER diagram, relationships, constraints, index recommendations and retention questions; final data decisions remain pending.
+- [x] Draft REST API conventions and Socket.IO event contracts.
+- [x] Record initial risks, assumptions, dependencies and out-of-scope items.
 
-**Deliverables:** Approved scope, prioritized backlog, acceptance criteria, ER diagram, API outline, realtime event outline, risk register, and updated decision log.
+**Deliverables:** Draft scope and backlog, acceptance criteria, role/permission matrix, ER diagram, API outline, realtime event outline, use-case diagram, risk register, open-decision register and updated decision log. Final approval is pending.
 
-**Exit criteria:** Every MVP feature has a clear user-visible behavior and acceptance test. Important unresolved decisions are explicitly marked as pending rather than silently assumed.
+**Exit criteria:** The design validator confirms that every declared functional requirement has at least one acceptance scenario, non-functional criteria are present, and important unresolved decisions are explicitly recorded. **The design-artifact checks pass; formal Phase 1 exit is still pending** until the MVP/scope and outstanding stakeholder-dependent decisions are reviewed and the official internship/department inputs are recorded.
 
-**Report evidence:** Requirements tables, use-case diagram, ER diagram, architecture diagram, and technology-selection rationale.
+**Report evidence:** [Phase 1 design test report](evidence/phase-1-design-test-results.log), acceptance matrix, role/permission matrix, ER diagram, REST/socket contracts, use-case flowchart and risk register.
 
 ## Phase 2 — Development environment and database foundation
 

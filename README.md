@@ -95,6 +95,7 @@ Run these commands from the repository root.
 | `corepack pnpm db:migrate`  | Apply committed/pending database migrations       |
 | `corepack pnpm db:studio`   | Open Drizzle Studio                               |
 | `corepack pnpm test:phase0` | Run the Phase 0 clean-checkout verification suite |
+| `corepack pnpm test:phase1` | Validate Phase 1 requirements/design artifacts    |
 
 By default, the test runner keeps its output in a temporary file so the source checkout remains clean during verification. To archive the run output in `docs/evidence/phase-0-test-results.log`, run:
 
@@ -103,6 +104,14 @@ ARCHIVE_PHASE0_RESULTS=1 corepack pnpm test:phase0
 ```
 
 Archiving updates the evidence file; commit that evidence before the next clean-checkout run.
+
+To validate Phase 1 design documents and archive its results:
+
+```bash
+ARCHIVE_PHASE1_RESULTS=1 corepack pnpm test:phase1
+```
+
+This validator checks document coverage and consistency. It does not test the runtime behavior of planned application features.
 
 ## Project documentation
 

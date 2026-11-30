@@ -37,6 +37,8 @@ Authentication, users/profiles, social accounts, analytics, posts, scheduling, c
 
 The current Drizzle schema contains a users table with UUID identifier, email, password hash, display name, role, and timestamps. This is the only application entity currently represented in the inspected schema.
 
+A proposed conceptual model for planned entities is documented in [Phase 1 data model and ER diagram](phase-1/data-model.md). It is a design artifact, not an implemented schema or migration.
+
 Planned entities include social accounts, metric snapshots, posts, platform-specific post records, scheduled publishing jobs, conversations, conversation members, messages, message receipts, and notifications. Their final columns, keys, retention rules, and indexes must be designed before implementation.
 
 ## 6. Persistence and media policy

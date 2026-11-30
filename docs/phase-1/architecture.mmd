@@ -1,0 +1,26 @@
+flowchart LR
+    Browser[React / TypeScript web client]
+    Hono[Hono HTTP API]
+    Socket[Socket.IO realtime gateway]
+    NodeHTTP[Shared Node.js HTTP server]
+    Modules[Feature services and validation]
+    DBPackage[Drizzle database package]
+    Postgres[(PostgreSQL)]
+    Provider[Social provider adapter]
+    Mock[Deterministic mock provider]
+    Live[External social platform APIs]
+    Worker[Scheduled-job worker - planned]
+
+    Browser -->|REST / JSON| Hono
+    Browser <-->|Realtime events| Socket
+    Hono --> NodeHTTP
+    Socket --> NodeHTTP
+    Hono --> Modules
+    Socket --> Modules
+    Modules --> DBPackage
+    DBPackage --> Postgres
+    Modules --> Provider
+    Provider --> Mock
+    Provider -. "only after provider approval" .-> Live
+    Worker -. "planned in scheduling phase" .-> DBPackage
+    Worker -. "planned publish execution" .-> Provider
