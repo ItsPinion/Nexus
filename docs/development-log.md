@@ -40,3 +40,28 @@ For each later entry, record:
 ## 2026-11-30 — Phase-by-phase execution plan created
 
 Created `docs/plan.md` with 14 phases (Phase 0 through Phase 13), including current foundation status, tasks, dependencies, deliverables, exit criteria, and report-evidence checkpoints. Added cross-phase architecture constraints and rules for updating the project records. The plan distinguishes the existing scaffold from planned product features and marks live social integrations as dependent on verified provider access.
+
+## 2026-11-30 — Phase 0 completed and clean-checkout verification passed
+
+**Milestone:** Phase 0 — Project foundation and documentation.
+
+**Implementation completed:**
+
+- Restored and committed the root `pnpm-workspace.yaml` and consolidated the workspace into one root `pnpm-lock.yaml`.
+- Updated root package scripts to invoke pnpm consistently through Corepack.
+- Added explicit dotenv loading for the Hono API entry point and Drizzle Kit configuration.
+- Added app/database environment examples and setup instructions.
+- Added a PostgreSQL 17 Drizzle migration for the initial users table.
+- Made the PostgreSQL host port configurable through `POSTGRES_HOST_PORT`.
+- Added the repeatable `scripts/test-phase-0.sh` verification script and `pnpm test:phase0` command.
+- Updated README instructions for a clean checkout, database setup, and migration workflow.
+
+**Verification:** Ran `corepack pnpm test:phase0` against a fresh clone of the GitHub `main` branch. The script reported **20 passed, 0 failed**. It verified toolchain availability, GitHub synchronization, clean clone, frozen-lockfile install, all workspace TypeScript checks, frontend/API production builds, required docs, Docker Compose configuration, isolated PostgreSQL health, Drizzle migration generation/application, users and migration metadata tables, Hono health endpoint, Socket.IO polling handshake, and clean test checkout.
+
+**Evidence:** `docs/evidence/phase-0-test-results.log`; detailed test cases in `docs/test-log.md`.
+
+**Tested commit:** `0c59857cf7484de521a956d853f3683fa5483d07`.
+
+**Cleanup:** The isolated test PostgreSQL container, volume, and network were removed by the test script. The normal local `nexus-db-1` development container was left running and remained healthy.
+
+**Phase outcome:** Phase 0 exit criteria satisfied. Phase 1 is the next planned phase. Product features such as authentication, persistent chat, live social integrations, analytics, and scheduling remain unimplemented.

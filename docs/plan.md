@@ -19,28 +19,30 @@ This is the execution plan for the project. Follow phases in order unless a depe
 
 ## Phase overview
 
-| Phase | Name                                            | Current status                                          | Main output                                                               |
-| ----- | ----------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------- |
-| 0     | Project foundation and documentation            | In progress — scaffold and documentation baseline exist | Reproducible monorepo and project record                                  |
-| 1     | Requirements and design finalization            | Not started                                             | Approved scope, acceptance criteria, architecture and data-flow designs   |
-| 2     | Development environment and database foundation | Not started                                             | Working PostgreSQL environment, migrations and backend configuration      |
-| 3     | Authentication and user management              | Not started                                             | Secure registration, login, sessions and profiles                         |
-| 4     | Frontend application shell                      | Not started                                             | Navigable, consistent application interface                               |
-| 5     | Core real-time chat                             | Not started                                             | Persistent one-to-one and group messaging                                 |
-| 6     | Chat collaboration and security                 | Not started                                             | Presence, typing, receipts, unread states and documented encryption model |
-| 7     | Social provider integration foundation          | Not started                                             | Provider abstraction, mock provider and account connection foundation     |
-| 8     | Social analytics dashboard                      | Not started                                             | Normalized metrics, charts and analytics views                            |
-| 9     | Content management and calendar                 | Not started                                             | Drafts, post records and calendar UI                                      |
-| 10    | Scheduling and publishing workflow              | Not started                                             | Reliable scheduled jobs and mock publishing flow                          |
-| 11    | Live social platform integrations               | Blocked by provider access until verified               | Supported live account, metrics and publishing flows                      |
-| 12    | Integration testing and quality hardening       | Not started                                             | Verified end-to-end behavior and security/reliability fixes               |
-| 13    | Deployment, handover and internship report      | Not started                                             | Demonstrable release, technical handover and final department report      |
+| Phase | Name                                            | Current status                            | Main output                                                               |
+| ----- | ----------------------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------- |
+| 0     | Project foundation and documentation            | Complete — 20/20 automated checks passed  | Reproducible monorepo and project record                                  |
+| 1     | Requirements and design finalization            | Not started                               | Approved scope, acceptance criteria, architecture and data-flow designs   |
+| 2     | Development environment and database foundation | Not started                               | Working PostgreSQL environment, migrations and backend configuration      |
+| 3     | Authentication and user management              | Not started                               | Secure registration, login, sessions and profiles                         |
+| 4     | Frontend application shell                      | Not started                               | Navigable, consistent application interface                               |
+| 5     | Core real-time chat                             | Not started                               | Persistent one-to-one and group messaging                                 |
+| 6     | Chat collaboration and security                 | Not started                               | Presence, typing, receipts, unread states and documented encryption model |
+| 7     | Social provider integration foundation          | Not started                               | Provider abstraction, mock provider and account connection foundation     |
+| 8     | Social analytics dashboard                      | Not started                               | Normalized metrics, charts and analytics views                            |
+| 9     | Content management and calendar                 | Not started                               | Drafts, post records and calendar UI                                      |
+| 10    | Scheduling and publishing workflow              | Not started                               | Reliable scheduled jobs and mock publishing flow                          |
+| 11    | Live social platform integrations               | Blocked by provider access until verified | Supported live account, metrics and publishing flows                      |
+| 12    | Integration testing and quality hardening       | Not started                               | Verified end-to-end behavior and security/reliability fixes               |
+| 13    | Deployment, handover and internship report      | Not started                               | Demonstrable release, technical handover and final department report      |
 
 ---
 
 ## Phase 0 — Project foundation and documentation
 
 **Goal:** Establish a reproducible repository and a reliable record of project decisions and progress.
+
+**Status:** Complete on 30 November 2026. The Phase 0 verification script passed 20 checks with 0 failures against a fresh GitHub clone at commit `0c59857cf7484de521a956d853f3683fa5483d07`.
 
 **Baseline already present:**
 
@@ -59,13 +61,13 @@ This is the execution plan for the project. Follow phases in order unless a depe
 
 **Still to close:**
 
-- [ ] Confirm the remote GitHub repository is synchronized with the local branch.
-- [ ] Confirm the local setup instructions work from a clean checkout.
-- [ ] Add a reproducible database startup and migration check to the setup guide.
+- [x] Confirm the remote GitHub repository is synchronized with the local branch.
+- [x] Confirm the local setup instructions work from a clean checkout.
+- [x] Add a reproducible database startup and migration check to the setup guide.
 
-**Exit criteria:** A clean checkout can install dependencies, start the documented services, pass baseline checks, and expose the health endpoint. The documentation index and feature status are accurate.
+**Exit criteria:** **Satisfied.** A clean GitHub checkout installed from the frozen lockfile, passed workspace checks and production builds, started an isolated PostgreSQL service, applied the committed Drizzle migration, verified the `users` table and migration metadata, served the Hono health endpoint, and completed the Socket.IO handshake. The test checkout remained clean.
 
-**Report evidence:** Repository structure, commit history, toolchain versions, successful install/build/type-check output, health response, and initial architecture diagram.
+**Report evidence:** The full output is archived at [phase-0-test-results.log](evidence/phase-0-test-results.log). The script reported **20 passed, 0 failed** against commit `0c59857cf7484de521a956d853f3683fa5483d07`. Repository structure, commit history, Node.js/pnpm versions, Docker/PostgreSQL health, migration output, frontend/API builds, health response, and Socket.IO handshake are recorded there.
 
 ## Phase 1 — Requirements and design finalization
 
@@ -395,4 +397,4 @@ This is the execution plan for the project. Follow phases in order unless a depe
 
 ## Current next step
 
-Complete **Phase 0** by confirming the repository sync and validating setup from a clean checkout. Then begin **Phase 1**: finalize MVP scope, acceptance criteria, department report requirements, and the initial ER/API/socket designs before building authentication or chat features.
+**Phase 0 is complete.** Begin **Phase 1**: finalize MVP scope, acceptance criteria, department report requirements, and the initial ER/API/socket designs before building authentication or chat features.

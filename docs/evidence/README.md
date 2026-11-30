@@ -6,24 +6,29 @@ Do not commit secrets, live access tokens, personal messages, private emails, or
 
 ## Evidence captured
 
-No screenshots or standalone evidence files have been archived yet. The initial scaffold verification is recorded in the test log.
+| Evidence ID | Item                                              | Date / commit        | Location                                                 | What it proves                                    |
+| ----------- | ------------------------------------------------- | -------------------- | -------------------------------------------------------- | ------------------------------------------------- |
+| E-013       | Phase 0 automated clean-checkout verification log | 2026-11-30 / 0c59857 | `phase-0-test-results.log`                               | 20 foundation checks passed with 0 failures       |
+| E-014       | Initial PostgreSQL/Drizzle migration              | 2026-11-30 / 0c59857 | `../../packages/db/drizzle/0000_special_enchantress.sql` | Initial users table schema migration is committed |
+
+No standalone UI screenshots have been archived yet. Capture those when actual product screens and workflows are implemented.
 
 ## Evidence to collect
 
-| Evidence ID | Item                                       | When to capture                  | Status                                   |
-| ----------- | ------------------------------------------ | -------------------------------- | ---------------------------------------- |
-| E-001       | Initial repository and project structure   | Foundation milestone             | Pending                                  |
-| E-002       | Frontend workspace screenshot              | First runnable UI milestone      | Pending                                  |
-| E-003       | Hono health endpoint response              | API foundation                   | Recorded in test log; screenshot pending |
-| E-004       | Database ER diagram and migration output   | Database schema milestone        | Pending                                  |
-| E-005       | Authentication flow                        | Authentication milestone         | Pending                                  |
-| E-006       | One-to-one chat and realtime delivery      | Chat milestone                   | Pending                                  |
-| E-007       | Group chat, presence, and read receipts    | Chat milestone                   | Pending                                  |
-| E-008       | Analytics dashboard with known sample data | Analytics milestone              | Pending                                  |
-| E-009       | Content calendar and scheduling behavior   | Scheduling milestone             | Pending                                  |
-| E-010       | Social provider integration evidence       | When provider access is approved | Pending                                  |
-| E-011       | Test suite / final validation results      | Testing milestone                | Pending                                  |
-| E-012       | Final running application demonstration    | Final milestone                  | Pending                                  |
+| Evidence ID | Item                                       | When to capture                  | Status                                                        |
+| ----------- | ------------------------------------------ | -------------------------------- | ------------------------------------------------------------- |
+| E-001       | Initial repository and project structure   | Foundation milestone             | Structure committed; screenshot pending                       |
+| E-002       | Frontend workspace screenshot              | First runnable UI milestone      | Pending                                                       |
+| E-003       | Hono health endpoint response              | API foundation                   | Verified in Phase 0 log; screenshot pending                   |
+| E-004       | Database ER diagram and migration output   | Database schema milestone        | Initial migration verified; ER diagram pending                |
+| E-005       | Authentication flow                        | Authentication milestone         | Pending                                                       |
+| E-006       | One-to-one chat and realtime delivery      | Chat milestone                   | Pending                                                       |
+| E-007       | Group chat, presence, and read receipts    | Chat milestone                   | Pending                                                       |
+| E-008       | Analytics dashboard with known sample data | Analytics milestone              | Pending                                                       |
+| E-009       | Content calendar and scheduling behavior   | Scheduling milestone             | Pending                                                       |
+| E-010       | Social provider integration evidence       | When provider access is approved | Pending                                                       |
+| E-011       | Test suite / final validation results      | Testing milestone                | Phase 0 baseline recorded; later product test results pending |
+| E-012       | Final running application demonstration    | Final milestone                  | Pending                                                       |
 
 ## Evidence entry template
 

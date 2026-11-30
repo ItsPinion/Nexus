@@ -44,6 +44,7 @@ step() {
   echo
   echo "=== $description ==="
   "$@"
+  printf '\n'
   PASS_COUNT=$((PASS_COUNT + 1))
   echo "PASS: $description"
 }

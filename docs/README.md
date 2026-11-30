@@ -21,6 +21,7 @@ This directory is the project record for Nexus and the source material for the i
 - [Decision log](decision-log.md) — decisions and their rationale.
 - [Development log](development-log.md) — dated implementation history.
 - [Test log](test-log.md) — commands, test evidence and outstanding verification.
+- [Feature status](feature-status.md) — current implemented, verified, planned, pending, and excluded scope.
 - [Evidence register](evidence/README.md) — screenshots, diagrams, test outputs and demonstrations.
 - [Internship report preparation](internship-report-preparation.md) — report chapter plan and information still required.
 - [Weekly progress template](templates/weekly-progress.md) — repeatable progress record.

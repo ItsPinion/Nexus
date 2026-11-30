@@ -1,21 +1,24 @@
 # Feature and Implementation Status
 
-**Baseline date:** 30 November 2026  
-**Interpretation:** Implemented means code exists; verified means a check was run and passed. Planned features are not complete.
+**Last verified:** 30 November 2026  
+**Verified repository commit:** `0c59857cf7484de521a956d853f3683fa5483d07`  
+**Interpretation:** Implemented means code exists; verified means a check was run and passed. Planned product features are not complete.
 
-## Foundation
+## Project foundation
 
-| Area                     | Current state                                          | Verification                            |
-| ------------------------ | ------------------------------------------------------ | --------------------------------------- |
-| Monorepo workspace       | Implemented                                            | Dependencies install                    |
-| React/Vite app           | Basic placeholder page implemented                     | Production build passed                 |
-| Tailwind CSS integration | Implemented                                            | Production build passed                 |
-| Hono API                 | Health route, CORS, and logger implemented             | Health endpoint passed                  |
-| Socket.IO server         | Basic connection/disconnection lifecycle implemented   | Polling handshake passed                |
-| PostgreSQL configuration | Docker Compose service declared                        | Container not yet verified              |
-| Drizzle database package | PostgreSQL client and initial users schema implemented | TypeScript check passed                 |
-| Shared validation        | Initial health response Zod schema implemented         | TypeScript check passed                 |
-| Documentation baseline   | Implemented                                            | Files committed with project repository |
+| Area                     | Current state                                                                                       | Verification                                                                                  |
+| ------------------------ | --------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| GitHub repository        | Created and synchronized with local main                                                            | Phase 0 confirmed origin/main equals the tested commit                                        |
+| pnpm monorepo            | Implemented with web, API, DB, and shared workspaces                                                | Frozen-lockfile installation passed from a clean GitHub clone                                 |
+| React/Vite app           | Basic placeholder page implemented                                                                  | TypeScript check and production build passed                                                  |
+| Tailwind CSS integration | Implemented through the Vite plugin                                                                 | Frontend production build passed                                                              |
+| Hono API                 | Health route, CORS, logger, Node adapter implemented                                                | TypeScript/build checks and GET /health passed                                                |
+| Socket.IO server         | Basic connection/disconnection lifecycle implemented                                                | Polling handshake passed; real chat events remain unimplemented                               |
+| PostgreSQL configuration | PostgreSQL 17 Compose service implemented                                                           | Compose validation and isolated container health check passed                                 |
+| Drizzle database package | PostgreSQL client, config, initial users schema, and committed migration implemented                | Migration generation found no drift; migration applied; users and migration metadata verified |
+| Shared validation        | Initial health response Zod schema implemented                                                      | TypeScript check passed                                                                       |
+| Project documentation    | Plan, charter, requirements, architecture, decisions, logs, and report preparation docs implemented | Required docs present in clean checkout                                                       |
+| Phase 0 verification     | Repeatable clean-checkout test script implemented                                                   | 20 checks passed, 0 failed                                                                    |
 
 ## Product features
 
@@ -39,6 +42,8 @@
 
 ## Current limitations
 
-The present repository is a foundation scaffold, not a feature-complete application. The only API business route is the health check. The initial database schema contains only the users table. No live social provider integration, authentication flow, chat persistence, scheduler, deployment, or end-to-end test suite has been delivered.
+The present repository is a foundation scaffold, not a feature-complete application. The only API business route is the health check. The initial database schema contains only the users table. No live social provider integration, authentication flow, chat persistence, scheduler, deployment, or product end-to-end test suite has been delivered.
+
+The Phase 0 suite verifies setup and foundation behavior only. It does not certify the security, scalability, or production readiness of the future application.
 
 Update this table whenever a feature changes state, and link relevant tests and evidence from the development/test logs.

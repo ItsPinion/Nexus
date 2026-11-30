@@ -57,3 +57,10 @@ Decisions are dated and classified as **Adopted**, **Provisional**, or **Pending
 **Date:** 30 November 2026  
 **Decision:** The current application targets Node.js (repository engine requirement is Node >=22).  
 **Rationale:** Hono's Node adapter and Socket.IO can share a Node HTTP server. The connected development machine currently runs Node 24.21.0.
+
+## ADR-009 — Make workspace setup reproducible through Corepack and a single lockfile
+
+**Status:** Adopted  
+**Date:** 30 November 2026  
+**Decision:** Pin pnpm through the root package's `packageManager` field, invoke workspace scripts through Corepack, maintain one root `pnpm-lock.yaml`, load local environment variables from the owning app/package, and make the PostgreSQL host port configurable for isolated tests.  
+**Rationale:** The clean-checkout test exposed that a missing root workspace declaration and direct `pnpm` calls prevented a reliable frozen-lockfile install on a machine without a global pnpm executable. A single workspace lockfile and Corepack invocation make installation consistent. Package-local dotenv loading makes Drizzle CLI and API startup consume the intended local environment file. The configurable database port lets tests run without disturbing the developer's normal database.
