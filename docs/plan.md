@@ -19,22 +19,22 @@ This is the execution plan for the project. Follow phases in order unless a depe
 
 ## Phase overview
 
-| Phase | Name                                            | Current status                                            | Main output                                                               |
-| ----- | ----------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------- |
-| 0     | Project foundation and documentation            | Complete — 20/20 automated checks passed                  | Reproducible monorepo and project record                                  |
-| 1     | Requirements and design finalization            | In progress — 146 design checks passed; approvals pending | Approved scope, acceptance criteria, architecture and data-flow designs   |
-| 2     | Development environment and database foundation | Not started                                               | Working PostgreSQL environment, migrations and backend configuration      |
-| 3     | Authentication and user management              | Not started                                               | Secure registration, login, sessions and profiles                         |
-| 4     | Frontend application shell                      | Not started                                               | Navigable, consistent application interface                               |
-| 5     | Core real-time chat                             | Not started                                               | Persistent one-to-one and group messaging                                 |
-| 6     | Chat collaboration and security                 | Not started                                               | Presence, typing, receipts, unread states and documented encryption model |
-| 7     | Social provider integration foundation          | Not started                                               | Provider abstraction, mock provider and account connection foundation     |
-| 8     | Social analytics dashboard                      | Not started                                               | Normalized metrics, charts and analytics views                            |
-| 9     | Content management and calendar                 | Not started                                               | Drafts, post records and calendar UI                                      |
-| 10    | Scheduling and publishing workflow              | Not started                                               | Reliable scheduled jobs and mock publishing flow                          |
-| 11    | Live social platform integrations               | Blocked by provider access until verified                 | Supported live account, metrics and publishing flows                      |
-| 12    | Integration testing and quality hardening       | Not started                                               | Verified end-to-end behavior and security/reliability fixes               |
-| 13    | Deployment, handover and internship report      | Not started                                               | Demonstrable release, technical handover and final department report      |
+| Phase | Name                                            | Current status                                                       | Main output                                                               |
+| ----- | ----------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| 0     | Project foundation and documentation            | Complete — 20/20 automated checks passed                             | Reproducible monorepo and project record                                  |
+| 1     | Requirements and design finalization            | In progress — 146 design checks passed; approvals pending            | Approved scope, acceptance criteria, architecture and data-flow designs   |
+| 2     | Development environment and database foundation | Complete — 20/20 verification gates and 19/19 automated tests passed | Working PostgreSQL environment, migrations and backend configuration      |
+| 3     | Authentication and user management              | Not started                                                          | Secure registration, login, sessions and profiles                         |
+| 4     | Frontend application shell                      | Not started                                                          | Navigable, consistent application interface                               |
+| 5     | Core real-time chat                             | Not started                                                          | Persistent one-to-one and group messaging                                 |
+| 6     | Chat collaboration and security                 | Not started                                                          | Presence, typing, receipts, unread states and documented encryption model |
+| 7     | Social provider integration foundation          | Not started                                                          | Provider abstraction, mock provider and account connection foundation     |
+| 8     | Social analytics dashboard                      | Not started                                                          | Normalized metrics, charts and analytics views                            |
+| 9     | Content management and calendar                 | Not started                                                          | Drafts, post records and calendar UI                                      |
+| 10    | Scheduling and publishing workflow              | Not started                                                          | Reliable scheduled jobs and mock publishing flow                          |
+| 11    | Live social platform integrations               | Blocked by provider access until verified                            | Supported live account, metrics and publishing flows                      |
+| 12    | Integration testing and quality hardening       | Not started                                                          | Verified end-to-end behavior and security/reliability fixes               |
+| 13    | Deployment, handover and internship report      | Not started                                                          | Demonstrable release, technical handover and final department report      |
 
 ---
 
@@ -102,24 +102,28 @@ This is the execution plan for the project. Follow phases in order unless a depe
 
 **Goal:** Make the backend and data layer repeatable and safe to develop against.
 
+**Status:** Complete on 1 December 2026. The isolated Phase 2 verification run reported **20 passed, 0 failed**; its nested Node test suite reported **19 passed, 0 failed**. The suite used a uniquely named temporary PostgreSQL Compose project and did not reuse the normal Nexus database.
+
 **Tasks:**
 
-- [ ] Add environment-variable validation and separate example files for each app.
-- [ ] Keep real secrets out of Git; document local-only development credentials.
-- [ ] Start PostgreSQL through Docker Compose and verify its health check.
-- [ ] Configure Drizzle Kit consistently for schema generation and migrations.
-- [ ] Generate and apply the first migration.
-- [ ] Add a safe development seed strategy.
-- [ ] Add database connection lifecycle handling and useful failure messages.
-- [ ] Add API error handling, request validation, and consistent response conventions.
-- [ ] Add a documented local setup and reset workflow.
-- [ ] Verify that the app can connect to PostgreSQL from the configured environment.
+- [x] Add API and DB environment-variable validation with field-specific, non-secret failure messages.
+- [x] Keep app-specific environment examples and actual local secrets out of Git; actual local files use mode 600.
+- [x] Configure PostgreSQL Compose credentials through the DB package environment file and publish the host port only on 127.0.0.1.
+- [x] Verify the PostgreSQL container health check with a fresh isolated database.
+- [x] Verify Drizzle Kit configuration and confirm the committed migration matches the current schema without generating duplicate migration files.
+- [x] Apply the committed users migration to a fresh PostgreSQL database and verify the users table and migration metadata.
+- [x] Define a safe Phase 2 seed strategy: do not insert demo users until Phase 3 establishes password hashing and account lifecycle rules.
+- [x] Add PostgreSQL connection checks, pool shutdown, and graceful API shutdown handling.
+- [x] Add request IDs, standard success/error envelopes, safe unexpected-error handling, and a reusable Zod JSON-body validation helper.
+- [x] Keep /health as liveness and add /health/ready for PostgreSQL readiness with HTTP 503 on dependency failure.
+- [x] Document local setup and add an explicitly guarded local database reset command.
+- [x] Verify the running API connects to PostgreSQL, and retain the Socket.IO handshake on the shared HTTP server.
 
-**Deliverables:** Working local database, migration history, validated environment configuration, seed workflow, and updated setup guide.
+**Deliverables:** App-specific environment validation/examples, loopback-only Compose PostgreSQL service, verified Drizzle migration, intentionally empty Phase 2 seed command, database lifecycle API, HTTP error/validation conventions, liveness/readiness endpoints, guarded reset workflow, and repeatable Phase 2 tests.
 
-**Exit criteria:** A fresh local environment can start PostgreSQL, apply migrations, seed development data, and connect from the API without manual schema edits.
+**Exit criteria:** **Satisfied.** A fresh isolated environment starts a healthy PostgreSQL service, applies the committed migration without manual schema edits, runs the documented no-op seed strategy, and serves an API readiness response backed by a real PostgreSQL connection. API validation/error behavior, graceful shutdown, and Compose/reset safety are covered by automated checks.
 
-**Report evidence:** Docker health output, migration files and execution output, ER diagram, seed result, and database connectivity test.
+**Report evidence:** Phase 2 verification log at docs/evidence/phase-2-test-results.log and the Phase 2 test script at scripts/test-phase-2.sh. The test harness removes only its unique temporary Compose resources; it does not reset the developer's normal database.
 
 ## Phase 3 — Authentication and user management
 
@@ -401,4 +405,4 @@ This is the execution plan for the project. Follow phases in order unless a depe
 
 ## Current next step
 
-**Phase 0 is complete.** Begin **Phase 1**: finalize MVP scope, acceptance criteria, department report requirements, and the initial ER/API/socket designs before building authentication or chat features.
+**Phase 2 is complete.** Phase 1 remains in progress pending the recorded department/project-head approvals and remaining design inputs. Close those Phase 1 items before beginning Phase 3 authentication or chat implementation.

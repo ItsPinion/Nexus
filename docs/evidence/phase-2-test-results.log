@@ -1,0 +1,175 @@
+NEXUS PHASE 2 DATABASE AND API FOUNDATION VERIFICATION
+Started: 2026-12-01T01:03:08+05:30
+Repository: /home/prottoy/Documents/Github/Nexus
+
+=== Required CLI tools are available ===
+PASS: Required CLI tools are available
+
+=== Node.js runtime requirement ===
+PASS: Node.js runtime requirement
+PASS: Local environment files are ignored by Git and have mode 600
+PASS: Separate app environment examples include required variables
+PASS: Compose configuration is valid, credential-driven, and loopback-only
+
+=== Start isolated PostgreSQL test service ===
+ Network nexus-phase2-18750-25454_default Creating
+ Volume nexus-phase2-18750-25454_nexus_pgdata Creating
+ Network nexus-phase2-18750-25454_default Creating
+ Volume nexus-phase2-18750-25454_nexus_pgdata Creating
+ Volume nexus-phase2-18750-25454_nexus_pgdata Created
+ Volume nexus-phase2-18750-25454_nexus_pgdata Created
+ Network nexus-phase2-18750-25454_default Created
+ Network nexus-phase2-18750-25454_default Created
+ Container nexus-phase2-18750-25454-db-1 Creating
+ Container nexus-phase2-18750-25454-db-1 Created
+ Container nexus-phase2-18750-25454-db-1 Starting
+ Container nexus-phase2-18750-25454-db-1 Started
+ Container nexus-phase2-18750-25454-db-1 Waiting
+ Container nexus-phase2-18750-25454-db-1 Healthy
+/run/postgresql:5432 - accepting connections
+PASS: Isolated PostgreSQL container reached healthy state
+
+> nexus@0.1.0 db:generate /home/prottoy/Documents/Github/Nexus
+> corepack pnpm --filter @nexus/db db:generate
+
+
+> @nexus/db@0.1.0 db:generate /home/prottoy/Documents/Github/Nexus/packages/db
+> drizzle-kit generate
+
+No config path provided, using default 'drizzle.config.ts'
+Reading config file '/home/prottoy/Documents/Github/Nexus/packages/db/drizzle.config.ts'
+1 tables
+users 7 columns 0 indexes 0 fks
+
+No schema changes, nothing to migrate 😴
+PASS: Drizzle migration generation reports no schema drift
+
+=== Apply the committed migration to an empty PostgreSQL database ===
+
+> nexus@0.1.0 db:migrate /home/prottoy/Documents/Github/Nexus
+> corepack pnpm --filter @nexus/db db:migrate
+
+
+> @nexus/db@0.1.0 db:migrate /home/prottoy/Documents/Github/Nexus/packages/db
+> drizzle-kit migrate
+
+No config path provided, using default 'drizzle.config.ts'
+Reading config file '/home/prottoy/Documents/Github/Nexus/packages/db/drizzle.config.ts'
+Using 'postgres' driver for database querying
+[⣷] applying migrations...[2K[1G[✓] migrations applied successfully!PASS: Apply the committed migration to an empty PostgreSQL database
+PASS: Users schema and Drizzle migration history exist after migration
+
+=== Run the intentionally empty development seed strategy ===
+
+> nexus@0.1.0 db:seed /home/prottoy/Documents/Github/Nexus
+> bash scripts/db-seed.sh
+
+Nexus Phase 2 seed strategy: no demo rows are inserted.
+The initial schema is intentionally left empty until Phase 3 defines password hashing,
+account lifecycle, and safe authentication fixtures. This command is idempotent and non-destructive.
+PASS: Run the intentionally empty development seed strategy
+PASS: Seed command leaves user data empty
+PASS: Database reset refuses to run without the exact confirmation token
+PASS: Database reset refuses production environments before invoking Docker
+
+=== Run API/database automated tests ===
+
+> @nexus/api@0.1.0 test /home/prottoy/Documents/Github/Nexus/apps/api
+> tsx --test src/*.test.ts ../../packages/db/src/*.test.ts
+
+✔ database environment accepts PostgreSQL URLs (3.243647ms)
+✔ database environment rejects missing, malformed, or non-PostgreSQL URLs (2.166234ms)
+✔ database client can ping PostgreSQL and close its connection pool (178.102286ms)
+✔ API environment accepts valid values and applies defaults (5.782277ms)
+✔ API environment rejects missing or non-PostgreSQL database URLs (5.735965ms)
+✔ API environment rejects invalid ports and CORS origins without echoing values (4.192392ms)
+<-- GET /missing
+--> GET /missing [33m404[0m 2ms
+Unhandled API error { requestId: '9431c1f4-80bf-4cd6-b681-c6a0af44260f', name: 'Error' }
+<-- GET /health
+--> GET /health [32m200[0m 6ms
+<-- GET /health/ready
+--> GET /health/ready [32m200[0m 2ms
+<-- GET /health/ready
+--> GET /health/ready [31m503[0m 3ms
+<-- GET /health/ready
+✔ request ID middleware adds a UUID header and success envelope (53.263787ms)
+✔ Zod validation returns a structured 400 error without echoing input (5.853974ms)
+✔ malformed JSON returns INVALID_JSON (2.20433ms)
+✔ unknown API routes use the documented 404 error envelope (8.822844ms)
+✔ unexpected server errors return generic 500 responses (6.743731ms)
+✔ liveness is independent of database availability (9.673647ms)
+✔ readiness returns 200 only when the database check succeeds (5.107657ms)
+✔ readiness returns a generic 503 when the database is unavailable (6.307408ms)
+--> GET /health/ready [32m200[0m 62ms
+✔ readiness checks the configured PostgreSQL database (65.058908ms)
+✔ graceful shutdown closes the server before the database and runs once (5.998407ms)
+✔ shared success envelope schema accepts data and request metadata (13.916147ms)
+✔ shared success envelope schema rejects missing or invalid request IDs (1.374025ms)
+✔ shared error envelope schema requires code, message, details and request ID (3.129693ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2243.911514
+PASS: API, database configuration, validation, readiness, lifecycle and error tests
+
+=== Workspace TypeScript checks ===
+
+> nexus@0.1.0 typecheck /home/prottoy/Documents/Github/Nexus
+> corepack pnpm -r typecheck
+
+Scope: 4 of 5 workspace projects
+apps/web typecheck$ tsc --noEmit
+packages/shared typecheck$ tsc --noEmit
+packages/db typecheck$ tsc --noEmit
+packages/shared typecheck: Done
+apps/web typecheck: Done
+packages/db typecheck: Done
+apps/api typecheck$ tsc --noEmit
+apps/api typecheck: Done
+PASS: Workspace TypeScript checks
+
+=== Workspace production builds ===
+
+> nexus@0.1.0 build /home/prottoy/Documents/Github/Nexus
+> corepack pnpm -r build
+
+Scope: 4 of 5 workspace projects
+apps/web build$ tsc -b && vite build
+apps/web build: vite v6.4.6 building for production...
+apps/web build: transforming...
+apps/web build: ✓ 29 modules transformed.
+apps/web build: rendering chunks...
+apps/web build: computing gzip size...
+apps/web build: dist/index.html                   0.55 kB │ gzip:  0.34 kB
+apps/web build: dist/assets/index-D-o_Af4k.css    6.45 kB │ gzip:  2.21 kB
+apps/web build: dist/assets/index-DKah1pA6.js   225.89 kB │ gzip: 70.35 kB
+apps/web build: ✓ built in 1.73s
+apps/web build: Done
+apps/api build$ tsc -p tsconfig.json
+apps/api build: Done
+PASS: Workspace production builds
+
+=== Start API against isolated PostgreSQL ===
+PASS: API liveness endpoint returns the established health response
+PASS: Running API confirms PostgreSQL readiness
+PASS: Socket.IO remains attached to the API HTTP server
+PASS: SIGTERM gracefully closes Socket.IO and the database connection pool
+
+Completed: 2026-12-01T01:03:43+05:30
+Temporary Compose project: nexus-phase2-18750-25454
+All Phase 2 runtime resources will be removed by cleanup.
+ Container nexus-phase2-18750-25454-db-1 Stopping
+ Container nexus-phase2-18750-25454-db-1 Stopped
+ Container nexus-phase2-18750-25454-db-1 Removing
+ Container nexus-phase2-18750-25454-db-1 Removed
+ Volume nexus-phase2-18750-25454_nexus_pgdata Removing
+ Network nexus-phase2-18750-25454_default Removing
+ Volume nexus-phase2-18750-25454_nexus_pgdata Removed
+ Network nexus-phase2-18750-25454_default Removed
+
+Phase 2 test summary: 20 passed, 0 failed.

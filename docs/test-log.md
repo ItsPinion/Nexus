@@ -110,7 +110,6 @@ It does **not** execute registration, authentication, chat, social-provider requ
 
 At the time of this 30 November validation, the MVP, media, provider, encryption and internship/report inputs were still awaiting clarification. The 1 December follow-up below records the developer-supplied internship details and working defaults; formal department/project-head approval and remaining dependencies still keep Phase 1 in progress.
 
-
 ## Phase 1 follow-up — developer inputs and working defaults
 
 **Date:** 1 December 2026
@@ -122,22 +121,83 @@ At the time of this 30 November validation, the MVP, media, provider, encryption
 
 ### Updated checks
 
-| Area | Checks | Result |
-| --- | ---: | --- |
-| Required Phase 1 design artifacts | 11 | Passed |
-| FR-01–FR-14 and acceptance-scenario mapping | 42 | Passed |
-| NFR-01–NFR-08 and acceptance-criteria mapping | 16 | Passed |
-| Scope, text-only media, provider-neutral mock strategy, encryption baseline and internship metadata | 15 | Passed |
-| Roles and authorization principles | 5 | Passed |
-| REST API contract | 10 | Passed |
-| Socket.IO event and authorization contract | 14 | Passed |
-| ERD entities, integrity and conceptual-model guardrails | 16 | Passed |
-| Architecture and use-case diagrams | 5 | Passed |
-| Risk register and documentation integrity | 18 | Passed |
-| **Total** | **152** | **152 passed, 0 failed** |
+| Area                                                                                                |  Checks | Result                   |
+| --------------------------------------------------------------------------------------------------- | ------: | ------------------------ |
+| Required Phase 1 design artifacts                                                                   |      11 | Passed                   |
+| FR-01–FR-14 and acceptance-scenario mapping                                                         |      42 | Passed                   |
+| NFR-01–NFR-08 and acceptance-criteria mapping                                                       |      16 | Passed                   |
+| Scope, text-only media, provider-neutral mock strategy, encryption baseline and internship metadata |      15 | Passed                   |
+| Roles and authorization principles                                                                  |       5 | Passed                   |
+| REST API contract                                                                                   |      10 | Passed                   |
+| Socket.IO event and authorization contract                                                          |      14 | Passed                   |
+| ERD entities, integrity and conceptual-model guardrails                                             |      16 | Passed                   |
+| Architecture and use-case diagrams                                                                  |       5 | Passed                   |
+| Risk register and documentation integrity                                                           |      18 | Passed                   |
+| **Total**                                                                                           | **152** | **152 passed, 0 failed** |
 
 ### Interpretation
 
 The validator checks the presence and consistency of requirements, design artifacts, the working report title, internship details, the text-only content policy, the provider-neutral mock approach and the recommended TLS/at-rest security baseline. It does not execute product features, connect to social networks, verify a production database's at-rest encryption, or test message encryption.
 
 Phase 1 remains **In progress**. The department report template/deadline and formal project-head/department approval remain open; exact live social platforms and API permissions are deferred; at-rest encryption must be verified in the eventual deployment; and E2EE is excluded from the MVP.
+
+## Phase 2 — Environment, database and API foundation verification
+
+**Date:** 1 December 2026
+
+**Command:** ARCHIVE_PHASE2_RESULTS=1 corepack pnpm test:phase2
+
+**Script:** scripts/test-phase-2.sh
+
+**Evidence:** evidence/phase-2-test-results.log
+
+**Result:** **20 verification gates passed, 0 failed; 19 API/database automated tests passed, 0 failed.**
+
+### Test environment
+
+| Component               | Configuration                                 |
+| ----------------------- | --------------------------------------------- |
+| Runtime                 | Linux, Node.js 24.21.0                        |
+| Package manager         | pnpm 10.0.0 via Corepack                      |
+| Database image          | PostgreSQL 17 Alpine                          |
+| Compose project         | Unique temporary nexus-phase2 project         |
+| Database volume/network | Temporary project-scoped resources            |
+| API port                | Random temporary high port                    |
+| Database host port      | Random temporary high port, bound to loopback |
+
+### Verification gates
+
+| ID    | Check                                                                                       | Result              |
+| ----- | ------------------------------------------------------------------------------------------- | ------------------- |
+| P2-01 | Required CLI tools                                                                          | Passed              |
+| P2-02 | Node.js runtime requirement                                                                 | Passed              |
+| P2-03 | Local environment files ignored by Git and mode 600                                         | Passed              |
+| P2-04 | Separate API/DB examples contain required configuration                                     | Passed              |
+| P2-05 | Compose config valid, Postgres credentials sourced from env file, host binding is 127.0.0.1 | Passed              |
+| P2-06 | Isolated PostgreSQL service reaches healthy state                                           | Passed              |
+| P2-07 | Drizzle generation reports no schema drift                                                  | Passed              |
+| P2-08 | Committed migration applies to empty database                                               | Passed              |
+| P2-09 | Users table and Drizzle migration history exist                                             | Passed              |
+| P2-10 | Seed command completes without inserting user rows                                          | Passed              |
+| P2-11 | Reset command refuses to run without exact confirmation                                     | Passed              |
+| P2-12 | Reset command refuses production marker before Docker invocation                            | Passed              |
+| P2-13 | API/database automated Node tests                                                           | 19 passed, 0 failed |
+| P2-14 | Workspace TypeScript checks                                                                 | Passed              |
+| P2-15 | Workspace production builds                                                                 | Passed              |
+| P2-16 | Running API liveness endpoint                                                               | Passed              |
+| P2-17 | Running API readiness endpoint executes a live PostgreSQL check                             | Passed              |
+| P2-18 | Socket.IO polling handshake                                                                 | Passed              |
+| P2-19 | SIGTERM shutdown closes Socket.IO and database pool                                         | Passed              |
+| P2-20 | Temporary database container, volume and network cleanup                                    | Passed              |
+
+### Automated test coverage
+
+The 19 Node tests cover PostgreSQL URL validation; API environment defaults and rejection cases; database client ping/close; request IDs and success envelopes; Zod request-body validation; malformed JSON; 404, 500 and 503 error behavior; liveness independence; healthy/unhealthy readiness; real database readiness; and idempotent graceful shutdown order.
+
+### Isolation and limitations
+
+The harness creates its own Compose project and named volume and removes only those resources. The developer's default Nexus Compose project/volume is not reset by the test script. The seed command intentionally adds no sample users; demo fixtures are deferred until Phase 3 establishes secure password and account lifecycle rules. The API still has no product/business routes: this phase adds the backend foundation, not authentication or user-management features.
+
+### Existing local development service follow-up
+
+After the isolated suite completed, the existing `nexus-db-1` Compose container was found stopped. It was recreated with the approved Compose config and its original `nexus_nexus_pgdata` volume was reused. The volume was not deleted or reset. Docker reported the service healthy on `127.0.0.1:5432`; the already-running API returned HTTP 200 from both `/health` and `/health/ready`, and readiness verified a live PostgreSQL connection.

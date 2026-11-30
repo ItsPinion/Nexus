@@ -1,21 +1,17 @@
 import "dotenv/config";
 import { serve } from "@hono/node-server";
 import { Server } from "socket.io";
+import { closeDatabase } from "@nexus/db";
+import { apiEnv } from "./env.js";
 import { app } from "./server.js";
+import { createShutdownHandler } from "./lifecycle.js";
 
-const port = Number(process.env.API_PORT ?? 3000);
-
-// Hono's Node adapter creates the HTTP server; Socket.IO attaches to that
-// same server so REST routes and websocket upgrades share one port.
-const httpServer = serve({ fetch: app.fetch, port }, (info) =>
+const httpServer = serve({ fetch: app.fetch, port: apiEnv.API_PORT }, (info) =>
   console.log(`Nexus API listening on http://localhost:${info.port}`),
 );
 
 const io = new Server(httpServer, {
-  cors: {
-    origin: process.env.WEB_ORIGIN ?? "http://localhost:5173",
-    credentials: true,
-  },
+  cors: { origin: apiEnv.WEB_ORIGIN, credentials: true },
 });
 
 io.on("connection", (socket) => {
@@ -23,6 +19,28 @@ io.on("connection", (socket) => {
   socket.on("disconnect", () =>
     console.log(`Socket disconnected: ${socket.id}`),
   );
+});
+
+const shutdown = createShutdownHandler({
+  closeServer: () =>
+    new Promise<void>((resolve) => {
+      io.close(() => resolve());
+    }),
+  closeDatabase,
+});
+
+process.once("SIGINT", () => {
+  void shutdown("SIGINT").catch((error: unknown) => {
+    console.error("Graceful shutdown failed", error);
+    process.exitCode = 1;
+  });
+});
+
+process.once("SIGTERM", () => {
+  void shutdown("SIGTERM").catch((error: unknown) => {
+    console.error("Graceful shutdown failed", error);
+    process.exitCode = 1;
+  });
 });
 
 export { io };

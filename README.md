@@ -24,7 +24,7 @@ packages/
   db/        Drizzle schema, migrations, and database client
   shared/    Shared validation schemas and types
 docs/        Project plan, decisions, logs, report notes, and evidence
-scripts/     Repeatable project verification scripts
+scripts/     Repeatable project verification and database safety scripts
 ```
 
 ## Requirements
@@ -44,22 +44,25 @@ Run these commands from the repository root.
    corepack pnpm install --frozen-lockfile
    ```
 
-2. Create app-specific local environment files:
+2. Create app-specific local environment files once. Do not overwrite an existing local file:
 
    ```bash
-   cp apps/api/.env.example apps/api/.env
-   cp packages/db/.env.example packages/db/.env
+   [ -f packages/db/.env ] || cp packages/db/.env.example packages/db/.env
+   [ -f apps/api/.env ] || cp apps/api/.env.example apps/api/.env
+   chmod 600 packages/db/.env apps/api/.env
    ```
 
-   These examples use local development credentials only. Do not reuse them in production or commit real `.env` files.
+   The DB package environment file supplies both Drizzle's `DATABASE_URL` and the local PostgreSQL container's `POSTGRES_*` variables. The API's `DATABASE_URL` must point to the same database. Examples contain development-only credentials; never reuse them in production or commit real `.env` files.
 
-3. Start PostgreSQL:
+3. Start PostgreSQL on loopback only:
 
    ```bash
-   docker compose up -d --wait db
+   docker compose --env-file packages/db/.env up -d --wait db
    ```
 
-4. Apply the committed database migrations:
+   Compose publishes PostgreSQL only on `127.0.0.1`. Change `POSTGRES_HOST_PORT` in `packages/db/.env` to select a different host port. The service health check uses the configured database/user values.
+
+4. Apply the committed migrations:
 
    ```bash
    corepack pnpm db:migrate
@@ -74,7 +77,15 @@ Run these commands from the repository root.
 
    Do not regenerate migrations just to start an existing checkout.
 
-5. Start the web app and API:
+5. Run the Phase 2 seed strategy:
+
+   ```bash
+   corepack pnpm db:seed
+   ```
+
+   This command intentionally inserts no demo users. User fixtures are deferred until Phase 3 defines password hashing and account lifecycle; the Phase 2 database remains empty after migrations.
+
+6. Start the web app and API:
 
    ```bash
    corepack pnpm dev
@@ -82,36 +93,58 @@ Run these commands from the repository root.
 
    Web: http://localhost:5173
 
-   API health: http://localhost:3000/health
+   API liveness: http://localhost:3000/health
+
+   API readiness (includes a PostgreSQL connection check): http://localhost:3000/health/ready
+
+## Environment configuration
+
+The API validates `DATABASE_URL`, `API_PORT`, and `WEB_ORIGIN` with Zod before serving requests. The DB package validates the PostgreSQL URL before creating its connection pool. Missing or invalid configuration produces a field-specific startup error without printing credentials.
+
+Keep the API and DB `DATABASE_URL` values aligned. The DB package's `.env` is also the Compose environment source; Compose interpolates `POSTGRES_HOST_PORT` from it when using the documented `--env-file` command.
+
+Actual local environment files are ignored by Git and should have mode `600`. The tracked `.env.example` files contain development-only values and are templates, not production secrets.
+
+## Database reset safety
+
+A normal `docker compose down` stops the local database but preserves its volume. Resetting the DB removes local PostgreSQL data and is destructive. The guarded command refuses to run without an exact confirmation token and refuses production markers:
+
+```bash
+NEXUS_DB_RESET_CONFIRM=DELETE_LOCAL_NEXUS_DATA corepack pnpm db:reset
+```
+
+Run this only when you intentionally want to delete the local Nexus Compose database. The reset script targets the explicitly named `nexus` Compose project; it is not part of setup or automated test cleanup.
 
 ## Useful commands
 
-| Command                     | Purpose                                           |
-| --------------------------- | ------------------------------------------------- |
-| `corepack pnpm dev`         | Start web and API in development mode             |
-| `corepack pnpm typecheck`   | Type-check workspace packages                     |
-| `corepack pnpm build`       | Build workspace packages                          |
-| `corepack pnpm db:generate` | Generate Drizzle migrations from schema changes   |
-| `corepack pnpm db:migrate`  | Apply committed/pending database migrations       |
-| `corepack pnpm db:studio`   | Open Drizzle Studio                               |
-| `corepack pnpm test:phase0` | Run the Phase 0 clean-checkout verification suite |
-| `corepack pnpm test:phase1` | Validate Phase 1 requirements/design artifacts    |
+| Command                     | Purpose                                                           |
+| --------------------------- | ----------------------------------------------------------------- |
+| `corepack pnpm dev`         | Start web and API in development mode                             |
+| `corepack pnpm typecheck`   | Type-check workspace packages                                     |
+| `corepack pnpm build`       | Build workspace packages                                          |
+| `corepack pnpm db:generate` | Generate Drizzle migrations from schema changes                   |
+| `corepack pnpm db:migrate`  | Apply committed/pending database migrations                       |
+| `corepack pnpm db:seed`     | Run the intentionally empty Phase 2 seed strategy                 |
+| `corepack pnpm db:reset`    | Guarded destructive reset of the local database volume            |
+| `corepack pnpm db:studio`   | Open Drizzle Studio                                               |
+| `corepack pnpm test:phase0` | Run Phase 0 clean-checkout verification                           |
+| `corepack pnpm test:phase1` | Validate Phase 1 requirements/design artifacts                    |
+| `corepack pnpm test:phase2` | Run Phase 2 env, Compose, migration, DB, API, and lifecycle tests |
 
-By default, the test runner keeps its output in a temporary file so the source checkout remains clean during verification. To archive the run output in `docs/evidence/phase-0-test-results.log`, run:
+The Phase 2 test runner creates a uniquely named temporary Compose project, a temporary database volume and network, and a temporary API process. It does not stop, reset, or reuse the normal `nexus` development database. Test output is temporary by default. To archive it in `docs/evidence/phase-2-test-results.log`, run:
+
+```bash
+ARCHIVE_PHASE2_RESULTS=1 corepack pnpm test:phase2
+```
+
+Phase 0 and Phase 1 evidence archive options:
 
 ```bash
 ARCHIVE_PHASE0_RESULTS=1 corepack pnpm test:phase0
-```
-
-Archiving updates the evidence file; commit that evidence before the next clean-checkout run.
-
-To validate Phase 1 design documents and archive its results:
-
-```bash
 ARCHIVE_PHASE1_RESULTS=1 corepack pnpm test:phase1
 ```
 
-This validator checks document coverage and consistency. It does not test the runtime behavior of planned application features.
+The Phase 1 validator checks document coverage and consistency. It does not test runtime application behavior.
 
 ## Project documentation
 

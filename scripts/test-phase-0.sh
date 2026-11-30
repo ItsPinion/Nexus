@@ -102,6 +102,10 @@ echo "PASS: Clean GitHub checkout at $HEAD_SHA"
 
 cd "$CLEAN_DIR"
 
+cp "$CLEAN_DIR/packages/db/.env.example" "$CLEAN_DIR/packages/db/.env"
+cp "$CLEAN_DIR/apps/api/.env.example" "$CLEAN_DIR/apps/api/.env"
+chmod 600 "$CLEAN_DIR/packages/db/.env" "$CLEAN_DIR/apps/api/.env"
+
 step "Install dependencies from the frozen lockfile" corepack pnpm install --frozen-lockfile
 step "Workspace TypeScript checks" corepack pnpm -r typecheck
 step "Frontend production build" corepack pnpm --filter @nexus/web build
@@ -117,30 +121,28 @@ step "Project documentation baseline exists" true
 step "Workspace lockfile and Docker Compose definition exist" true
 
 export POSTGRES_HOST_PORT
-COMPOSE_SERVICES="$(docker compose -f "$CLEAN_DIR/docker-compose.yml" -p "$COMPOSE_PROJECT" config --services)"
+COMPOSE_SERVICES="$(docker compose -f "$CLEAN_DIR/docker-compose.yml" --env-file "$CLEAN_DIR/packages/db/.env" -p "$COMPOSE_PROJECT" config --services)"
 [[ "$COMPOSE_SERVICES" == "db" ]] || fail "Expected only the PostgreSQL service in Compose; found: $COMPOSE_SERVICES"
-docker compose -f "$CLEAN_DIR/docker-compose.yml" -p "$COMPOSE_PROJECT" config --quiet
+docker compose -f "$CLEAN_DIR/docker-compose.yml" --env-file "$CLEAN_DIR/packages/db/.env" -p "$COMPOSE_PROJECT" config --quiet
 PASS_COUNT=$((PASS_COUNT + 1))
 echo "PASS: Docker Compose configuration (services: $COMPOSE_SERVICES)"
 
 echo
 echo "=== Start isolated PostgreSQL test service ==="
 DB_STARTED=1
-docker compose -f "$CLEAN_DIR/docker-compose.yml" -p "$COMPOSE_PROJECT" up -d --wait --wait-timeout 90 db
-docker compose -f "$CLEAN_DIR/docker-compose.yml" -p "$COMPOSE_PROJECT" exec -T db pg_isready -U nexus -d nexus
+docker compose -f "$CLEAN_DIR/docker-compose.yml" --env-file "$CLEAN_DIR/packages/db/.env" -p "$COMPOSE_PROJECT" up -d --wait --wait-timeout 90 db
+docker compose -f "$CLEAN_DIR/docker-compose.yml" --env-file "$CLEAN_DIR/packages/db/.env" -p "$COMPOSE_PROJECT" exec -T db pg_isready -U nexus -d nexus
 PASS_COUNT=$((PASS_COUNT + 1))
 echo "PASS: PostgreSQL container reached healthy state"
 
-cp "$CLEAN_DIR/packages/db/.env.example" "$CLEAN_DIR/packages/db/.env"
-cp "$CLEAN_DIR/apps/api/.env.example" "$CLEAN_DIR/apps/api/.env"
 export DATABASE_URL
 
 step "Generate Drizzle migration without schema drift" corepack pnpm db:generate
 step "Apply database migrations" corepack pnpm db:migrate
 
-USERS_EXISTS="$(docker compose -f "$CLEAN_DIR/docker-compose.yml" -p "$COMPOSE_PROJECT" exec -T db psql -U nexus -d nexus -Atc "SELECT to_regclass('public.users') IS NOT NULL;")"
+USERS_EXISTS="$(docker compose -f "$CLEAN_DIR/docker-compose.yml" --env-file "$CLEAN_DIR/packages/db/.env" -p "$COMPOSE_PROJECT" exec -T db psql -U nexus -d nexus -Atc "SELECT to_regclass('public.users') IS NOT NULL;")"
 [[ "$USERS_EXISTS" == "t" ]] || fail "Expected public.users table after migration."
-MIGRATION_TABLES="$(docker compose -f "$CLEAN_DIR/docker-compose.yml" -p "$COMPOSE_PROJECT" exec -T db psql -U nexus -d nexus -Atc "SELECT count(*) FROM information_schema.tables WHERE table_name = '__drizzle_migrations';")"
+MIGRATION_TABLES="$(docker compose -f "$CLEAN_DIR/docker-compose.yml" --env-file "$CLEAN_DIR/packages/db/.env" -p "$COMPOSE_PROJECT" exec -T db psql -U nexus -d nexus -Atc "SELECT count(*) FROM information_schema.tables WHERE table_name = '__drizzle_migrations';")"
 [[ "$MIGRATION_TABLES" -ge 1 ]] || fail "Drizzle migration metadata table was not created."
 PASS_COUNT=$((PASS_COUNT + 1))
 echo "PASS: PostgreSQL schema contains users and Drizzle migration metadata"

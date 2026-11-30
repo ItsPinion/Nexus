@@ -78,3 +78,33 @@ Decisions are dated and classified as **Adopted**, **Provisional**, or **Pending
 **Date:** 1 December 2026
 **Decision:** Prioritize authentication, application shell, persistent direct/group chat and core realtime behavior for P0. Develop mock social account, analytics, text drafting and scheduling workflows as P1. Defer live platform integrations to P2.
 **Rationale:** The collaboration path can be delivered and tested without external platform approvals. Mock social workflows preserve progress while provider access remains unknown. Project-head/department approval is still required.
+
+## ADR-012 — Protect local PostgreSQL configuration and limit host exposure
+
+**Status:** Adopted
+
+**Date:** 1 December 2026
+
+**Decision:** Keep the Compose database credentials and Drizzle connection URL in the DB package's ignored local environment file. Publish the PostgreSQL host port on 127.0.0.1 only. Keep development-only values in the example file; protect actual local environment files with mode 600.
+
+**Rationale:** The database does not need to be reachable from other network interfaces for local development. A single DB package environment file keeps Compose and Drizzle credentials aligned while avoiding committed secrets.
+
+## ADR-013 — Defer development user fixtures until authentication is designed
+
+**Status:** Adopted
+
+**Date:** 1 December 2026
+
+**Decision:** Phase 2 leaves the users table empty. Do not insert sample/demo users until Phase 3 defines password hashing, account lifecycle and authentication test fixtures.
+
+**Rationale:** A user row requires a valid password-hash format and lifecycle assumptions. Placeholder or plaintext demo credentials would create misleading or unsafe defaults. The Phase 2 seed command is an explicit no-op and is safe to repeat.
+
+## ADR-014 — Implement shared API error and readiness foundations
+
+**Status:** Adopted
+
+**Date:** 1 December 2026
+
+**Decision:** Implement request IDs, JSON success/error envelope helpers, generic unexpected-error responses, reusable Zod JSON-body validation, and a database-backed /health/ready endpoint. Keep /health as a database-independent liveness probe.
+
+**Rationale:** Correlation IDs and stable error shapes improve debugging and client consistency. Separate liveness/readiness semantics prevent a live process from being reported as ready when PostgreSQL is unavailable. Product endpoints remain deferred.

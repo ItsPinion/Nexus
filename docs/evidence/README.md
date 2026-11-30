@@ -6,12 +6,13 @@ Do not commit secrets, live access tokens, personal messages, private emails, or
 
 ## Evidence captured
 
-| Evidence ID | Item                                              | Date / commit        | Location                                                 | What it proves                                                             |
-| ----------- | ------------------------------------------------- | -------------------- | -------------------------------------------------------- | -------------------------------------------------------------------------- |
-| E-013       | Phase 0 automated clean-checkout verification log | 2026-11-30 / 79fff6e | `phase-0-test-results.log`                               | 20 foundation checks passed with 0 failures                                |
-| E-014       | Initial PostgreSQL/Drizzle migration              | 2026-11-30 / 0c59857 | `../../packages/db/drizzle/0000_special_enchantress.sql` | Initial users table schema migration is committed                          |
-| E-015       | Initial Phase 1 requirements/design validator output | 2026-11-30 / 2996e77 | `phase-1-design-test-results.log` | 146 design-artifact checks passed; no runtime product features were tested |
-| E-016       | Updated Phase 1 baseline and requirements validator | 2026-12-01 / 669a003 | `phase-1-design-test-results.log` | 152 design-artifact checks passed after recording internship details and working defaults; no runtime product features were tested |
+| Evidence ID | Item                                                          | Date / commit        | Location                                                 | What it proves                                                                                                                     |
+| ----------- | ------------------------------------------------------------- | -------------------- | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| E-013       | Phase 0 automated clean-checkout verification log             | 2026-11-30 / 79fff6e | `phase-0-test-results.log`                               | 20 foundation checks passed with 0 failures                                                                                        |
+| E-014       | Initial PostgreSQL/Drizzle migration                          | 2026-11-30 / 0c59857 | `../../packages/db/drizzle/0000_special_enchantress.sql` | Initial users table schema migration is committed                                                                                  |
+| E-015       | Initial Phase 1 requirements/design validator output          | 2026-11-30 / 2996e77 | `phase-1-design-test-results.log`                        | 146 design-artifact checks passed; no runtime product features were tested                                                         |
+| E-016       | Updated Phase 1 baseline and requirements validator           | 2026-12-01 / 669a003 | `phase-1-design-test-results.log`                        | 152 design-artifact checks passed after recording internship details and working defaults; no runtime product features were tested |
+| E-017       | Phase 2 environment, database and API foundation verification | 2026-12-01           | `phase-2-test-results.log`                               | 20 integration gates and 19 API/database tests passed; isolated PostgreSQL, migration, readiness and shutdown verified             |
 
 No standalone UI screenshots have been archived yet. Capture those when actual product screens and workflows are implemented.
 
