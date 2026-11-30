@@ -77,13 +77,13 @@ Run these commands from the repository root.
 
    Do not regenerate migrations just to start an existing checkout.
 
-5. Run the Phase 2 seed strategy:
+5. Run the development seed strategy:
 
    ```bash
    corepack pnpm db:seed
    ```
 
-   This command intentionally inserts no demo users. User fixtures are deferred until Phase 3 defines password hashing and account lifecycle; the Phase 2 database remains empty after migrations.
+   This command intentionally inserts no demo users or default credentials. Create accounts through the registration flow; the database remains empty after migrations until a user registers.
 
 6. Start the web app and API:
 
@@ -117,24 +117,31 @@ Run this only when you intentionally want to delete the local Nexus Compose data
 
 ## Useful commands
 
-| Command                     | Purpose                                                           |
-| --------------------------- | ----------------------------------------------------------------- |
-| `corepack pnpm dev`         | Start web and API in development mode                             |
-| `corepack pnpm typecheck`   | Type-check workspace packages                                     |
-| `corepack pnpm build`       | Build workspace packages                                          |
-| `corepack pnpm db:generate` | Generate Drizzle migrations from schema changes                   |
-| `corepack pnpm db:migrate`  | Apply committed/pending database migrations                       |
-| `corepack pnpm db:seed`     | Run the intentionally empty Phase 2 seed strategy                 |
-| `corepack pnpm db:reset`    | Guarded destructive reset of the local database volume            |
-| `corepack pnpm db:studio`   | Open Drizzle Studio                                               |
-| `corepack pnpm test:phase0` | Run Phase 0 clean-checkout verification                           |
-| `corepack pnpm test:phase1` | Validate Phase 1 requirements/design artifacts                    |
-| `corepack pnpm test:phase2` | Run Phase 2 env, Compose, migration, DB, API, and lifecycle tests |
+| Command                     | Purpose                                                                           |
+| --------------------------- | --------------------------------------------------------------------------------- |
+| `corepack pnpm dev`         | Start web and API in development mode                                             |
+| `corepack pnpm typecheck`   | Type-check workspace packages                                                     |
+| `corepack pnpm build`       | Build workspace packages                                                          |
+| `corepack pnpm db:generate` | Generate Drizzle migrations from schema changes                                   |
+| `corepack pnpm db:migrate`  | Apply committed/pending database migrations                                       |
+| `corepack pnpm db:seed`     | Run the intentionally empty development seed strategy                             |
+| `corepack pnpm db:reset`    | Guarded destructive reset of the local database volume                            |
+| `corepack pnpm db:studio`   | Open Drizzle Studio                                                               |
+| `corepack pnpm test:phase0` | Run Phase 0 clean-checkout verification                                           |
+| `corepack pnpm test:phase1` | Validate Phase 1 requirements/design artifacts                                    |
+| `corepack pnpm test:phase2` | Run Phase 2 env, Compose, migration, DB, API, and lifecycle tests                 |
+| `corepack pnpm test:phase3` | Run Phase 3 auth/session/profile/Socket.IO integration tests and workspace checks |
 
-The Phase 2 test runner creates a uniquely named temporary Compose project, a temporary database volume and network, and a temporary API process. It does not stop, reset, or reuse the normal `nexus` development database. Test output is temporary by default. To archive it in `docs/evidence/phase-2-test-results.log`, run:
+The Phase 2 and Phase 3 test runners create uniquely named temporary Compose projects, database volumes/networks, and temporary API processes. They do not stop, reset, or reuse the normal `nexus` development database. Test output is temporary by default. To archive Phase 2 evidence, run:
 
 ```bash
 ARCHIVE_PHASE2_RESULTS=1 corepack pnpm test:phase2
+```
+
+Phase 3 evidence archive option:
+
+```bash
+ARCHIVE_PHASE3_RESULTS=1 corepack pnpm test:phase3
 ```
 
 Phase 0 and Phase 1 evidence archive options:
@@ -144,7 +151,7 @@ ARCHIVE_PHASE0_RESULTS=1 corepack pnpm test:phase0
 ARCHIVE_PHASE1_RESULTS=1 corepack pnpm test:phase1
 ```
 
-The Phase 1 validator checks document coverage and consistency. It does not test runtime application behavior.
+The Phase 1 validator checks document coverage and consistency. It does not test runtime application behavior. Phase 3 implements Argon2id password hashing, opaque short-lived access tokens, rotating HttpOnly refresh cookies, self-profile authorization, exact-Origin checks, single-process IP rate limits, and Socket.IO access-token authentication. See [the Phase 3 design](docs/phase-3/authentication-design.md) for API routes, lifetimes, limits, and deferred account workflows.
 
 ## Project documentation
 
@@ -155,8 +162,11 @@ See [docs/README.md](docs/README.md) for the documentation index and [docs/plan.
 - PostgreSQL is the single application database.
 - No dedicated media/object-storage service is part of the architecture.
 - Social provider integration starts with mock data; real provider access depends on platform API permissions.
-- Hono handles HTTP routes. Socket.IO is attached to the Node HTTP server separately for realtime events.
-- The current repository is a foundation scaffold; planned product features are not represented as completed.
+- Hono handles HTTP routes. Socket.IO is attached to the Node HTTP server separately for realtime events and uses the same access-token identity verifier.
+- Registration creates only normal user accounts; admin management is not exposed publicly.
+- Email verification, password reset, email changes, account deletion and distributed rate limiting are deferred.
+- The authentication rate limiter is in-memory and single-process; production multi-replica deployment requires a shared limiter.
+- The application remains under phased development; only implemented and tested modules are represented as complete.
 
 ## License
 

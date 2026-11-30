@@ -108,3 +108,16 @@ Decisions are dated and classified as **Adopted**, **Provisional**, or **Pending
 **Decision:** Implement request IDs, JSON success/error envelope helpers, generic unexpected-error responses, reusable Zod JSON-body validation, and a database-backed /health/ready endpoint. Keep /health as a database-independent liveness probe.
 
 **Rationale:** Correlation IDs and stable error shapes improve debugging and client consistency. Separate liveness/readiness semantics prevent a live process from being reported as ready when PostgreSQL is unavailable. Product endpoints remain deferred.
+
+## ADR-015 — Implement the Phase 3 authentication baseline
+
+**Status:** Adopted for Phase 3 implementation; formal Phase 1 stakeholder sign-off remains pending
+**Date:** 1 December 2026
+
+**Decision:** Implement registration with `displayName`, normalized email and a 12–128-character password; hash passwords with Argon2id (19,456 KiB memory, two iterations, parallelism one); use opaque 32-byte access and refresh tokens with 15-minute and seven-day lifetimes; store only SHA-256 token hashes; rotate refresh tokens and revoke a token family on replay; keep access tokens in frontend memory and refresh tokens in a path-scoped HttpOnly cookie; require exact Origin checks; and apply the approved single-process IP rate limits.
+
+**Authorization boundary:** Public signup creates only `user` accounts. The existing `admin` enum is retained, but no public promotion path or global admin bypass is created. Profile operations are self-scoped and only `displayName` is editable.
+
+**Rationale:** These defaults provide a bounded authentication/session implementation that can be tested with the existing Hono, PostgreSQL/Drizzle and Socket.IO architecture. Email verification, password recovery, email changes, account deletion, admin workflows and distributed rate limiting require separate product/deployment decisions.
+
+**Approval note:** The developer explicitly approved the Phase 3 implementation defaults and instructed the work to proceed. This does not claim that the project head or academic department approved the overall Phase 1 scope.

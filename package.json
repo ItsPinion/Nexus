@@ -19,7 +19,8 @@
     "test:phase1": "bash scripts/test-phase-1.sh",
     "db:seed": "bash scripts/db-seed.sh",
     "db:reset": "bash scripts/db-reset.sh",
-    "test:phase2": "bash scripts/test-phase-2.sh"
+    "test:phase2": "bash scripts/test-phase-2.sh",
+    "test:phase3": "bash scripts/test-phase-3.sh"
   },
   "devDependencies": {
     "prettier": "^3.6.0",

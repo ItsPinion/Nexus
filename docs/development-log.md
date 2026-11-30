@@ -129,3 +129,28 @@ After correcting the test harness so its normal output uses a temporary log (and
 **Safety boundary:** The Phase 2 test suite uses its own randomly named Compose project and database volume. It does not drop or reset the named developer database volume. No product features such as registration, login, messaging, analytics, social publishing or scheduling were added.
 
 **Local development service follow-up:** The pre-existing `nexus-db-1` container was found stopped. Recreated it with the approved Compose environment/loopback configuration using its existing named volume `nexus_nexus_pgdata` (the volume was not removed or reset). Docker reported the container healthy with the host port bound to `127.0.0.1:5432`. The existing API then returned successful `/health` and `/health/ready` responses; readiness confirmed a live PostgreSQL connection.
+
+## 2026-12-01 — Phase 3 authentication and user management completed
+
+**Milestone:** Phase 3 — Authentication and user management.
+
+**Implementation completed:**
+
+- Added the additive PostgreSQL `sessions` table with token-family ownership, unique access/refresh token hashes, access/refresh expiries, rotation/revocation timestamps, user foreign key with cascade deletion, and supporting indexes. Existing users data/schema was not rewritten.
+- Added Argon2id password hashing using 19,456 KiB memory, two iterations and parallelism one. Registration validates display names, normalizes email, applies the accepted 12–128-character password bounds, and always creates the `user` role.
+- Added opaque 32-byte access/refresh tokens; only SHA-256 hashes are persisted. Access tokens expire after 15 minutes and refresh tokens after seven days. Refresh rotates token generations; replay of an old refresh token revokes its entire family.
+- Added login/logout/refresh cookie lifecycle, HttpOnly and SameSite=Lax flags, production Secure flag, cookie path restriction, exact Origin checks, generic credential errors, and the approved in-memory per-IP rate limits.
+- Added bearer-authenticated `GET/PATCH /api/v1/users/me`. Profile updates are self-scoped and permit only `displayName`; email and role are not editable.
+- Added Socket.IO handshake authentication using the same database-backed access-token verifier used by Hono route middleware.
+- Replaced the placeholder frontend with registration/sign-in forms and a protected profile/workspace view. Access tokens are held in React state only; the refresh token is never exposed to JavaScript.
+- Added the Phase 3 isolated verification harness, integration tests, a technical design record, and ADR-015. The seed command remains intentionally empty; no shared/default account is inserted.
+
+**Developer approval boundary:** The user directed Phase 3 to proceed using the approved working defaults while formal Phase 1 project-head/department sign-off remained pending. This entry does not claim external stakeholder approval.
+
+**Verification:** Ran `ARCHIVE_PHASE3_RESULTS=1 corepack pnpm test:phase3`. The isolated harness reported **20 verification gates passed, 0 failed**; the nested Node test suite reported **30 passed, 0 failed**. It migrated a fresh PostgreSQL database, exercised registration/login/profile/token lifecycle/rate-limiting/Socket.IO, type-checked all workspaces, built web and API, checked live liveness/readiness, verified graceful shutdown, and removed only its temporary Compose resources. Detailed evidence: `docs/evidence/phase-3-test-results.log`.
+
+**Local database follow-up:** After the isolated suite passed, applied the additive Phase 3 migration to the existing healthy local Nexus database with `corepack pnpm db:migrate`. Verified the migration metadata count is two, `public.sessions` exists, and both `public.users` and `public.sessions` contain zero rows. The existing `nexus_nexus_pgdata` volume was retained; no reset, truncation, or volume recreation was performed. The API/web development processes were not running on their usual ports at the time of the initial database check. Subsequently started both with `corepack pnpm dev`; Vite served the frontend on port 5173, and the API served liveness and database-backed readiness successfully on port 3000.
+
+**Known limitations:** The rate limiter is process-local and not distributed. Email verification, password reset, email change, account deletion/deactivation, admin management, chat persistence/events, production deployment, browser screenshot capture and independent security review are not included in Phase 3.
+
+**Next phase:** Phase 4 — Frontend application shell. Keep Phase 1 formal approvals and unresolved requirements visible.

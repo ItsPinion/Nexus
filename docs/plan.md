@@ -3,7 +3,7 @@
 **Plan version:** 1.0  
 **Created:** 30 November 2026  
 **Project context:** Internship project; final project report will be submitted to the academic department.  
-**Current baseline:** Foundation scaffold exists. Product features are not yet implemented.
+**Current baseline:** Phase 3 authentication and user management are implemented and verified. Phase 1 formal stakeholder approval remains pending.
 
 This is the execution plan for the project. Follow phases in order unless a dependency clearly allows parallel work. Update the status, development log, test log, feature-status matrix, decision log, and evidence register as each phase progresses.
 
@@ -22,9 +22,9 @@ This is the execution plan for the project. Follow phases in order unless a depe
 | Phase | Name                                            | Current status                                                       | Main output                                                               |
 | ----- | ----------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------- |
 | 0     | Project foundation and documentation            | Complete — 20/20 automated checks passed                             | Reproducible monorepo and project record                                  |
-| 1     | Requirements and design finalization            | In progress — 146 design checks passed; approvals pending            | Approved scope, acceptance criteria, architecture and data-flow designs   |
+| 1     | Requirements and design finalization            | In progress — 152 design checks passed; formal approvals pending     | Approved scope, acceptance criteria, architecture and data-flow designs   |
 | 2     | Development environment and database foundation | Complete — 20/20 verification gates and 19/19 automated tests passed | Working PostgreSQL environment, migrations and backend configuration      |
-| 3     | Authentication and user management              | Not started                                                          | Secure registration, login, sessions and profiles                         |
+| 3     | Authentication and user management              | Complete — 20 verification gates and 30 automated tests passed       | Secure registration, login, sessions, profiles and Socket.IO identity     |
 | 4     | Frontend application shell                      | Not started                                                          | Navigable, consistent application interface                               |
 | 5     | Core real-time chat                             | Not started                                                          | Persistent one-to-one and group messaging                                 |
 | 6     | Chat collaboration and security                 | Not started                                                          | Presence, typing, receipts, unread states and documented encryption model |
@@ -127,26 +127,32 @@ This is the execution plan for the project. Follow phases in order unless a depe
 
 ## Phase 3 — Authentication and user management
 
+**Status:** Complete on 1 December 2026. The developer approved the bounded Phase 3 technical defaults and directed implementation to proceed while formal Phase 1 stakeholder approval remains pending. This is not represented as department/project-head sign-off.
+
 **Goal:** Implement a secure identity foundation shared by the dashboard and chat.
+
+**Implemented baseline:** Registration accepts display name, normalized email, and a 12–128-character password. Passwords use Argon2id (19,456 KiB, two iterations, parallelism one). Opaque 32-byte access/refresh tokens are stored as SHA-256 hashes. Access tokens expire after 15 minutes; refresh tokens expire after seven days and rotate on use. Refresh-token replay revokes the session family. Access tokens remain in frontend memory; refresh tokens use an HttpOnly, SameSite=Lax cookie. Cookie-backed routes and profile updates verify the exact configured Origin. The current in-memory rate limits are 10 failed logins per 15 minutes and five registration attempts per hour per client IP.
 
 **Tasks:**
 
-- [ ] Finalize user, session, and token persistence schema.
-- [ ] Implement registration with server-side validation.
-- [ ] Hash passwords using an appropriate password-hashing algorithm.
-- [ ] Implement login and logout.
-- [ ] Implement access-token and refresh-session lifecycle, expiry, rotation, and revocation.
-- [ ] Add authenticated route middleware and resource-level authorization.
-- [ ] Implement profile read/update workflows.
-- [ ] Add rate limiting and safe authentication error responses.
-- [ ] Authenticate Socket.IO connections using the same identity system.
-- [ ] Test invalid credentials, expired tokens, revoked sessions, and unauthorized access.
+- [x] Finalize user, session, and token persistence schema; add the sessions migration with user foreign key and expiry/family indexes.
+- [x] Implement registration with server-side validation and email normalization.
+- [x] Hash passwords using Argon2id and verify credentials with generic failure responses.
+- [x] Implement login and logout.
+- [x] Implement access-token and refresh-session lifecycle, expiry, rotation, replay detection, and revocation.
+- [x] Add authenticated route middleware and self-resource authorization for profile routes.
+- [x] Implement profile read/update workflows; only displayName is editable.
+- [x] Add rate limiting and safe authentication error responses.
+- [x] Authenticate Socket.IO connections using the same database-backed access-token identity system.
+- [x] Test invalid credentials, expired tokens, revoked sessions, replayed refresh tokens, role escalation, origin violations, rate limits, and unauthorized access.
 
-**Deliverables:** Authentication API, profile API, session model, frontend auth screens, protected routes, and authentication tests.
+**Deliverables:** Authentication API, profile API, session model/migration, registration/sign-in screens, protected workspace/profile view, Socket.IO authentication middleware, integration tests, and the Phase 3 design record.
 
-**Exit criteria:** Users can register, sign in, retain a valid session, sign out/revoke a session, and access only resources they are authorized to use.
+**Exit criteria:** **Satisfied.** Users can register, sign in, restore a valid session, sign out/revoke a token family, and access only their own profile. Socket.IO rejects unauthenticated or invalid identities.
 
-**Report evidence:** Authentication flow screenshots, redacted API examples, schema changes, and positive/negative test results.
+**Verification:** `ARCHIVE_PHASE3_RESULTS=1 corepack pnpm test:phase3` completed with **20 verification gates passed, 0 failed** and **30 automated tests passed, 0 failed**. The run applied migrations to a fresh isolated PostgreSQL database, ran API/database tests, checked workspace types/builds, exercised the running API and Socket.IO, and cleaned up its temporary resources.
+
+**Report evidence:** `docs/evidence/phase-3-test-results.log`, `scripts/test-phase-3.sh`, `docs/phase-3/authentication-design.md`, and the additive `packages/db/drizzle/0001_tearful_warpath.sql` migration. No authentication screenshot has been captured yet; the evidence register keeps that screenshot item pending.
 
 ## Phase 4 — Frontend application shell
 
@@ -405,4 +411,4 @@ This is the execution plan for the project. Follow phases in order unless a depe
 
 ## Current next step
 
-**Phase 2 is complete.** Phase 1 remains in progress pending the recorded department/project-head approvals and remaining design inputs. Close those Phase 1 items before beginning Phase 3 authentication or chat implementation.
+**Phase 3 is complete.** Phase 1 remains in progress pending the recorded department/project-head approvals and remaining design inputs; Phase 3 proceeded under the developer-approved provisional implementation baseline documented in ADR-015. Phase 4 — Frontend application shell — is the next implementation phase. Keep formal Phase 1 sign-off and remaining policy questions visible while proceeding only with work that does not depend on those decisions.

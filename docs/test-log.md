@@ -61,9 +61,9 @@ The script cloned the published GitHub branch into a temporary directory. It cre
 
 ## Feature-level checks not yet performed
 
-- Registration, login, refresh-token lifecycle, logout, and authorization.
+- Email verification, password reset, email changes, account deletion/deactivation, and admin management.
 - PostgreSQL backup/restore and production database operations.
-- Socket authentication and two-client message delivery/persistence.
+- Authenticated chat events, conversation membership, two-client message delivery/persistence and reconnect behavior.
 - Direct/group chat access control, reconnect behavior, ordering, presence, and read receipts.
 - Social OAuth, metrics normalization, provider rate limits, and publishing.
 - Scheduled-job execution, retries, idempotency, and timezone edge cases.
@@ -201,3 +201,62 @@ The harness creates its own Compose project and named volume and removes only th
 ### Existing local development service follow-up
 
 After the isolated suite completed, the existing `nexus-db-1` Compose container was found stopped. It was recreated with the approved Compose config and its original `nexus_nexus_pgdata` volume was reused. The volume was not deleted or reset. Docker reported the service healthy on `127.0.0.1:5432`; the already-running API returned HTTP 200 from both `/health` and `/health/ready`, and readiness verified a live PostgreSQL connection.
+
+## Phase 3 — Authentication and user management verification
+
+**Date:** 1 December 2026
+
+**Command:** `ARCHIVE_PHASE3_RESULTS=1 corepack pnpm test:phase3`
+
+**Script:** `scripts/test-phase-3.sh`
+
+**Evidence:** `evidence/phase-3-test-results.log`
+
+**Result:** **20 verification gates passed, 0 failed; 30 automated API/database tests passed, 0 failed.**
+
+### Test environment
+
+| Component               | Configuration                                          |
+| ----------------------- | ------------------------------------------------------ |
+| Runtime                 | Linux, Node.js 24.21.0                                 |
+| Package manager         | pnpm 10.0.0 via Corepack                               |
+| Database                | Isolated PostgreSQL 17 Alpine                          |
+| Compose project         | Randomly named `nexus-phase3` project                  |
+| Database volume/network | Temporary project-scoped resources, removed after test |
+| API port                | Random temporary high port                             |
+| Web                     | React/Vite production build verified                   |
+
+### Verification gates
+
+| ID    | Check                                                                   | Result              |
+| ----- | ----------------------------------------------------------------------- | ------------------- |
+| P3-01 | Required CLI tools and Node.js runtime                                  | Passed              |
+| P3-02 | Local environment files remain ignored and mode 600                     | Passed              |
+| P3-03 | API/DB examples contain required configuration                          | Passed              |
+| P3-04 | Compose config is valid, credential-driven and loopback-only            | Passed              |
+| P3-05 | Isolated PostgreSQL reaches healthy state                               | Passed              |
+| P3-06 | Drizzle reports no additional schema drift beyond the Phase 3 migration | Passed              |
+| P3-07 | Existing migrations apply to a fresh database                           | Passed              |
+| P3-08 | Users and sessions tables, foreign key and migration metadata verified  | Passed              |
+| P3-09 | Development seed command inserts no default/demo account                | Passed              |
+| P3-10 | Guarded DB reset still refuses missing confirmation                     | Passed              |
+| P3-11 | Guarded DB reset still refuses production environment                   | Passed              |
+| P3-12 | Automated API/database tests                                            | 30 passed, 0 failed |
+| P3-13 | Workspace TypeScript checks                                             | Passed              |
+| P3-14 | Workspace production builds                                             | Passed              |
+| P3-15 | Running API liveness endpoint                                           | Passed              |
+| P3-16 | Running API database-backed readiness endpoint                          | Passed              |
+| P3-17 | Socket.IO remains attached to the shared API HTTP server                | Passed              |
+| P3-18 | Graceful SIGTERM closes Socket.IO and database pool                     | Passed              |
+| P3-19 | Temporary PostgreSQL container, volume and network cleanup              | Passed              |
+| P3-20 | Auth/session/profile/socket identity integration suite                  | Passed              |
+
+### Automated test coverage
+
+The 30 Node tests include registration validation, lower-case email normalization, role-escalation rejection, Argon2id password-hash format, duplicate registration, generic invalid-credential responses, login and refresh-cookie flags, authenticated self-profile read/update, protected-field rejection, Origin checks, token expiry, refresh rotation, replay-triggered family revocation, logout revocation, registration/login rate limits, real Socket.IO client acceptance/rejection, rate-limiter window behavior, and all retained Phase 2 database/API/lifecycle/shared-envelope tests.
+
+### Isolation and limitations
+
+The harness applied the existing and new migrations to its own empty PostgreSQL database. It used a uniquely named Compose project, volume and network and removed those resources during cleanup. It did not reset or reuse the normal developer database. The real local development database migration is tracked separately in the development log after additive migration verification.
+
+The rate limiter is in-memory and single-process; production multi-replica deployment requires a shared store. This suite is feature verification, not a penetration test, independent security audit, load test, or production deployment certification. Email verification, password reset, email changes, account deletion/deactivation, admin workflows, browser-level accessibility testing and authenticated chat events remain outside this phase.
