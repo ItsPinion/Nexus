@@ -14,6 +14,7 @@ This directory is the project record for Nexus and the source material for the i
 ## Documents
 
 - [Phase-by-phase development plan](plan.md) — ordered phases, tasks, deliverables, dependencies, exit criteria, and report evidence.
+- [Phase 0 verification script](../scripts/test-phase-0.sh) — automated clean-checkout, build, PostgreSQL migration, Hono health, and Socket.IO checks.
 - [Project charter](project-charter.md) — purpose, scope, objectives, constraints.
 - [Requirements](requirements.md) — functional and non-functional requirements.
 - [Architecture](architecture.md) — architecture, components, data boundaries and current implementation.

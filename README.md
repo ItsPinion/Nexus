@@ -2,7 +2,9 @@
 
 A unified workspace for social media analytics, content scheduling, and real-time team messaging.
 
-## Stack
+This is an internship project. The repository maintains a technical documentation trail under `docs/` for the eventual department project report.
+
+## Technology stack
 
 - **Web:** React, TypeScript, Vite, Tailwind CSS
 - **API:** Hono on Node.js
@@ -14,41 +16,97 @@ A unified workspace for social media analytics, content scheduling, and real-tim
 
 ## Repository layout
 
-```
+```text
 apps/
   web/       React application
   api/       Hono HTTP API and Socket.IO server
 packages/
-  db/        Drizzle schema and database client
+  db/        Drizzle schema, migrations, and database client
   shared/    Shared validation schemas and types
+docs/        Project plan, decisions, logs, report notes, and evidence
+scripts/     Repeatable project verification scripts
 ```
 
-## Project status
+## Requirements
 
-Initial scaffold. Feature implementation will be developed incrementally. This is an internship project, and the repository includes a maintained documentation trail for the eventual department project report.
+- Node.js 22 or newer
+- Corepack (ships with supported Node.js releases)
+- Docker Engine and Docker Compose plugin
+- Git
+
+## Local development setup
+
+Run these commands from the repository root.
+
+1. Install dependencies:
+
+   ```bash
+   corepack pnpm install --frozen-lockfile
+   ```
+
+2. Create app-specific local environment files:
+
+   ```bash
+   cp apps/api/.env.example apps/api/.env
+   cp packages/db/.env.example packages/db/.env
+   ```
+
+   These examples use local development credentials only. Do not reuse them in production or commit real `.env` files.
+
+3. Start PostgreSQL:
+
+   ```bash
+   docker compose up -d --wait db
+   ```
+
+4. Apply the committed database migrations:
+
+   ```bash
+   corepack pnpm db:migrate
+   ```
+
+   When you intentionally change a Drizzle schema, generate a new migration and commit the generated SQL and metadata:
+
+   ```bash
+   corepack pnpm db:generate
+   corepack pnpm db:migrate
+   ```
+
+   Do not regenerate migrations just to start an existing checkout.
+
+5. Start the web app and API:
+
+   ```bash
+   corepack pnpm dev
+   ```
+
+   Web: http://localhost:5173
+
+   API health: http://localhost:3000/health
+
+## Useful commands
+
+| Command                     | Purpose                                           |
+| --------------------------- | ------------------------------------------------- |
+| `corepack pnpm dev`         | Start web and API in development mode             |
+| `corepack pnpm typecheck`   | Type-check workspace packages                     |
+| `corepack pnpm build`       | Build workspace packages                          |
+| `corepack pnpm db:generate` | Generate Drizzle migrations from schema changes   |
+| `corepack pnpm db:migrate`  | Apply committed/pending database migrations       |
+| `corepack pnpm db:studio`   | Open Drizzle Studio                               |
+| `corepack pnpm test:phase0` | Run the Phase 0 clean-checkout verification suite |
 
 ## Project documentation
 
-See [docs/README.md](docs/README.md) for the documentation index. Requirements, architecture, technical decisions, development history, test results, report preparation notes, and evidence are maintained under docs/.
+See [docs/README.md](docs/README.md) for the documentation index and [docs/plan.md](docs/plan.md) for the phase-by-phase execution roadmap. Requirements, architecture, technical decisions, development history, test results, report preparation notes, and evidence are maintained under `docs/`.
 
 ## Scope decisions
 
 - PostgreSQL is the single application database.
-- No media/object storage service is part of the architecture.
+- No dedicated media/object-storage service is part of the architecture.
 - Social provider integration starts with mock data; real provider access depends on platform API permissions.
 - Hono handles HTTP routes. Socket.IO is attached to the Node HTTP server separately for realtime events.
-
-## Getting started
-
-Prerequisites: Node.js 22+, pnpm, and Docker.
-
-```bash
-pnpm install
-docker compose up -d db
-pnpm dev
-```
-
-Environment variables are documented in each app's `.env.example`.
+- The current repository is a foundation scaffold; planned product features are not represented as completed.
 
 ## License
 

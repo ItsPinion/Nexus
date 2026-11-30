@@ -7,11 +7,15 @@
     "node": ">=22"
   },
   "scripts": {
-    "dev": "pnpm --parallel --filter @nexus/web --filter @nexus/api dev",
-    "build": "pnpm -r build",
-    "typecheck": "pnpm -r typecheck",
+    "dev": "corepack pnpm --parallel --filter @nexus/web --filter @nexus/api dev",
+    "build": "corepack pnpm -r build",
+    "typecheck": "corepack pnpm -r typecheck",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "db:generate": "corepack pnpm --filter @nexus/db db:generate",
+    "db:migrate": "corepack pnpm --filter @nexus/db db:migrate",
+    "db:studio": "corepack pnpm --filter @nexus/db db:studio",
+    "test:phase0": "bash scripts/test-phase-0.sh"
   },
   "devDependencies": {
     "prettier": "^3.6.0",
