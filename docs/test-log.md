@@ -260,3 +260,36 @@ The 30 Node tests include registration validation, lower-case email normalizatio
 The harness applied the existing and new migrations to its own empty PostgreSQL database. It used a uniquely named Compose project, volume and network and removed those resources during cleanup. It did not reset or reuse the normal developer database. The real local development database migration is tracked separately in the development log after additive migration verification.
 
 The rate limiter is in-memory and single-process; production multi-replica deployment requires a shared store. This suite is feature verification, not a penetration test, independent security audit, load test, or production deployment certification. Email verification, password reset, email changes, account deletion/deactivation, admin workflows, browser-level accessibility testing and authenticated chat events remain outside this phase.
+
+## Phase 4 — Frontend application shell verification
+
+**Date:** 1 December 2026
+
+**Command:** ARCHIVE_PHASE4_RESULTS=1 corepack pnpm test:phase4
+
+**Script:** scripts/test-phase-4.sh
+
+**Evidence:** docs/evidence/phase-4-test-results.log
+
+**Result:** **28 checks passed, 0 failed.**
+
+### Verification coverage
+
+| Area                              | Checks                                                                                                                              |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Workspace checks                  | All workspace TypeScript checks and production builds                                                                               |
+| Routing                           | React Router route tree, guest routes, authenticated shell, overview/analytics/planner/chat/profile routes                          |
+| Authentication boundary           | Anonymous-to-login redirect, authenticated guest-route redirect, React-memory access token, deduplicated rotating-token restoration |
+| API client                        | Cookie credentials and bearer Authorization header                                                                                  |
+| Token storage                     | Confirmed there is no localStorage or sessionStorage use in frontend source                                                         |
+| Reusable/accessibility primitives | Semantic table headers, native modal dialog, visible keyboard focus, reduced-motion preference                                      |
+| Responsive/empty states           | Tablet/mobile breakpoint and explicit analytics empty state                                                                         |
+| Production route smoke checks     | Vite preview started and returned the SPA root document for /, /login, /register, /analytics, /planner, /chat, /settings/profile    |
+
+### Additional live-service check
+
+The already-running local API returned HTTP 200 from /health and /health/ready; readiness reported the database connection as ok.
+
+### Limitations
+
+This is a frontend build, static invariant, and production-route smoke suite. It is not a browser-driven end-to-end test, visual regression suite, screen-reader audit, or authenticated user journey. No demo account was created. Phase 3 remains the source of evidence for backend registration, token rotation/replay protection, profile authorization, and logout behavior. The Phase 4 route smoke test does not imply that analytics, content planning, or chat features are implemented.

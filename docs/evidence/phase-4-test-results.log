@@ -1,0 +1,64 @@
+Nexus Phase 4 — Frontend application shell verification
+Date: 2026-12-01
+
+
+> nexus@0.1.0 typecheck /home/prottoy/Documents/Github/Nexus
+> corepack pnpm -r typecheck
+
+Scope: 4 of 5 workspace projects
+apps/web typecheck$ tsc --noEmit
+packages/db typecheck$ tsc --noEmit
+packages/shared typecheck$ tsc --noEmit
+packages/shared typecheck: Done
+packages/db typecheck: Done
+apps/web typecheck: Done
+apps/api typecheck$ tsc --noEmit
+apps/api typecheck: Done
+PASS 01 workspace TypeScript checks
+
+> nexus@0.1.0 build /home/prottoy/Documents/Github/Nexus
+> corepack pnpm -r build
+
+Scope: 4 of 5 workspace projects
+apps/web build$ tsc -b && vite build
+apps/web build: vite v6.4.6 building for production...
+apps/web build: transforming...
+apps/web build: ✓ 49 modules transformed.
+apps/web build: rendering chunks...
+apps/web build: computing gzip size...
+apps/web build: dist/index.html                   0.55 kB │ gzip:  0.34 kB
+apps/web build: dist/assets/index-COJFEcWE.css   21.16 kB │ gzip:  5.75 kB
+apps/web build: dist/assets/index-C9Iq4uvJ.js   282.32 kB │ gzip: 89.08 kB
+apps/web build: ✓ built in 1.56s
+apps/web build: Done
+apps/api build$ tsc -p tsconfig.json
+apps/api build: Done
+PASS 02 workspace production builds
+PASS 03 React Router v7 route tree
+PASS 04 Login and registration routes exist
+PASS 05 Authenticated nested application shell exists
+PASS 06 Overview, analytics, planner and chat routes exist
+PASS 07 Profile settings route exists
+PASS 08 Unauthenticated users are redirected to sign-in
+PASS 09 Signed-in users are redirected away from guest pages
+PASS 10 Access token is held in React state
+PASS 11 Refresh rotation requests are deduplicated
+PASS 12 API requests include refresh cookies
+PASS 13 Access token uses Authorization bearer header
+PASS 14 no browser storage used for tokens
+PASS 15 Reusable data table uses semantic headers
+PASS 16 Reusable dialog uses native modal semantics
+PASS 17 Keyboard focus indicator is defined
+PASS 18 Reduced-motion preference is respected
+PASS 19 Tablet/mobile layout breakpoints exist
+PASS 20 Explicit empty states are implemented
+PASS 21 production preview starts successfully
+PASS 22 production route fallback /
+PASS 23 production route fallback /login
+PASS 24 production route fallback /register
+PASS 25 production route fallback /analytics
+PASS 26 production route fallback /planner
+PASS 27 production route fallback /chat
+PASS 28 production route fallback /settings/profile
+
+Phase 4 checks: 28 passed, 0 failed

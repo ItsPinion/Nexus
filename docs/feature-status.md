@@ -1,26 +1,27 @@
 # Feature and Implementation Status
 
-**Last verified:** 1 December 2026 (Phase 3 authentication/user management verified; later product modules remain unimplemented)
+**Last verified:** 1 December 2026 (Phase 4 application shell verified; later product modules remain unimplemented)
 **Verified Phase 0 repository commit:** `79fff6e5dadcb7f3672457d3477ba85bf1639b88`
 **Interpretation:** Implemented means code exists; verified means a check was run and passed. Planned product features are not complete.
 
 ## Project foundation
 
-| Area                     | Current state                                                                                                          | Verification                                                                |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| GitHub repository        | Created and synchronized with local main                                                                               | Phase 0 confirmed origin/main equals the tested commit                      |
-| pnpm monorepo            | Implemented with web, API, DB, and shared workspaces                                                                   | Frozen-lockfile installation passed from a clean GitHub clone               |
-| React/Vite app           | Registration/sign-in screens and protected account/profile view implemented                                            | Workspace type-check, production build, API lifecycle tests passed          |
-| Tailwind CSS integration | Implemented through the Vite plugin                                                                                    | Frontend production build passed                                            |
-| Hono API                 | Liveness/readiness, registration/login/refresh/logout, protected self-profile routes, CORS, validation and safe errors | Phase 3 integration suite and live liveness/readiness requests passed       |
-| Socket.IO server         | Shared-server lifecycle and database-backed access-token handshake authentication implemented                          | Real Socket.IO client tests pass for valid and unauthenticated handshakes   |
-| PostgreSQL configuration | PostgreSQL 17 Compose service uses package-local credentials and loopback-only host binding                            | Compose config, isolated container health and production reset guard passed |
-| Drizzle database package | Managed PostgreSQL client, users and sessions schemas/migrations, token-family persistence and expiry indexes          | Fresh-database migration, session lifecycle and live readiness tests passed |
-| Shared validation        | Health schema plus shared API success/error envelope schemas implemented                                               | TypeScript checks and API envelope tests passed                             |
-| Project documentation    | Plan, charter, requirements, architecture, decisions, logs, and report preparation docs implemented                    | Required docs present in clean checkout                                     |
-| Phase 0 verification     | Repeatable clean-checkout test script implemented                                                                      | 20 checks passed, 0 failed                                                  |
-| Phase 2 verification     | Environment, Compose, migration, seed/reset safety, API and lifecycle test harness implemented                         | 20 verification gates and 19 automated tests passed, 0 failed               |
-| Phase 3 verification     | Auth/profile/session lifecycle, Socket.IO auth, migration and workspace verification harness implemented               | 20 verification gates and 30 automated tests passed, 0 failed               |
+| Area                     | Current state                                                                                                                 | Verification                                                                          |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| GitHub repository        | Created and synchronized with local main                                                                                      | Phase 0 confirmed origin/main equals the tested commit                                |
+| pnpm monorepo            | Implemented with web, API, DB, and shared workspaces                                                                          | Frozen-lockfile installation passed from a clean GitHub clone                         |
+| React/Vite app           | Registration/sign-in, protected profile, React Router v7 routes, responsive application shell, and honest module placeholders | Phase 4: 28 checks passed; workspace type-check and production builds passed          |
+| Tailwind CSS integration | Implemented through the Vite plugin; shared UI primitives and responsive shell styles added                                   | Phase 4 production build and responsive/accessibility invariant checks passed         |
+| Hono API                 | Liveness/readiness, registration/login/refresh/logout, protected self-profile routes, CORS, validation and safe errors        | Phase 3 integration suite and live liveness/readiness requests passed                 |
+| Socket.IO server         | Shared-server lifecycle and database-backed access-token handshake authentication implemented                                 | Real Socket.IO client tests pass for valid and unauthenticated handshakes             |
+| PostgreSQL configuration | PostgreSQL 17 Compose service uses package-local credentials and loopback-only host binding                                   | Compose config, isolated container health and production reset guard passed           |
+| Drizzle database package | Managed PostgreSQL client, users and sessions schemas/migrations, token-family persistence and expiry indexes                 | Fresh-database migration, session lifecycle and live readiness tests passed           |
+| Shared validation        | Health schema plus shared API success/error envelope schemas implemented                                                      | TypeScript checks and API envelope tests passed                                       |
+| Project documentation    | Plan, charter, requirements, architecture, decisions, logs, and report preparation docs implemented                           | Required docs present in clean checkout                                               |
+| Phase 0 verification     | Repeatable clean-checkout test script implemented                                                                             | 20 checks passed, 0 failed                                                            |
+| Phase 2 verification     | Environment, Compose, migration, seed/reset safety, API and lifecycle test harness implemented                                | 20 verification gates and 19 automated tests passed, 0 failed                         |
+| Phase 3 verification     | Auth/profile/session lifecycle, Socket.IO auth, migration and workspace verification harness implemented                      | 20 verification gates and 30 automated tests passed, 0 failed                         |
+| Phase 4 verification     | Responsive shell, route guards, shared auth/API client, reusable UI primitives and module placeholders                        | 28 checks passed, 0 failed; workspace builds and production-route smoke checks passed |
 
 ## Product features
 
@@ -44,7 +45,7 @@
 
 ## Current limitations
 
-The repository now includes a verified authentication and user-management foundation, but it is not a feature-complete application. Chat persistence, social provider integrations, analytics ingestion, drafts, scheduling/publishing, deployment, and broad product end-to-end tests have not been delivered. Email verification, password reset, email changes, account deletion, and admin management are deferred.
+The repository now includes a verified authentication/user-management foundation and a responsive routed application shell, but it is not a feature-complete application. Chat persistence, social provider integrations, analytics ingestion, drafts, scheduling/publishing, deployment, browser-driven end-to-end tests, and rendered UI screenshots have not been delivered. Email verification, password reset, email changes, account deletion, and admin management are deferred.
 
 Phase 0 and Phase 2 verify setup/backend foundations; Phase 3 verifies the implemented authentication behavior in an isolated test environment. These suites do not constitute a formal security audit, penetration test, load test, production deployment, or certification of production readiness. The initial rate limiter is in-memory and single-process.
 

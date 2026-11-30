@@ -154,3 +154,27 @@ After correcting the test harness so its normal output uses a temporary log (and
 **Known limitations:** The rate limiter is process-local and not distributed. Email verification, password reset, email change, account deletion/deactivation, admin management, chat persistence/events, production deployment, browser screenshot capture and independent security review are not included in Phase 3.
 
 **Next phase:** Phase 4 — Frontend application shell. Keep Phase 1 formal approvals and unresolved requirements visible.
+
+## 2026-12-01 — Phase 4 frontend application shell completed
+
+**Milestone:** Phase 4 — Frontend application shell.
+
+**Implementation completed:**
+
+- Added React Router v7 nested route boundaries for login/registration and the authenticated workspace.
+- Added a responsive application shell with a desktop sidebar, compact mobile navigation, user/profile access, sign-out action, and skip-to-content link.
+- Extracted a shared API client with JSON-envelope parsing, bearer authorization, cookie credentials, and normalized API/network errors.
+- Centralized user/session state in a React Context provider. The access token remains in React memory; the browser does not persist it in local or session storage.
+- Deduplicated concurrent refresh restoration requests to prevent Strict Mode development remounts from submitting the same rotating refresh token twice.
+- Preserved registration/login/profile update/logout workflows and made logout UI distinguish confirmed server revocation from a local-only sign-out when the API cannot be reached.
+- Added reusable buttons, fields, alerts, badges, panels, empty/loading states, semantic data tables, and a native modal dialog primitive.
+- Added overview, analytics, content planner, chat, and profile routes. Analytics, planner, and chat intentionally show truthful placeholders; no fake social metrics, drafts, or conversations were seeded.
+- Reworked responsive styling, visible keyboard focus, reduced-motion support, and the mobile/tablet layouts. Added ADR-016.
+
+**Verification:** ARCHIVE_PHASE4_RESULTS=1 corepack pnpm test:phase4 reported **28 checks passed, 0 failed**. This included workspace TypeScript checks, workspace production builds, route/auth/accessibility/responsive invariant checks, and Vite production-preview responses for /, /login, /register, /analytics, /planner, /chat, and /settings/profile. The live API returned HTTP 200 from /health and /health/ready. git diff --check passed before formatting; modified source files were then formatted with Prettier.
+
+**Data safety:** Phase 4 did not run migrations, reset containers/volumes, or insert/update/delete users or sessions. The normal local database and existing development services were left intact.
+
+**Limitations:** No automated browser-driven visual/E2E flow or screenshot capture was available in this verification pass. The preview checks verify SPA fallback responses and production build output; they do not replace browser interaction tests. Analytics, draft workflows, and messaging remain planned for later phases.
+
+**Next phase:** Phase 5 — Core real-time chat. Phase 1 formal stakeholder sign-off and unresolved product/data-governance decisions remain open.

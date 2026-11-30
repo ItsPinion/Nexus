@@ -16,25 +16,27 @@ Do not commit secrets, live access tokens, personal messages, private emails, or
 | E-018       | Phase 3 authentication and user-management verification       | 2026-12-01           | `phase-3-test-results.log`                               | 20 gates and 30 tests passed; registration, sessions, profile auth, rate limits, Socket.IO auth, migration and builds verified     |
 | E-019       | Phase 3 authentication/session design record                  | 2026-12-01           | `../phase-3/authentication-design.md`                    | Documents accepted developer-approved defaults, API routes, session security and deferred policies                                 |
 | E-020       | Phase 3 sessions table migration                              | 2026-12-01           | `../../packages/db/drizzle/0001_tearful_warpath.sql`     | Adds session family/token hashes, expiry, rotation/revocation fields, indexes and user foreign key                                 |
+| E-021       | Phase 4 frontend application-shell verification               | 2026-12-01           | phase-4-test-results.log                                 | 28 checks passed; workspace type-check/build, auth route boundaries, UI invariants and seven production SPA routes verified        |
+| E-022       | Phase 4 frontend routing/session/UI decision                  | 2026-12-01           | ../decision-log.md (ADR-016)                             | Records approved React Router v7, in-memory auth context, existing Tailwind UI primitives and honest module placeholders           |
 
-No standalone authentication UI screenshot has been archived yet. The functional auth/profile screens are implemented; capture the rendered sign-in, registration and authenticated profile flows when a browser capture is available.
+The Phase 4 shell and authentication/profile routes are implemented. Rendered screenshots and browser-driven sign-in, registration, and profile evidence are still pending; the current Phase 4 log records build and production-route smoke checks rather than visual/browser testing.
 
 ## Evidence to collect
 
-| Evidence ID | Item                                       | When to capture                  | Status                                                                |
-| ----------- | ------------------------------------------ | -------------------------------- | --------------------------------------------------------------------- |
-| E-001       | Initial repository and project structure   | Foundation milestone             | Structure committed; screenshot pending                               |
-| E-002       | Frontend workspace screenshot              | First runnable UI milestone      | Pending                                                               |
-| E-003       | Hono health endpoint response              | API foundation                   | Verified in Phase 0 log; screenshot pending                           |
-| E-004       | Database ER diagram and migration output   | Database schema milestone        | Initial migration verified; ER diagram pending                        |
-| E-005       | Authentication flow                        | Authentication milestone         | API, integration test log and screens implemented; screenshot pending |
-| E-006       | One-to-one chat and realtime delivery      | Chat milestone                   | Pending                                                               |
-| E-007       | Group chat, presence, and read receipts    | Chat milestone                   | Pending                                                               |
-| E-008       | Analytics dashboard with known sample data | Analytics milestone              | Pending                                                               |
-| E-009       | Content calendar and scheduling behavior   | Scheduling milestone             | Pending                                                               |
-| E-010       | Social provider integration evidence       | When provider access is approved | Pending                                                               |
-| E-011       | Test suite / final validation results      | Testing milestone                | Phase 0 baseline recorded; later product test results pending         |
-| E-012       | Final running application demonstration    | Final milestone                  | Pending                                                               |
+| Evidence ID | Item                                       | When to capture                  | Status                                                                       |
+| ----------- | ------------------------------------------ | -------------------------------- | ---------------------------------------------------------------------------- |
+| E-001       | Initial repository and project structure   | Foundation milestone             | Structure committed; screenshot pending                                      |
+| E-002       | Frontend workspace screenshot              | First runnable UI milestone      | Pending                                                                      |
+| E-003       | Hono health endpoint response              | API foundation                   | Verified in Phase 0 log; screenshot pending                                  |
+| E-004       | Database ER diagram and migration output   | Database schema milestone        | Initial migration verified; ER diagram pending                               |
+| E-005       | Authentication flow                        | Authentication milestone         | API, integration test log and screens implemented; screenshot pending        |
+| E-006       | One-to-one chat and realtime delivery      | Chat milestone                   | Pending                                                                      |
+| E-007       | Group chat, presence, and read receipts    | Chat milestone                   | Pending                                                                      |
+| E-008       | Analytics dashboard with known sample data | Analytics milestone              | Pending                                                                      |
+| E-009       | Content calendar and scheduling behavior   | Scheduling milestone             | Pending                                                                      |
+| E-010       | Social provider integration evidence       | When provider access is approved | Pending                                                                      |
+| E-011       | Test suite / final validation results      | Testing milestone                | Phase 0–4 verification logs recorded; browser-driven UI/E2E evidence pending |
+| E-012       | Final running application demonstration    | Final milestone                  | Pending                                                                      |
 
 ## Evidence entry template
 

@@ -156,24 +156,30 @@ This is the execution plan for the project. Follow phases in order unless a depe
 
 ## Phase 4 — Frontend application shell
 
+**Status:** Complete on 1 December 2026. The developer approved React Router v7, a React Context authentication provider, and reusable components built with the existing Tailwind CSS 4 setup.
+
 **Goal:** Create the common interface and navigation used by both product modules.
+
+**Implementation:** Added nested route boundaries for guest-only and authenticated pages; an application shell with desktop sidebar and responsive compact navigation; shared API request/error handling; a memory-only access-token auth context; login, registration, profile, and logout flows; accessible reusable buttons, form fields, alerts, badges, panels, dialogs, tables, loading and empty states; and responsive overview, analytics, content-planner, and chat routes. The analytics, planner, and chat pages remain explicit placeholders and do not fabricate feature data.
 
 **Tasks:**
 
-- [ ] Establish routing and page/layout boundaries.
-- [ ] Build the global navigation/sidebar and responsive shell.
-- [ ] Define reusable buttons, forms, dialogs, tables, badges, empty states, and loading/error states.
-- [ ] Add authenticated and unauthenticated navigation states.
-- [ ] Define shared API-client and error-handling conventions.
-- [ ] Add accessible labels, keyboard navigation, and basic responsive behavior.
-- [ ] Add page placeholders for overview, analytics, content planner, and chat.
-- [ ] Connect the shell to real authentication state.
+- [x] Establish routing and page/layout boundaries with React Router v7.
+- [x] Build the global navigation/sidebar and responsive shell.
+- [x] Define reusable buttons, forms, dialogs, tables, badges, empty states, and loading/error states.
+- [x] Add authenticated and unauthenticated navigation states.
+- [x] Define shared API-client and error-handling conventions.
+- [x] Add accessible labels, keyboard focus behavior, skip navigation, and responsive layouts.
+- [x] Add page placeholders for overview, analytics, content planner, and chat.
+- [x] Connect the shell to real authentication state.
 
-**Deliverables:** Consistent, responsive application shell with working navigation and authenticated routes.
+**Deliverables:** Responsive application shell, nested guest/authenticated routes, shared API client and auth context, profile screen, module placeholders, and Phase 4 verification script.
 
-**Exit criteria:** A user can sign in and navigate between the main application areas; the interface handles loading, empty, and failure states coherently.
+**Exit criteria:** **Satisfied for the application-shell scope.** Users can sign in and navigate the protected areas; authentication restoration has a loading state; forms expose API errors; and unfinished product areas clearly show empty/placeholder states.
 
-**Report evidence:** Application screenshots, navigation flow, responsive views, and component structure.
+**Verification:** ARCHIVE_PHASE4_RESULTS=1 corepack pnpm test:phase4 completed with **28 checks passed, 0 failed**. The suite type-checked all workspaces, built the web and API workspaces, checked route/auth/accessibility/responsive invariants, and served seven production SPA routes from Vite preview. The running API also returned HTTP 200 from /health and /health/ready. Test output is archived at docs/evidence/phase-4-test-results.log.
+
+**Limitations and follow-up evidence:** No browser-driven end-to-end test or rendered screenshot was captured in this phase. The route-preview checks verify production fallback behavior, not the visual rendering or a live sign-in with a real account. Phase 3 API/session tests remain the evidence for backend authentication behavior. No user, session, or database record was created or changed during Phase 4 verification.
 
 ## Phase 5 — Core real-time chat
 
@@ -411,4 +417,4 @@ This is the execution plan for the project. Follow phases in order unless a depe
 
 ## Current next step
 
-**Phase 3 is complete.** Phase 1 remains in progress pending the recorded department/project-head approvals and remaining design inputs; Phase 3 proceeded under the developer-approved provisional implementation baseline documented in ADR-015. Phase 4 — Frontend application shell — is the next implementation phase. Keep formal Phase 1 sign-off and remaining policy questions visible while proceeding only with work that does not depend on those decisions.
+**Phase 4 is complete.** Phase 1 remains in progress pending the recorded department/project-head approvals and remaining design inputs; the Phase 3 and Phase 4 implementation defaults were approved by the developer and are not represented as external stakeholder sign-off. Phase 5 — Core real-time chat — is the next implementation phase. Keep formal Phase 1 sign-off and unresolved governance/policy questions visible; do not implement chat policy beyond the approved provisional boundaries.

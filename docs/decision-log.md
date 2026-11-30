@@ -121,3 +121,16 @@ Decisions are dated and classified as **Adopted**, **Provisional**, or **Pending
 **Rationale:** These defaults provide a bounded authentication/session implementation that can be tested with the existing Hono, PostgreSQL/Drizzle and Socket.IO architecture. Email verification, password recovery, email changes, account deletion, admin workflows and distributed rate limiting require separate product/deployment decisions.
 
 **Approval note:** The developer explicitly approved the Phase 3 implementation defaults and instructed the work to proceed. This does not claim that the project head or academic department approved the overall Phase 1 scope.
+
+## ADR-016 — Establish the Phase 4 frontend application shell
+
+**Status:** Adopted for Phase 4 implementation; formal Phase 1 stakeholder sign-off remains pending
+**Date:** 1 December 2026
+
+**Decision:** Keep the existing React 19 + Vite application. Use React Router v7 for guest-only and authenticated route boundaries. Centralize session state in a React Context provider; keep the short-lived access token in React memory and rely on the existing HttpOnly refresh cookie for restoration/rotation. Build reusable interface primitives with the existing Tailwind CSS 4 setup and project CSS; do not add a component library.
+
+**Implementation details:** Deduplicate in-flight refresh requests because refresh tokens rotate on use and React Strict Mode may replay mount effects during development. Keep the API client responsible for JSON envelopes, credentials, bearer headers, and normalized request errors. Use placeholder/empty states for analytics, content planning, and chat until their implementation phases deliver real data and workflows.
+
+**Rationale:** This is the smallest architectural extension of the Phase 3 React/Vite app and preserves the established memory-only access-token security model. A shared route/layout boundary gives both product modules one consistent shell without choosing a new frontend framework or creating speculative feature APIs.
+
+**Approval note:** The developer explicitly approved these Phase 4 defaults before implementation. This does not claim department or project-head approval of the overall Phase 1 scope.
