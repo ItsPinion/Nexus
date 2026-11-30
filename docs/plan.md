@@ -1,0 +1,398 @@
+# Nexus — Phase-by-Phase Development Plan
+
+**Plan version:** 1.0  
+**Created:** 30 November 2026  
+**Project context:** Internship project; final project report will be submitted to the academic department.  
+**Current baseline:** Foundation scaffold exists. Product features are not yet implemented.
+
+This is the execution plan for the project. Follow phases in order unless a dependency clearly allows parallel work. Update the status, development log, test log, feature-status matrix, decision log, and evidence register as each phase progresses.
+
+## How to use this plan
+
+- Mark a task `[x]` only after the work exists and has been checked.
+- Mark a phase **Complete** only when every exit criterion is satisfied.
+- A successful type-check or build does not prove a feature works end-to-end.
+- Record decisions before implementing changes that affect architecture, data, security, or scope.
+- Capture dated evidence for report-worthy milestones. Redact credentials and personal data.
+- If a phase is blocked by API approval, credentials, or department requirements, record the blocker and continue only with independent work.
+- Do not report a planned feature as implemented or a test as passed without evidence.
+
+## Phase overview
+
+| Phase | Name                                            | Current status                                          | Main output                                                               |
+| ----- | ----------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------- |
+| 0     | Project foundation and documentation            | In progress — scaffold and documentation baseline exist | Reproducible monorepo and project record                                  |
+| 1     | Requirements and design finalization            | Not started                                             | Approved scope, acceptance criteria, architecture and data-flow designs   |
+| 2     | Development environment and database foundation | Not started                                             | Working PostgreSQL environment, migrations and backend configuration      |
+| 3     | Authentication and user management              | Not started                                             | Secure registration, login, sessions and profiles                         |
+| 4     | Frontend application shell                      | Not started                                             | Navigable, consistent application interface                               |
+| 5     | Core real-time chat                             | Not started                                             | Persistent one-to-one and group messaging                                 |
+| 6     | Chat collaboration and security                 | Not started                                             | Presence, typing, receipts, unread states and documented encryption model |
+| 7     | Social provider integration foundation          | Not started                                             | Provider abstraction, mock provider and account connection foundation     |
+| 8     | Social analytics dashboard                      | Not started                                             | Normalized metrics, charts and analytics views                            |
+| 9     | Content management and calendar                 | Not started                                             | Drafts, post records and calendar UI                                      |
+| 10    | Scheduling and publishing workflow              | Not started                                             | Reliable scheduled jobs and mock publishing flow                          |
+| 11    | Live social platform integrations               | Blocked by provider access until verified               | Supported live account, metrics and publishing flows                      |
+| 12    | Integration testing and quality hardening       | Not started                                             | Verified end-to-end behavior and security/reliability fixes               |
+| 13    | Deployment, handover and internship report      | Not started                                             | Demonstrable release, technical handover and final department report      |
+
+---
+
+## Phase 0 — Project foundation and documentation
+
+**Goal:** Establish a reproducible repository and a reliable record of project decisions and progress.
+
+**Baseline already present:**
+
+- [x] Create the Nexus repository directory and initialize local Git.
+- [x] Establish a pnpm workspace with web, API, database, and shared packages.
+- [x] Scaffold React + TypeScript + Vite frontend.
+- [x] Scaffold Hono API on Node.js.
+- [x] Attach Socket.IO to the Node HTTP server.
+- [x] Add PostgreSQL + Drizzle database package and an initial users schema.
+- [x] Add Docker Compose definition for PostgreSQL 17.
+- [x] Add Tailwind CSS integration.
+- [x] Install workspace dependencies.
+- [x] Pass baseline workspace TypeScript checks and frontend/API production builds.
+- [x] Verify the Hono health endpoint and Socket.IO polling handshake.
+- [x] Create the project documentation baseline under `docs/`.
+
+**Still to close:**
+
+- [ ] Confirm the remote GitHub repository is synchronized with the local branch.
+- [ ] Confirm the local setup instructions work from a clean checkout.
+- [ ] Add a reproducible database startup and migration check to the setup guide.
+
+**Exit criteria:** A clean checkout can install dependencies, start the documented services, pass baseline checks, and expose the health endpoint. The documentation index and feature status are accurate.
+
+**Report evidence:** Repository structure, commit history, toolchain versions, successful install/build/type-check output, health response, and initial architecture diagram.
+
+## Phase 1 — Requirements and design finalization
+
+**Goal:** Turn the initial concept into a bounded, testable specification before implementing product features.
+
+**Tasks:**
+
+- [ ] Confirm the exact project title to use on internship and department documents.
+- [ ] Confirm the department's report format, expected chapters, formatting rules, and deadline.
+- [ ] Record internship organization, role, supervisor, and internship dates when verified.
+- [ ] Prioritize MVP features versus optional features.
+- [ ] Define user roles and the permissions each role needs.
+- [ ] Define functional and non-functional acceptance criteria.
+- [ ] Decide whether the first release supports text-only posts or externally hosted media URLs. Dedicated media storage remains excluded.
+- [ ] Define which social platforms are targets and identify their required account types, permissions, and API access prerequisites.
+- [ ] Define chat encryption requirements precisely: transport security, encryption at rest, or end-to-end encryption. Do not use these terms interchangeably.
+- [ ] Draw the initial ER diagram and specify relationships, constraints, indexes, and deletion/retention behavior.
+- [ ] Specify REST API conventions and Socket.IO event contracts.
+- [ ] Identify risks, assumptions, dependencies, and out-of-scope items.
+
+**Deliverables:** Approved scope, prioritized backlog, acceptance criteria, ER diagram, API outline, realtime event outline, risk register, and updated decision log.
+
+**Exit criteria:** Every MVP feature has a clear user-visible behavior and acceptance test. Important unresolved decisions are explicitly marked as pending rather than silently assumed.
+
+**Report evidence:** Requirements tables, use-case diagram, ER diagram, architecture diagram, and technology-selection rationale.
+
+## Phase 2 — Development environment and database foundation
+
+**Goal:** Make the backend and data layer repeatable and safe to develop against.
+
+**Tasks:**
+
+- [ ] Add environment-variable validation and separate example files for each app.
+- [ ] Keep real secrets out of Git; document local-only development credentials.
+- [ ] Start PostgreSQL through Docker Compose and verify its health check.
+- [ ] Configure Drizzle Kit consistently for schema generation and migrations.
+- [ ] Generate and apply the first migration.
+- [ ] Add a safe development seed strategy.
+- [ ] Add database connection lifecycle handling and useful failure messages.
+- [ ] Add API error handling, request validation, and consistent response conventions.
+- [ ] Add a documented local setup and reset workflow.
+- [ ] Verify that the app can connect to PostgreSQL from the configured environment.
+
+**Deliverables:** Working local database, migration history, validated environment configuration, seed workflow, and updated setup guide.
+
+**Exit criteria:** A fresh local environment can start PostgreSQL, apply migrations, seed development data, and connect from the API without manual schema edits.
+
+**Report evidence:** Docker health output, migration files and execution output, ER diagram, seed result, and database connectivity test.
+
+## Phase 3 — Authentication and user management
+
+**Goal:** Implement a secure identity foundation shared by the dashboard and chat.
+
+**Tasks:**
+
+- [ ] Finalize user, session, and token persistence schema.
+- [ ] Implement registration with server-side validation.
+- [ ] Hash passwords using an appropriate password-hashing algorithm.
+- [ ] Implement login and logout.
+- [ ] Implement access-token and refresh-session lifecycle, expiry, rotation, and revocation.
+- [ ] Add authenticated route middleware and resource-level authorization.
+- [ ] Implement profile read/update workflows.
+- [ ] Add rate limiting and safe authentication error responses.
+- [ ] Authenticate Socket.IO connections using the same identity system.
+- [ ] Test invalid credentials, expired tokens, revoked sessions, and unauthorized access.
+
+**Deliverables:** Authentication API, profile API, session model, frontend auth screens, protected routes, and authentication tests.
+
+**Exit criteria:** Users can register, sign in, retain a valid session, sign out/revoke a session, and access only resources they are authorized to use.
+
+**Report evidence:** Authentication flow screenshots, redacted API examples, schema changes, and positive/negative test results.
+
+## Phase 4 — Frontend application shell
+
+**Goal:** Create the common interface and navigation used by both product modules.
+
+**Tasks:**
+
+- [ ] Establish routing and page/layout boundaries.
+- [ ] Build the global navigation/sidebar and responsive shell.
+- [ ] Define reusable buttons, forms, dialogs, tables, badges, empty states, and loading/error states.
+- [ ] Add authenticated and unauthenticated navigation states.
+- [ ] Define shared API-client and error-handling conventions.
+- [ ] Add accessible labels, keyboard navigation, and basic responsive behavior.
+- [ ] Add page placeholders for overview, analytics, content planner, and chat.
+- [ ] Connect the shell to real authentication state.
+
+**Deliverables:** Consistent, responsive application shell with working navigation and authenticated routes.
+
+**Exit criteria:** A user can sign in and navigate between the main application areas; the interface handles loading, empty, and failure states coherently.
+
+**Report evidence:** Application screenshots, navigation flow, responsive views, and component structure.
+
+## Phase 5 — Core real-time chat
+
+**Goal:** Deliver reliable persistent one-to-one and group messaging.
+
+**Tasks:**
+
+- [ ] Design and migrate conversations, conversation members, and messages tables.
+- [ ] Enforce membership and participant authorization in every relevant API and socket event.
+- [ ] Implement one-to-one conversation creation and lookup.
+- [ ] Implement group conversation creation and membership management.
+- [ ] Implement message persistence before acknowledging successful send.
+- [ ] Define Socket.IO event names, payload schemas, acknowledgements, and error behavior.
+- [ ] Implement sending and receiving messages in real time.
+- [ ] Implement paginated message history.
+- [ ] Handle reconnects and loading missed messages from persistent storage.
+- [ ] Prevent duplicate processing where clients retry sends.
+- [ ] Test with multiple independent browser sessions.
+
+**Deliverables:** Working direct/group conversation APIs, message persistence, Socket.IO events, and chat UI.
+
+**Exit criteria:** Two or more authenticated clients can exchange messages; unauthorized users cannot read or send into conversations they do not belong to; messages remain available after reconnect.
+
+**Report evidence:** Chat schema/ER diagram, socket event sequence diagram, multi-client screenshots, and message persistence tests.
+
+## Phase 6 — Chat collaboration and security
+
+**Goal:** Complete the collaboration experience and accurately define the security guarantees.
+
+**Tasks:**
+
+- [ ] Implement online/offline presence with disconnect and reconnect handling.
+- [ ] Implement typing indicators with expiry/cleanup.
+- [ ] Implement delivered/read receipt semantics and persistence.
+- [ ] Implement unread counts and last-message previews.
+- [ ] Implement message edit/delete rules if included in the approved scope.
+- [ ] Add notification behavior for relevant chat events.
+- [ ] Review authorization for group membership changes and message history.
+- [ ] Define transport security and data-at-rest protection for deployment.
+- [ ] If E2EE is required, create a threat model and evaluate a well-reviewed protocol/library before implementation. Do not invent custom cryptography.
+- [ ] Test race conditions, multi-device behavior, stale presence, and unauthorized events.
+
+**Deliverables:** Presence, typing, receipt and unread workflows; security design note; expanded tests.
+
+**Exit criteria:** Collaboration states are consistent across multiple clients and security claims match the implemented behavior. E2EE is claimed only if the protocol and implementation have actually been completed and validated.
+
+**Report evidence:** Realtime event diagrams, feature screenshots, authorization tests, and security design summary.
+
+## Phase 7 — Social provider integration foundation
+
+**Goal:** Create a platform-independent integration boundary without making development depend on immediate provider approval.
+
+**Tasks:**
+
+- [ ] Design the social account and provider-token data model.
+- [ ] Define a provider adapter interface for account identity, metrics retrieval, publishing capability, and token refresh.
+- [ ] Implement deterministic mock provider(s) with documented sample data.
+- [ ] Implement account connect/disconnect UI against the mock provider.
+- [ ] Design OAuth state validation, callback handling, scopes, and token lifecycle.
+- [ ] Define secure token storage and redaction rules.
+- [ ] Normalize provider errors, rate limits, pagination, and timestamps.
+- [ ] Document provider-specific capability differences.
+- [ ] Check access and permissions for the chosen live platform APIs before committing to live integration tasks.
+
+**Deliverables:** Provider abstraction, mock adapter, account-management workflow, and integration notes.
+
+**Exit criteria:** Dashboard code uses a stable internal provider interface and can be tested without live social API credentials. Provider-specific limitations are documented.
+
+**Report evidence:** Adapter diagram, mock-provider examples, OAuth flow diagram, and account-management screenshots.
+
+## Phase 8 — Social analytics dashboard
+
+**Goal:** Turn account metrics into useful visual summaries.
+
+**Tasks:**
+
+- [ ] Design normalized metric definitions and metric-snapshot schema.
+- [ ] Define metric source, collection time, reporting period, and timezone semantics.
+- [ ] Implement metric ingestion through the mock provider.
+- [ ] Implement backend aggregation endpoints.
+- [ ] Build dashboard summary cards.
+- [ ] Build historical trend charts with Recharts.
+- [ ] Build platform comparison and top-performing-content views where the available fields support them.
+- [ ] Add date-range filters, loading states, empty states, and error states.
+- [ ] Test aggregations against known fixtures and edge cases.
+
+**Deliverables:** Analytics data model, ingestion/aggregation API, dashboard charts, and metric tests.
+
+**Exit criteria:** Displayed values can be traced to known source records and verified calculations. Mock-data results are clearly identified as mock data.
+
+**Report evidence:** Metric definitions, sample dataset, screenshots of charts, aggregation test results, and API examples.
+
+## Phase 9 — Content management and calendar
+
+**Goal:** Let users prepare and organize content before connecting live publishing.
+
+**Tasks:**
+
+- [ ] Design posts, platform-specific post records, and draft status transitions.
+- [ ] Define the approved content format under the no-media-storage constraint.
+- [ ] Implement create, read, update, and delete operations for drafts.
+- [ ] Implement target-platform selection and platform-specific validation.
+- [ ] Implement post preview using the supported content fields.
+- [ ] Build calendar views and scheduled/draft status indicators.
+- [ ] Handle timezone display and conversion explicitly.
+- [ ] Test invalid content, missing permissions, and edit/cancel transitions.
+
+**Deliverables:** Draft management APIs, content editor, calendar interface, and validation tests.
+
+**Exit criteria:** A user can create and edit drafts, select eligible target platforms, and see the content represented correctly in the planner.
+
+**Report evidence:** Post schema, state diagram, content-editor/calendar screenshots, and draft workflow tests.
+
+## Phase 10 — Scheduling and publishing workflow
+
+**Goal:** Execute scheduled actions reliably and make their status observable.
+
+**Tasks:**
+
+- [ ] Define scheduled-job state transitions and persistence.
+- [ ] Choose and document a PostgreSQL-backed job execution strategy.
+- [ ] Implement due-job discovery and safe worker locking.
+- [ ] Implement timezone-safe scheduling and daylight-saving edge-case handling where relevant.
+- [ ] Add retry policy, backoff, failure state, and manual retry/cancel.
+- [ ] Make publishing idempotent to avoid duplicate posts after retries.
+- [ ] Implement mock publishing and status updates first.
+- [ ] Add operational logs without exposing tokens or sensitive content.
+- [ ] Test delayed execution, repeated worker runs, failure/retry, and duplicate prevention.
+
+**Deliverables:** Scheduler/worker, job state model, mock publisher, scheduling UI integration, and reliability tests.
+
+**Exit criteria:** A scheduled mock post is processed once, transitions to the correct final state, and failures can be diagnosed and retried safely.
+
+**Report evidence:** Job state diagram, worker logs, scheduling screenshots, retry/idempotency tests, and sample execution history.
+
+## Phase 11 — Live social platform integrations
+
+**Goal:** Replace mock providers with live integrations only where platform access and permissions permit.
+
+**Dependency:** Developer application access, approved permissions/scopes, credentials, supported account types, and confirmed platform API capabilities.
+
+**Tasks:**
+
+- [ ] Confirm current API requirements and permissions for each target platform.
+- [ ] Register/configure developer applications where applicable.
+- [ ] Implement and test OAuth callback and token refresh flows.
+- [ ] Implement real account identity retrieval.
+- [ ] Implement supported metric retrieval and map provider fields to normalized metrics.
+- [ ] Implement publishing only for formats and accounts supported by the provider.
+- [ ] Handle rate limits, pagination, token revocation, expired permissions, and provider outages.
+- [ ] Keep mock provider tests available for repeatable development.
+- [ ] Record exactly which real operations were verified.
+
+**Deliverables:** Verified live adapters for supported operations, provider setup notes, and integration tests.
+
+**Exit criteria:** Each claimed live operation has a successful test using an authorized account and documented permission context. Unsupported or inaccessible operations remain explicitly listed as limitations.
+
+**Report evidence:** Redacted OAuth walkthrough, API request/response examples, integration screenshots, and provider test results. Never include access tokens or private account information.
+
+## Phase 12 — Integration testing and quality hardening
+
+**Goal:** Validate that the modules work together and correct high-impact defects before release.
+
+**Tasks:**
+
+- [ ] Add unit tests for validation, business logic, metric calculations, and state transitions.
+- [ ] Add API integration tests with an isolated test database.
+- [ ] Add Socket.IO tests for authentication, membership, delivery, reconnects, and receipts.
+- [ ] Add end-to-end tests for registration, chat, analytics, drafts, and scheduling.
+- [ ] Test user isolation and authorization boundaries.
+- [ ] Test failure conditions: database unavailable, provider errors, expired tokens, and worker restart.
+- [ ] Review dependency vulnerabilities and secret handling.
+- [ ] Review logs for sensitive data leakage.
+- [ ] Perform basic accessibility and responsive checks.
+- [ ] Measure relevant performance only after defining a workload and success threshold.
+- [ ] Resolve critical/high-priority defects and document known limitations.
+
+**Deliverables:** Test suite, test report, defect log, security review notes, and release candidate.
+
+**Exit criteria:** Critical user journeys pass documented tests, no unresolved critical defects remain, and limitations are recorded. Do not describe this as a formal security audit unless one was actually performed.
+
+**Report evidence:** Test-case matrix, test output, defect resolution history, and final validation screenshots.
+
+## Phase 13 — Deployment, handover and internship report
+
+**Goal:** Package the completed work, demonstrate it, and prepare an accurate academic submission.
+
+**Tasks:**
+
+- [ ] Select deployment targets based on cost, availability, and internship requirements.
+- [ ] Configure production environment variables and secrets securely.
+- [ ] Deploy frontend, API, database, and worker components as applicable.
+- [ ] Configure HTTPS, allowed origins, database backups, and operational logging.
+- [ ] Verify migrations and deployment rollback/recovery procedure.
+- [ ] Run smoke and end-to-end tests against the deployed environment.
+- [ ] Prepare README setup instructions and user/developer handover notes.
+- [ ] Capture final screenshots and demonstrations in the evidence register.
+- [ ] Update all requirement, feature, development, test, and decision records.
+- [ ] Assemble the department report using the official template.
+- [ ] Verify every report claim against code, test output, screenshots, or approved internship records.
+- [ ] Proofread, check formatting, references, captions, and appendices.
+
+**Deliverables:** Demonstrable release, deployment/runbook notes, source-code handover, evidence archive, and final internship report.
+
+**Exit criteria:** The application can be demonstrated, setup and limitations are documented, evidence is organized, and the final report follows the department's requirements.
+
+**Report evidence:** Deployment overview, final feature screenshots, test summary, user guide, source repository reference, and report appendices.
+
+---
+
+## Cross-phase engineering rules
+
+### Architecture constraints
+
+- Hono remains the HTTP framework; do not replace it with Express.
+- PostgreSQL remains the single application database; do not add MongoDB without a documented architecture decision.
+- Socket.IO remains the realtime transport.
+- No dedicated media/object-storage service is to be introduced.
+- Keep the initial architecture as a modular monolith unless evidence justifies a change.
+- Validate input at API boundaries and enforce authorization on the server.
+- Keep provider-specific logic behind adapters.
+- Do not invent cryptographic protocols or claim E2EE without a reviewed implementation.
+
+### Documentation updates required at each milestone
+
+| Record                    | Update when                                                                    |
+| ------------------------- | ------------------------------------------------------------------------------ |
+| `docs/development-log.md` | A meaningful implementation milestone or problem resolution occurs             |
+| `docs/test-log.md`        | A test/check is run and its outcome is known                                   |
+| `docs/feature-status.md`  | A feature changes between planned, implemented, verified, blocked, or excluded |
+| `docs/decision-log.md`    | A technical/product decision is made or revisited                              |
+| `docs/evidence/README.md` | A screenshot, diagram, test artifact, or demo is captured                      |
+| `docs/requirements.md`    | Scope or acceptance criteria change                                            |
+| This plan                 | A phase/task is completed, reordered, or blocked                               |
+
+## Current next step
+
+Complete **Phase 0** by confirming the repository sync and validating setup from a clean checkout. Then begin **Phase 1**: finalize MVP scope, acceptance criteria, department report requirements, and the initial ER/API/socket designs before building authentication or chat features.
