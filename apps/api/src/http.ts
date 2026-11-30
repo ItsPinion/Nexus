@@ -3,8 +3,13 @@ import type { ContentfulStatusCode } from "hono/utils/http-status";
 import { randomUUID } from "node:crypto";
 import { HTTPException } from "hono/http-exception";
 import { z } from "zod";
+import type { PublicUser } from "./auth/service.js";
 
-export type ApiVariables = { requestId: string };
+export type ApiVariables = {
+  requestId: string;
+  currentUser: PublicUser | undefined;
+  sessionFamilyId: string | undefined;
+};
 export type ApiContext = Context<{ Variables: ApiVariables }>;
 
 export function requestIdMiddleware(): MiddlewareHandler<{

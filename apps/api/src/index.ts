@@ -4,6 +4,7 @@ import { Server } from "socket.io";
 import { closeDatabase } from "@nexus/db";
 import { apiEnv } from "./env.js";
 import { app } from "./server.js";
+import { socketAuthMiddleware } from "./auth/middleware.js";
 import { createShutdownHandler } from "./lifecycle.js";
 
 const httpServer = serve({ fetch: app.fetch, port: apiEnv.API_PORT }, (info) =>
@@ -11,11 +12,18 @@ const httpServer = serve({ fetch: app.fetch, port: apiEnv.API_PORT }, (info) =>
 );
 
 const io = new Server(httpServer, {
-  cors: { origin: apiEnv.WEB_ORIGIN, credentials: true },
+  cors: {
+    origin: apiEnv.WEB_ORIGIN,
+    credentials: true,
+    methods: ["GET", "POST"],
+  },
 });
 
+io.use(socketAuthMiddleware);
+
 io.on("connection", (socket) => {
-  console.log(`Socket connected: ${socket.id}`);
+  const user = socket.data.user as { id: string; email: string };
+  console.log(`Socket connected: ${socket.id} (user ${user.id})`);
   socket.on("disconnect", () =>
     console.log(`Socket disconnected: ${socket.id}`),
   );

@@ -1,8 +1,12 @@
-import { Hono } from "hono";
+import { Hono, type Context } from "hono";
 import { cors } from "hono/cors";
 import { logger } from "hono/logger";
+import { getConnInfo } from "@hono/node-server/conninfo";
 import { checkDatabaseConnection } from "@nexus/db";
 import { apiEnv } from "./env.js";
+import { createAuthRoutes } from "./auth/routes.js";
+import { InMemoryRateLimiter } from "./auth/rate-limiter.js";
+import { createProfileRoutes } from "./profile/routes.js";
 import {
   errorResponse,
   handleApiError,
@@ -10,15 +14,38 @@ import {
   type ApiVariables,
 } from "./http.js";
 
-type AppOptions = { databaseCheck?: () => Promise<void> };
+type ApiContext = Context<{ Variables: ApiVariables }>;
+type AppOptions = {
+  databaseCheck?: () => Promise<void>;
+  rateLimiter?: InMemoryRateLimiter;
+  getClientIp?: (context: ApiContext) => string;
+};
+
+function resolveClientIp(context: ApiContext): string {
+  try {
+    return getConnInfo(context).remote.address ?? "unknown";
+  } catch {
+    return "unknown";
+  }
+}
 
 export function createApp(options: AppOptions = {}) {
   const databaseCheck = options.databaseCheck ?? checkDatabaseConnection;
+  const rateLimiter = options.rateLimiter ?? new InMemoryRateLimiter();
+  const getClientIp = options.getClientIp ?? resolveClientIp;
   const app = new Hono<{ Variables: ApiVariables }>();
 
   app.use("*", requestIdMiddleware());
   app.use("*", logger());
-  app.use("*", cors({ origin: apiEnv.WEB_ORIGIN, credentials: true }));
+  app.use(
+    "*",
+    cors({
+      origin: apiEnv.WEB_ORIGIN,
+      credentials: true,
+      allowHeaders: ["Content-Type", "Authorization"],
+      allowMethods: ["GET", "POST", "PATCH", "OPTIONS"],
+    }),
+  );
 
   // Liveness: the process is responding; this intentionally does not depend on PostgreSQL.
   app.get("/health", (c) =>
@@ -48,6 +75,9 @@ export function createApp(options: AppOptions = {}) {
       );
     }
   });
+
+  app.route("/api/v1/auth", createAuthRoutes({ rateLimiter, getClientIp }));
+  app.route("/api/v1/users", createProfileRoutes());
 
   app.notFound((c) => errorResponse(c, 404, "NOT_FOUND", "Not found."));
   app.onError((error, c) => handleApiError(error, c));
