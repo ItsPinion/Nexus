@@ -1,0 +1,45 @@
+# Requirements Specification — Nexus
+
+**Status:** Initial requirements baseline; details and acceptance criteria will be refined during development.
+
+## 1. Functional requirements
+
+| ID    | Requirement                                                                    | Status                                |
+| ----- | ------------------------------------------------------------------------------ | ------------------------------------- |
+| FR-01 | A user can register, sign in, sign out, and maintain an authenticated session. | Planned                               |
+| FR-02 | A user can view and update a profile.                                          | Planned                               |
+| FR-03 | A user can connect and disconnect supported social accounts.                   | Planned; provider access pending      |
+| FR-04 | The application can retrieve or ingest metrics for connected accounts.         | Planned                               |
+| FR-05 | The dashboard can display metric summaries and historical charts.              | Planned                               |
+| FR-06 | A user can create, edit, and save post drafts.                                 | Planned                               |
+| FR-07 | A user can schedule content for supported platforms.                           | Planned; provider constraints pending |
+| FR-08 | A user can publish content where the provider API permits it.                  | Planned; provider constraints pending |
+| FR-09 | Users can start and participate in one-to-one conversations.                   | Planned                               |
+| FR-10 | Users can create and participate in group conversations.                       | Planned                               |
+| FR-11 | Messages are persisted and delivered to connected clients in real time.        | Planned                               |
+| FR-12 | The chat interface can show message delivery/read state.                       | Planned                               |
+| FR-13 | The chat interface can show online/offline presence.                           | Planned                               |
+| FR-14 | The application can show relevant notifications and unread counts.             | Planned                               |
+
+## 2. Non-functional requirements
+
+- **Security:** password hashing, authenticated and authorized access, safe secret handling, input validation, and secure transport in deployed environments.
+- **Privacy:** social tokens and personal conversation data must not be exposed in logs or client-visible responses.
+- **Reliability:** persisted messages and scheduled-post state must survive application restarts.
+- **Consistency:** message ordering, membership checks, and read-state updates must be handled deliberately.
+- **Maintainability:** use feature-oriented modules, shared types/schemas, and documented database migrations.
+- **Usability:** provide clear loading, empty, success, and error states; support common desktop and mobile viewports.
+- **Compatibility:** define and test supported browsers and runtime versions before release.
+- **Observability:** log relevant server events without logging credentials, access tokens, or message contents unnecessarily.
+
+## 3. Security and encryption clarification
+
+The requested chat encryption feature needs a precise definition. TLS protects data in transit; encryption at rest protects stored data under the applicable storage model. Neither by itself provides end-to-end encryption. E2EE would require client-side cryptography, identity/key verification, key lifecycle management, and a reviewed protocol. The final implementation and report must use the exact security properties that are actually delivered.
+
+## 4. Media constraint
+
+Dedicated media storage is excluded. The application must not introduce an S3, Cloudinary, or equivalent object-storage dependency. Whether posts may reference externally hosted media URLs, or whether the first version is text-only, remains to be specified.
+
+## 5. Acceptance criteria
+
+Acceptance criteria will be added per requirement when each feature is designed. A requirement is not complete merely because a screen exists; it must have a verifiable behavior and a recorded test result.

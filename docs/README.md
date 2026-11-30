@@ -1,0 +1,34 @@
+# Nexus Project Documentation
+
+This directory is the project record for Nexus and the source material for the internship project report submitted to the department.
+
+## Documentation rules
+
+1. Record implementation only after it exists in the repository.
+2. Distinguish **implemented**, **tested**, **planned**, and **pending decision** items.
+3. Log substantial changes, commands, test results, issues, and design decisions with dates.
+4. Do not invent internship organization details, mentor names, dates, approvals, results, or API access.
+5. Capture screenshots and other evidence when a feature or test produces a meaningful result. Add a descriptive entry to the evidence register.
+6. Keep credentials, access tokens, private user data, and real secrets out of documentation and screenshots.
+
+## Documents
+
+- [Project charter](project-charter.md) — purpose, scope, objectives, constraints.
+- [Requirements](requirements.md) — functional and non-functional requirements.
+- [Architecture](architecture.md) — architecture, components, data boundaries and current implementation.
+- [Decision log](decision-log.md) — decisions and their rationale.
+- [Development log](development-log.md) — dated implementation history.
+- [Test log](test-log.md) — commands, test evidence and outstanding verification.
+- [Evidence register](evidence/README.md) — screenshots, diagrams, test outputs and demonstrations.
+- [Internship report preparation](internship-report-preparation.md) — report chapter plan and information still required.
+- [Weekly progress template](templates/weekly-progress.md) — repeatable progress record.
+
+## Status vocabulary
+
+- **Implemented:** code or configuration exists.
+- **Verified:** a documented check or test passed.
+- **Planned:** intended work that has not been implemented.
+- **Pending:** needs a decision, information, access, or verification.
+- **Blocked:** cannot proceed because a dependency is unavailable.
+
+Update the development and test logs as work proceeds. This is a living engineering record, not a claim that every planned feature has already been built.

@@ -25,7 +25,11 @@ packages/
 
 ## Project status
 
-Initial scaffold. Feature implementation will be developed incrementally.
+Initial scaffold. Feature implementation will be developed incrementally. This is an internship project, and the repository includes a maintained documentation trail for the eventual department project report.
+
+## Project documentation
+
+See [docs/README.md](docs/README.md) for the documentation index. Requirements, architecture, technical decisions, development history, test results, report preparation notes, and evidence are maintained under docs/.
 
 ## Scope decisions
 
