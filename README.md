@@ -96,6 +96,14 @@ Run these commands from the repository root.
 | `corepack pnpm db:studio`   | Open Drizzle Studio                               |
 | `corepack pnpm test:phase0` | Run the Phase 0 clean-checkout verification suite |
 
+By default, the test runner keeps its output in a temporary file so the source checkout remains clean during verification. To archive the run output in `docs/evidence/phase-0-test-results.log`, run:
+
+```bash
+ARCHIVE_PHASE0_RESULTS=1 corepack pnpm test:phase0
+```
+
+Archiving updates the evidence file; commit that evidence before the next clean-checkout run.
+
 ## Project documentation
 
 See [docs/README.md](docs/README.md) for the documentation index and [docs/plan.md](docs/plan.md) for the phase-by-phase execution roadmap. Requirements, architecture, technical decisions, development history, test results, report preparation notes, and evidence are maintained under `docs/`.

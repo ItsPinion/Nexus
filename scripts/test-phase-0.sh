@@ -6,6 +6,7 @@ EVIDENCE_DIR="$SOURCE_ROOT/docs/evidence"
 mkdir -p "$EVIDENCE_DIR"
 LOG_FILE="$EVIDENCE_DIR/phase-0-test-results.log"
 TMP_DIR="$(mktemp -d -t nexus-phase0.XXXXXX)"
+RUN_LOG="$TMP_DIR/phase-0-test-results.log"
 CLEAN_DIR="$TMP_DIR/checkout"
 COMPOSE_PROJECT="nexus-phase0-$RANDOM-$RANDOM"
 POSTGRES_HOST_PORT=55432
@@ -16,7 +17,7 @@ DB_STARTED=0
 PASS_COUNT=0
 FAIL_COUNT=0
 
-exec > >(tee "$LOG_FILE") 2>&1
+exec > >(tee "$RUN_LOG") 2>&1
 
 cleanup() {
   local exit_code=$?
@@ -30,10 +31,15 @@ cleanup() {
   if [[ "$DB_STARTED" == "1" ]]; then
     (cd "$CLEAN_DIR" && POSTGRES_HOST_PORT="$POSTGRES_HOST_PORT" docker compose -p "$COMPOSE_PROJECT" down -v --remove-orphans) || true
   fi
-  rm -rf "$TMP_DIR"
   echo
   echo "Phase 0 test summary: $PASS_COUNT passed, $FAIL_COUNT failed."
-  echo "Evidence log: $LOG_FILE"
+  if [[ "${ARCHIVE_PHASE0_RESULTS:-0}" == "1" ]]; then
+    echo "Evidence log archived: $LOG_FILE"
+    cp "$RUN_LOG" "$LOG_FILE"
+  else
+    echo "Temporary run log: $RUN_LOG (set ARCHIVE_PHASE0_RESULTS=1 to archive)"
+  fi
+  rm -rf "$TMP_DIR"
   exit "$exit_code"
 }
 trap cleanup EXIT

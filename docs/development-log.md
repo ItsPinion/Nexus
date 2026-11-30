@@ -65,3 +65,7 @@ Created `docs/plan.md` with 14 phases (Phase 0 through Phase 13), including curr
 **Cleanup:** The isolated test PostgreSQL container, volume, and network were removed by the test script. The normal local `nexus-db-1` development container was left running and remained healthy.
 
 **Phase outcome:** Phase 0 exit criteria satisfied. Phase 1 is the next planned phase. Product features such as authentication, persistent chat, live social integrations, analytics, and scheduling remain unimplemented.
+
+## 2026-11-30 — Phase 0 test harness made repeatable with tracked evidence
+
+A rerun after committing the evidence log exposed a harness issue: the script wrote output directly into the tracked evidence file before checking whether the source working tree was clean. That caused a self-induced preflight failure (3 checks passed before the clean-tree check failed). The script now writes to a temporary run log and copies it into the evidence register only when `ARCHIVE_PHASE0_RESULTS=1` is set, after verification and cleanup. The README now documents the archive option. This preserves the source-cleanliness check for repeated runs.
