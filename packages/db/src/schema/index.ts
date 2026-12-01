@@ -6,6 +6,7 @@ import {
   timestamp,
   uniqueIndex,
   uuid,
+  jsonb,
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 
@@ -141,5 +142,54 @@ export const messages = pgTable(
       table.createdAt,
       table.id,
     ),
+  ],
+);
+
+export const messageReceipts = pgTable(
+  "message_receipts",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    messageId: uuid("message_id")
+      .notNull()
+      .references(() => messages.id, { onDelete: "cascade" }),
+    recipientId: uuid("recipient_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "restrict" }),
+    deliveredAt: timestamp("delivered_at", { withTimezone: true }),
+    readAt: timestamp("read_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("message_receipts_message_recipient_unique").on(
+      table.messageId,
+      table.recipientId,
+    ),
+    index("message_receipts_recipient_unread_idx")
+      .on(table.recipientId, table.readAt, table.createdAt)
+      .where(sql`${table.readAt} IS NULL`),
+    index("message_receipts_message_idx").on(table.messageId),
+  ],
+);
+
+export const socialAccounts = pgTable(
+  "social_accounts",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    provider: text("provider").notNull(),
+    externalId: text("external_id").notNull(),
+    displayName: text("display_name").notNull(),
+    username: text("username").notNull(),
+    scopes: text("scopes").array().notNull().default([]),
+    metadata: jsonb("metadata").notNull().default({}),
+    connectedAt: timestamp("connected_at", { withTimezone: true }).defaultNow().notNull(),
+    disconnectedAt: timestamp("disconnected_at", { withTimezone: true }),
+    lastSyncedAt: timestamp("last_synced_at", { withTimezone: true }),
+  },
+  (table) => [
+    uniqueIndex("social_accounts_user_provider_external_unique").on(table.userId, table.provider, table.externalId),
+    index("social_accounts_user_active_idx").on(table.userId, table.provider),
   ],
 );

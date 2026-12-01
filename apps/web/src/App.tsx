@@ -1,16 +1,15 @@
 import { Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
+import { lazy, Suspense } from "react";
 import { useAuth } from "./auth/AuthContext";
 import { LoadingScreen } from "./components/ui";
 import { AppShell } from "./layout/AppShell";
 import { AuthPage } from "./pages/AuthPage";
 import { OverviewPage } from "./pages/OverviewPage";
-import {
-  AnalyticsPage,
-  NotFoundPage,
-  PlannerPage,
-} from "./pages/PlaceholderPages";
+import { NotFoundPage, PlannerPage } from "./pages/PlaceholderPages";
+const AnalyticsPage = lazy(() => import("./pages/AnalyticsPage").then((module) => ({ default: module.AnalyticsPage })));
 import { ProfilePage } from "./pages/ProfilePage";
 import { ChatPage } from "./pages/ChatPage";
+import { SocialAccountsPage } from "./pages/SocialAccountsPage";
 
 function RequireAuth() {
   const { status } = useAuth();
@@ -38,9 +37,10 @@ export default function App() {
       <Route element={<RequireAuth />}>
         <Route element={<AppShell />}>
           <Route index element={<OverviewPage />} />
-          <Route path="/analytics" element={<AnalyticsPage />} />
+          <Route path="/analytics" element={<Suspense fallback={<LoadingScreen message="Loading analytics" />}><AnalyticsPage /></Suspense>} />
           <Route path="/planner" element={<PlannerPage />} />
           <Route path="/chat" element={<ChatPage />} />
+          <Route path="/accounts" element={<SocialAccountsPage />} />
           <Route path="/settings/profile" element={<ProfilePage />} />
         </Route>
       </Route>

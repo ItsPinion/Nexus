@@ -64,12 +64,12 @@ grep -q "No schema changes" "$TMP_DIR/drizzle-generate.log" || fail "Drizzle did
 pass "Committed Drizzle migration matches the schema"
 
 step "Apply all committed migrations to a fresh PostgreSQL database" corepack pnpm db:migrate
-TABLES="$(docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" -p "$PROJECT" exec -T db psql -U nexus -d nexus -Atqc "SELECT count(*) FROM information_schema.tables WHERE table_schema='public' AND table_name IN ('users','sessions','conversations','conversation_members','messages');")"
-[[ "$TABLES" == "5" ]] || fail "Expected users, sessions and three chat tables."
-pass "Fresh schema contains the existing auth tables and all Phase 5 chat tables"
-INDEXES="$(docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" -p "$PROJECT" exec -T db psql -U nexus -d nexus -Atqc "SELECT count(*) FROM pg_indexes WHERE schemaname='public' AND indexname IN ('conversations_direct_key_unique','conversation_members_active_unique','messages_sender_client_id_unique','messages_conversation_created_idx');")"
-[[ "$INDEXES" == "4" ]] || fail "One or more chat uniqueness/history indexes are missing."
-pass "Direct-pair uniqueness, active membership and message-history indexes exist"
+TABLES="$(docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" -p "$PROJECT" exec -T db psql -U nexus -d nexus -Atqc "SELECT count(*) FROM information_schema.tables WHERE table_schema='public' AND table_name IN ('users','sessions','conversations','conversation_members','messages','message_receipts');")"
+[[ "$TABLES" == "6" ]] || fail "Expected users, sessions, three chat tables and message_receipts."
+pass "Fresh schema contains the existing auth tables and all chat tables"
+INDEXES="$(docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" -p "$PROJECT" exec -T db psql -U nexus -d nexus -Atqc "SELECT count(*) FROM pg_indexes WHERE schemaname='public' AND indexname IN ('conversations_direct_key_unique','conversation_members_active_unique','messages_sender_client_id_unique','messages_conversation_created_idx','message_receipts_message_recipient_unique','message_receipts_recipient_unread_idx','message_receipts_message_idx');")"
+[[ "$INDEXES" == "7" ]] || fail "One or more chat uniqueness, history or receipt indexes are missing."
+pass "Direct-pair uniqueness, active membership, message-history and receipt indexes exist"
 
 echo
 echo "=== API/database and independent Socket.IO client integration tests ==="

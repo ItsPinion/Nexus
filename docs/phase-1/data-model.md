@@ -151,9 +151,9 @@ erDiagram
 
 - Final account deletion/anonymization and conversation retention behavior.
 - Whether drafts/posts are soft-deleted or hard-deleted.
-- Whether message content has edit/delete semantics.
+- Message edit/delete is excluded from the current text-only release; revisit only if a later scope explicitly adds it.
 - Future conversation moderator features beyond the Phase 5 owner/member rules (not currently implemented).
 - Provider token encryption/key management and key rotation.
 - Metric units, aggregation semantics and timezone rules for each target provider.
 
-The Phase 5 chat subset is implemented in additive migration `0002_bored_post.sql` under the provisional decisions recorded in ADR-017. Do not implement the remaining conceptual entities (social accounts, metrics, posts, schedules, receipts, notifications) until their scope and relevant decisions are reviewed.
+The implemented chat subset includes conversations, members and messages (migration `0002_bored_post.sql`) plus persisted per-recipient message receipts (migration `0003_odd_zeigeist.sql`) under provisional ADR-017/ADR-018. Do not implement remaining conceptual entities (social accounts, metrics, posts, schedules, notifications) until their scope and relevant decisions are reviewed.

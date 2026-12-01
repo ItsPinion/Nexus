@@ -138,6 +138,58 @@ function expectMessage(
   });
 }
 
+function emitAck(
+  socket: ClientSocket,
+  event: string,
+  payload: unknown,
+): Promise<JoinAck> {
+  return new Promise((resolve) =>
+    socket.emit(event, payload, (ack: JoinAck) => resolve(ack)),
+  );
+}
+
+function expectSocketEvent<T>(
+  socket: ClientSocket,
+  event: string,
+  predicate: (payload: T) => boolean,
+  timeoutMs = 5000,
+): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const timeout = setTimeout(
+      () => reject(new Error(`${event} event timed out`)),
+      timeoutMs,
+    );
+    const handler = (payload: T) => {
+      if (!predicate(payload)) return;
+      clearTimeout(timeout);
+      socket.off(event, handler);
+      resolve(payload);
+    };
+    socket.on(event, handler);
+  });
+}
+
+function expectNoSocketEvent<T>(
+  socket: ClientSocket,
+  event: string,
+  predicate: (payload: T) => boolean,
+  durationMs: number,
+): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const handler = (payload: T) => {
+      if (!predicate(payload)) return;
+      clearTimeout(timeout);
+      socket.off(event, handler);
+      reject(new Error(`Unexpected ${event} event`));
+    };
+    const timeout = setTimeout(() => {
+      socket.off(event, handler);
+      resolve();
+    }, durationMs);
+    socket.on(event, handler);
+  });
+}
+
 function onceNoMessage(
   socket: ClientSocket,
   conversationId: string,
@@ -163,7 +215,7 @@ after(async () => {
   await closeDatabase();
 });
 
-test("Phase 5 conversations, authorization, pagination, idempotency and live delivery", async () => {
+test("Phases 5–6 chat messaging, presence, typing, receipts, unread state and authorization", async () => {
   const owner = await createTestUser("owner");
   const member = await createTestUser("member");
   const third = await createTestUser("third");
@@ -229,9 +281,19 @@ test("Phase 5 conversations, authorization, pagination, idempotency and live del
 
   try {
     const ownerSocket = await connectClient(url, owner.token);
+    sockets.push(ownerSocket);
+    const memberOnline = expectSocketEvent<{ userId: string; online: boolean }>(
+      ownerSocket,
+      "presence:changed",
+      (event) => event.userId === member.user.id && event.online,
+    );
     const memberSocket = await connectClient(url, member.token);
+    sockets.push(memberSocket);
+    await memberOnline;
+    const secondMemberSocket = await connectClient(url, member.token);
+    sockets.push(secondMemberSocket);
     const outsiderSocket = await connectClient(url, outsider.token);
-    sockets.push(ownerSocket, memberSocket, outsiderSocket);
+    sockets.push(outsiderSocket);
 
     const ownerJoin = await new Promise<JoinAck>((resolve) =>
       ownerSocket.emit(
@@ -262,6 +324,67 @@ test("Phase 5 conversations, authorization, pagination, idempotency and live del
     const received = await delivered;
     assert.equal(received.id, ack.data.id);
     assert.equal(received.body, payload.body);
+
+    const unreadBeforeDelivery = await request<{
+      conversations: { id: string; unreadCount: number }[];
+    }>(member.token, "/api/v1/conversations");
+    assert.ok("data" in unreadBeforeDelivery.payload);
+    assert.equal(
+      unreadBeforeDelivery.payload.data.conversations.find(
+        (item) => item.id === groupId,
+      )?.unreadCount,
+      1,
+    );
+
+    const deliveredReceipt = expectSocketEvent<{
+      messageId: string;
+      recipientId: string;
+      deliveredAt: string | null;
+    }>(
+      ownerSocket,
+      "message:receipt",
+      (receipt) =>
+        receipt.messageId === received.id &&
+        receipt.recipientId === member.user.id &&
+        Boolean(receipt.deliveredAt),
+    );
+    const deliveredAck = await emitAck(memberSocket, "messages:delivered", {
+      messageIds: [received.id],
+    });
+    assert.equal(deliveredAck.ok, true);
+    await deliveredReceipt;
+
+    const readReceipt = expectSocketEvent<{
+      messageId: string;
+      recipientId: string;
+      readAt: string | null;
+    }>(
+      ownerSocket,
+      "message:receipt",
+      (receipt) =>
+        receipt.messageId === received.id &&
+        receipt.recipientId === member.user.id &&
+        Boolean(receipt.readAt),
+    );
+    const readAck = await emitAck(memberSocket, "message:read", {
+      conversationId: groupId,
+      lastReadMessageId: received.id,
+    });
+    if (!readAck.ok)
+      throw new Error(
+        "Read receipt rejected: " + JSON.stringify(readAck.error),
+      );
+    await readReceipt;
+    const unreadAfterRead = await request<{
+      conversations: { id: string; unreadCount: number }[];
+    }>(member.token, "/api/v1/conversations");
+    assert.ok("data" in unreadAfterRead.payload);
+    assert.equal(
+      unreadAfterRead.payload.data.conversations.find(
+        (item) => item.id === groupId,
+      )?.unreadCount,
+      0,
+    );
 
     const retry = await send(ownerSocket, payload);
     if (!retry.ok) throw new Error(retry.error.message);
@@ -294,8 +417,150 @@ test("Phase 5 conversations, authorization, pagination, idempotency and live del
       clientMessageId: crypto.randomUUID(),
       body: "Third persisted message",
     });
-    assert.equal(second.ok, true);
-    assert.equal(thirdMessage.ok, true);
+    if (!second.ok) throw new Error(second.error.message);
+    if (!thirdMessage.ok) throw new Error(thirdMessage.error.message);
+
+    const unreadAfterNewMessages = await request<{
+      conversations: { id: string; unreadCount: number }[];
+    }>(member.token, "/api/v1/conversations");
+    assert.ok("data" in unreadAfterNewMessages.payload);
+    assert.equal(
+      unreadAfterNewMessages.payload.data.conversations.find(
+        (item) => item.id === groupId,
+      )?.unreadCount,
+      2,
+    );
+
+    const secondDeliveryReceipt = expectSocketEvent<{
+      messageId: string;
+      deliveredAt: string | null;
+    }>(
+      ownerSocket,
+      "message:receipt",
+      (receipt) =>
+        receipt.messageId === second.data.id && Boolean(receipt.deliveredAt),
+    );
+    const thirdDeliveryReceipt = expectSocketEvent<{
+      messageId: string;
+      deliveredAt: string | null;
+    }>(
+      ownerSocket,
+      "message:receipt",
+      (receipt) =>
+        receipt.messageId === thirdMessage.data.id &&
+        Boolean(receipt.deliveredAt),
+    );
+    const batchDelivered = await emitAck(memberSocket, "messages:delivered", {
+      messageIds: [second.data.id, thirdMessage.data.id],
+    });
+    assert.equal(batchDelivered.ok, true);
+    await Promise.all([secondDeliveryReceipt, thirdDeliveryReceipt]);
+
+    const secondReadReceipt = expectSocketEvent<{
+      messageId: string;
+      readAt: string | null;
+    }>(
+      ownerSocket,
+      "message:receipt",
+      (receipt) =>
+        receipt.messageId === second.data.id && Boolean(receipt.readAt),
+    );
+    const thirdReadReceipt = expectSocketEvent<{
+      messageId: string;
+      readAt: string | null;
+    }>(
+      ownerSocket,
+      "message:receipt",
+      (receipt) =>
+        receipt.messageId === thirdMessage.data.id && Boolean(receipt.readAt),
+    );
+    const readLatest = await emitAck(memberSocket, "message:read", {
+      conversationId: groupId,
+      lastReadMessageId: thirdMessage.data.id,
+    });
+    assert.equal(readLatest.ok, true);
+    await Promise.all([secondReadReceipt, thirdReadReceipt]);
+
+    const unreadAfterReadLatest = await request<{
+      conversations: { id: string; unreadCount: number }[];
+    }>(member.token, "/api/v1/conversations");
+    assert.ok("data" in unreadAfterReadLatest.payload);
+    assert.equal(
+      unreadAfterReadLatest.payload.data.conversations.find(
+        (item) => item.id === groupId,
+      )?.unreadCount,
+      0,
+    );
+
+    const typingStarted = expectSocketEvent<{
+      conversationId: string;
+      userId: string;
+      active: boolean;
+    }>(
+      ownerSocket,
+      "conversation:typing",
+      (event) =>
+        event.conversationId === groupId &&
+        event.userId === member.user.id &&
+        event.active,
+    );
+    const typingAck = await emitAck(memberSocket, "typing:start", {
+      conversationId: groupId,
+    });
+    assert.equal(typingAck.ok, true);
+    await typingStarted;
+    const typingStopped = expectSocketEvent<{
+      conversationId: string;
+      userId: string;
+      active: boolean;
+    }>(
+      ownerSocket,
+      "conversation:typing",
+      (event) =>
+        event.conversationId === groupId &&
+        event.userId === member.user.id &&
+        !event.active,
+    );
+    const stopAck = await emitAck(memberSocket, "typing:stop", {
+      conversationId: groupId,
+    });
+    assert.equal(stopAck.ok, true);
+    await typingStopped;
+
+    const typingExpiryStart = expectSocketEvent<{
+      conversationId: string;
+      userId: string;
+      active: boolean;
+    }>(
+      ownerSocket,
+      "conversation:typing",
+      (event) =>
+        event.conversationId === groupId &&
+        event.userId === member.user.id &&
+        event.active,
+    );
+    await emitAck(memberSocket, "typing:start", { conversationId: groupId });
+    await typingExpiryStart;
+    const typingExpiryStop = expectSocketEvent<{
+      conversationId: string;
+      userId: string;
+      active: boolean;
+    }>(
+      ownerSocket,
+      "conversation:typing",
+      (event) =>
+        event.conversationId === groupId &&
+        event.userId === member.user.id &&
+        !event.active,
+      5000,
+    );
+    await typingExpiryStop;
+
+    const unauthorizedRead = await emitAck(outsiderSocket, "message:read", {
+      conversationId: groupId,
+      lastReadMessageId: thirdMessage.data.id,
+    });
+    assert.equal(unauthorizedRead.ok, false);
 
     const history = await request<{
       messages: { id: string; body: string }[];
@@ -442,7 +707,32 @@ test("Phase 5 conversations, authorization, pagination, idempotency and live del
     assert.equal(limited.error.code, "RATE_LIMITED");
     assert.ok((limited.error.retryAfterSeconds ?? 0) > 0);
 
+    const noPrematureOffline = expectNoSocketEvent<{
+      userId: string;
+      online: boolean;
+    }>(
+      ownerSocket,
+      "presence:changed",
+      (event) => event.userId === member.user.id && !event.online,
+      150,
+    );
+    memberSocket.disconnect();
+    await noPrematureOffline;
+    const presenceOffline = expectSocketEvent<{
+      userId: string;
+      online: boolean;
+    }>(
+      ownerSocket,
+      "presence:changed",
+      (event) => event.userId === member.user.id && !event.online,
+    );
+    secondMemberSocket.disconnect();
+    await presenceOffline;
+
     await revokeRefreshSession(owner.refreshToken);
+    const ownerSocketDisconnected = new Promise<void>((resolve) => {
+      ownerSocket.once("disconnect", () => resolve());
+    });
     const revokedSessionSend = await send(ownerSocket, {
       conversationId: directId,
       clientMessageId: crypto.randomUUID(),
@@ -453,6 +743,8 @@ test("Phase 5 conversations, authorization, pagination, idempotency and live del
       throw new Error("A socket with a revoked access token sent a message");
     }
     assert.equal(revokedSessionSend.error.code, "UNAUTHENTICATED");
+    await ownerSocketDisconnected;
+    assert.equal(ownerSocket.connected, false);
   } finally {
     for (const socket of sockets) socket.disconnect();
     await new Promise<void>((resolve) => ioServer.close(() => resolve()));

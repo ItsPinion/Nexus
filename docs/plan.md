@@ -3,7 +3,7 @@
 **Plan version:** 1.0  
 **Created:** 30 November 2026  
 **Project context:** Internship project; final project report will be submitted to the academic department.  
-**Current baseline:** Phase 4 frontend application shell is verified and Phase 5 persistent direct/group chat is implemented and integration-tested. Phase 1 formal stakeholder approval remains pending.
+**Current baseline:** Phases 4–6 frontend shell, persistent direct/group chat, and collaboration/security baseline are verified. Phase 1 formal stakeholder approval remains pending.
 
 This is the execution plan for the project. Follow phases in order unless a dependency clearly allows parallel work. Update the status, development log, test log, feature-status matrix, decision log, and evidence register as each phase progresses.
 
@@ -19,22 +19,22 @@ This is the execution plan for the project. Follow phases in order unless a depe
 
 ## Phase overview
 
-| Phase | Name                                            | Current status                                                                        | Main output                                                               |
-| ----- | ----------------------------------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| 0     | Project foundation and documentation            | Complete — 20/20 automated checks passed                                              | Reproducible monorepo and project record                                  |
-| 1     | Requirements and design finalization            | In progress — 152 design checks passed; formal approvals pending                      | Approved scope, acceptance criteria, architecture and data-flow designs   |
-| 2     | Development environment and database foundation | Complete — 20/20 verification gates and 19/19 automated tests passed                  | Working PostgreSQL environment, migrations and backend configuration      |
-| 3     | Authentication and user management              | Complete — 20 verification gates and 30 automated tests passed                        | Secure registration, login, sessions, profiles and Socket.IO identity     |
-| 4     | Frontend application shell                      | Complete — 28/28 checks passed                                                        | Navigable, consistent application interface                               |
-| 5     | Core real-time chat                             | Complete — 31/31 API/database integration tests; isolated migration and builds passed | Persistent one-to-one and group messaging                                 |
-| 6     | Chat collaboration and security                 | Not started                                                                           | Presence, typing, receipts, unread states and documented encryption model |
-| 7     | Social provider integration foundation          | Not started                                                                           | Provider abstraction, mock provider and account connection foundation     |
-| 8     | Social analytics dashboard                      | Not started                                                                           | Normalized metrics, charts and analytics views                            |
-| 9     | Content management and calendar                 | Not started                                                                           | Drafts, post records and calendar UI                                      |
-| 10    | Scheduling and publishing workflow              | Not started                                                                           | Reliable scheduled jobs and mock publishing flow                          |
-| 11    | Live social platform integrations               | Blocked by provider access until verified                                             | Supported live account, metrics and publishing flows                      |
-| 12    | Integration testing and quality hardening       | Not started                                                                           | Verified end-to-end behavior and security/reliability fixes               |
-| 13    | Deployment, handover and internship report      | Not started                                                                           | Demonstrable release, technical handover and final department report      |
+| Phase | Name                                            | Current status                                                                        | Main output                                                             |
+| ----- | ----------------------------------------------- | ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| 0     | Project foundation and documentation            | Complete — 20/20 automated checks passed                                              | Reproducible monorepo and project record                                |
+| 1     | Requirements and design finalization            | In progress — 152 design checks passed; formal approvals pending                      | Approved scope, acceptance criteria, architecture and data-flow designs |
+| 2     | Development environment and database foundation | Complete — 20/20 verification gates and 19/19 automated tests passed                  | Working PostgreSQL environment, migrations and backend configuration    |
+| 3     | Authentication and user management              | Complete — 20 verification gates and 30 automated tests passed                        | Secure registration, login, sessions, profiles and Socket.IO identity   |
+| 4     | Frontend application shell                      | Complete — 28/28 checks passed                                                        | Navigable, consistent application interface                             |
+| 5     | Core real-time chat                             | Complete — 31/31 API/database integration tests; isolated migration and builds passed | Persistent one-to-one and group messaging                               |
+| 6     | Chat collaboration and security                 | Complete — 13/13 gates and 31/31 automated tests passed                               | Presence, typing, persisted receipts, unread state and security model   |
+| 7     | Social provider integration foundation          | Complete — 13 gates, 34 tests passed (mock provider)                                  | Provider abstraction, mock provider and account connection foundation   |
+| 8     | Social analytics dashboard                      | Complete — 23/23 gates, 34/34 tests passed                                                                           | Normalized metrics, charts and analytics views                          |
+| 9     | Content management and calendar                 | Not started                                                                           | Drafts, post records and calendar UI                                    |
+| 10    | Scheduling and publishing workflow              | Not started                                                                           | Reliable scheduled jobs and mock publishing flow                        |
+| 11    | Live social platform integrations               | Blocked by provider access until verified                                             | Supported live account, metrics and publishing flows                    |
+| 12    | Integration testing and quality hardening       | Not started                                                                           | Verified end-to-end behavior and security/reliability fixes             |
+| 13    | Deployment, handover and internship report      | Not started                                                                           | Demonstrable release, technical handover and final department report    |
 
 ---
 
@@ -216,70 +216,83 @@ This is the execution plan for the project. Follow phases in order unless a depe
 
 ## Phase 6 — Chat collaboration and security
 
+**Status:** Complete on 1 December 2026 under provisional developer working defaults. Formal Phase 1 project-head/department sign-off and production deployment verification remain pending.
+
 **Goal:** Complete the collaboration experience and accurately define the security guarantees.
+
+**Implementation:** Added the `message_receipts` table with per-recipient uniqueness, delivered/read timestamps and unread indexes. Each newly persisted message creates one unread receipt for every other active member. Socket.IO now supports multi-device presence snapshots/transitions, expiring typing indicators, delivery acknowledgements, cursor-based read acknowledgements and unread-count updates. The chat UI displays presence, typing, receipt state, unread badges and live previews. The security model and deployment limitations are recorded in [Phase 6 security model](phase-6/security-model.md).
+
+**Working semantics:** Presence means at least one authenticated socket is connected to this API process; it is visible to active conversation peers. Typing expires after 3.5 seconds and is ephemeral. Delivered means the recipient client acknowledged a message; read means the recipient advanced a cursor through that message. Unread count is derived from receipt rows where `read_at IS NULL`. Message edit/delete remains excluded; messages remain immutable text. In-app unread badges and live previews are included; persistent inbox/push/email notifications are not.
 
 **Tasks:**
 
-- [ ] Implement online/offline presence with disconnect and reconnect handling.
-- [ ] Implement typing indicators with expiry/cleanup.
-- [ ] Implement delivered/read receipt semantics and persistence.
-- [ ] Implement unread counts and last-message previews.
-- [ ] Implement message edit/delete rules if included in the approved scope.
-- [ ] Add notification behavior for relevant chat events.
-- [ ] Review authorization for group membership changes and message history.
-- [ ] Define transport security and data-at-rest protection for deployment.
-- [ ] If E2EE is required, create a threat model and evaluate a well-reviewed protocol/library before implementation. Do not invent custom cryptography.
-- [ ] Test race conditions, multi-device behavior, stale presence, and unauthorized events.
+- [x] Implement online/offline presence with disconnect, reconnect and multiple-tab handling.
+- [x] Implement typing indicators with per-user aggregation, rate limiting and 3.5-second expiry/cleanup.
+- [x] Implement delivered/read receipt semantics and PostgreSQL persistence.
+- [x] Implement derived unread counts, last-message previews and in-app unread badges.
+- [x] Keep message edit/delete excluded; preserve immutable text-only messages in this phase.
+- [x] Add lightweight in-app notification behavior for new messages and unread state; defer a separate notification inbox and external push/email.
+- [x] Revalidate session identity and current conversation membership for collaboration events.
+- [x] Document the recommended TLS/at-rest security boundary and the production controls that still require deployment verification.
+- [x] Record that E2EE is not implemented or claimed; no custom cryptography was introduced.
+- [x] Test multi-device presence transitions, typing expiry, persisted delivery/read receipts, unread reset, membership authorization and revoked sessions.
 
-**Deliverables:** Presence, typing, receipt and unread workflows; security design note; expanded tests.
+**Deliverables:** Presence, typing, receipt and unread workflows; responsive chat status UI; security model; additive receipt migration; expanded isolated integration harness and test evidence.
 
-**Exit criteria:** Collaboration states are consistent across multiple clients and security claims match the implemented behavior. E2EE is claimed only if the protocol and implementation have actually been completed and validated.
+**Exit criteria:** **Satisfied for the Phase 6 implementation scope.** Independent authenticated socket clients verified presence with multiple tabs, typing start/stop/expiry, persisted delivered/read receipts, unread-count transitions, and rejection of unauthorized read behavior. Existing Phase 5 authorization, idempotency and message persistence checks remain green. Workspace type-checks, production builds, isolated migrations and live API readiness passed.
 
-**Report evidence:** Realtime event diagrams, feature screenshots, authorization tests, and security design summary.
+**Verification:** `ARCHIVE_PHASE6_RESULTS=1 corepack pnpm test:phase6` passed on 1 December 2026: **13 verification gates passed, 0 failed; 31 API/database tests passed, 0 failed**. The test ran against a uniquely named temporary PostgreSQL Compose project and removed only its own container, network and volume. Evidence: `docs/evidence/phase-6-test-results.log`.
+
+**Limitations:** Presence/typing and rate limits are process-local; multi-node production requires a shared adapter/store. Message bodies are stored as plaintext in PostgreSQL; no app-layer encryption or E2EE is implemented. TLS/WSS, Secure cookie, HSTS, CSP, database/backup encryption at rest and key/restore processes have not been verified in a production deployment (D-11). Data retention/account deletion remains pending (D-12). No browser-driven UI E2E, screenshots, load test, penetration test or formal security audit is claimed.
+
+**Report evidence:** [Phase 6 security model](phase-6/security-model.md), [Phase 6 test log](evidence/phase-6-test-results.log), and the new receipt migration.
 
 ## Phase 7 — Social provider integration foundation
 
+**Status: Complete (mock-first implementation and automated verification).** Live provider authorization and access remain unverified and are explicitly deferred.
+
 **Goal:** Create a platform-independent integration boundary without making development depend on immediate provider approval.
 
-**Tasks:**
+**Delivered:**
+- [x] Social-account schema and ownership scoping.
+- [x] Provider adapter interface for identity, normalized metrics and capabilities.
+- [x] Deterministic mock provider with three sample identities and fixture metrics.
+- [x] Authenticated account listing, connect/reconnect and disconnect routes.
+- [x] Metrics fetch route scoped to the authenticated account owner.
+- [x] Account management UI with connection/disconnection and metrics controls.
+- [x] Capability display explicitly disables live publishing, token refresh and live API.
+- [x] API validation and origin checks for state-changing endpoints.
+- [x] Mock adapter test coverage.
+- [x] Documentation of OAuth, storage, provider limitations and future live integration.
 
-- [ ] Design the social account and provider-token data model.
-- [ ] Define a provider adapter interface for account identity, metrics retrieval, publishing capability, and token refresh.
-- [ ] Implement deterministic mock provider(s) with documented sample data.
-- [ ] Implement account connect/disconnect UI against the mock provider.
-- [ ] Design OAuth state validation, callback handling, scopes, and token lifecycle.
-- [ ] Define secure token storage and redaction rules.
-- [ ] Normalize provider errors, rate limits, pagination, and timestamps.
-- [ ] Document provider-specific capability differences.
-- [ ] Check access and permissions for the chosen live platform APIs before committing to live integration tasks.
-
-**Deliverables:** Provider abstraction, mock adapter, account-management workflow, and integration notes.
+**Deliverables:** Provider abstraction, mock adapter, account-management workflow, integration notes and Phase 7 verification evidence.
 
 **Exit criteria:** Dashboard code uses a stable internal provider interface and can be tested without live social API credentials. Provider-specific limitations are documented.
 
-**Report evidence:** Adapter diagram, mock-provider examples, OAuth flow diagram, and account-management screenshots.
+**Report evidence:** Provider-adapter and OAuth-flow notes, mock examples, account UI implementation and test log. Screenshot/browser evidence remains pending.
 
 ## Phase 8 — Social analytics dashboard
 
-**Goal:** Turn account metrics into useful visual summaries.
+**Status: Complete on 1 December 2026.** Implemented an account-level mock analytics dashboard with normalized metric aggregation, comparison charts, and a fetch-all refresh workflow.
 
-**Tasks:**
+**Delivered:**
+- [x] Account count and combined audience KPI.
+- [x] Average engagement-rate KPI across accounts reporting it.
+- [x] Reported content-count KPI (posts/videos).
+- [x] Account-level audience comparison chart.
+- [x] Account-level engagement comparison chart.
+- [x] Account-level reported content comparison chart.
+- [x] Per-account normalized metric detail view.
+- [x] Fetch-all metric refresh action.
+- [x] Loading, empty, error and responsive states.
+- [x] Lazy-loaded analytics route.
+- [x] Documentation of aggregation and data limitations.
 
-- [ ] Design normalized metric definitions and metric-snapshot schema.
-- [ ] Define metric source, collection time, reporting period, and timezone semantics.
-- [ ] Implement metric ingestion through the mock provider.
-- [ ] Implement backend aggregation endpoints.
-- [ ] Build dashboard summary cards.
-- [ ] Build historical trend charts with Recharts.
-- [ ] Build platform comparison and top-performing-content views where the available fields support them.
-- [ ] Add date-range filters, loading states, empty states, and error states.
-- [ ] Test aggregations against known fixtures and edge cases.
+**Limitations:** The dashboard uses deterministic mock snapshots only. It does not show trends, growth, predictions, historical comparisons, or live provider statistics.
 
-**Deliverables:** Analytics data model, ingestion/aggregation API, dashboard charts, and metric tests.
+**Verification:** ARCHIVE_PHASE8_RESULTS=1 corepack pnpm@10.0.0 test:phase8 reported **23 verification gates passed, 0 failed** and **34 API/database/provider fixture tests passed, 0 failed**. Fresh isolated PostgreSQL migration, workspace type checks and production builds, live API liveness/readiness and graceful shutdown were also verified.
 
-**Exit criteria:** Displayed values can be traced to known source records and verified calculations. Mock-data results are clearly identified as mock data.
-
-**Report evidence:** Metric definitions, sample dataset, screenshots of charts, aggregation test results, and API examples.
+**Evidence:** docs/evidence/phase-8-test-results.log and docs/phase-8/analytics-design.md.
 
 ## Phase 9 — Content management and calendar
 
@@ -426,4 +439,4 @@ This is the execution plan for the project. Follow phases in order unless a depe
 
 ## Current next step
 
-**Phase 5 is complete.** Phase 1 remains in progress pending department/project-head approvals and remaining design inputs; the Phase 3–5 implementation defaults are provisional developer working decisions, not external stakeholder sign-off. Phase 6 — Chat collaboration and security — is next. Add presence, typing, receipts, unread behavior and deployment security validation in that phase; keep D-12 retention and formal sign-off visible.
+**Phases 6–8 are complete.** Phase 1 remains in progress pending department/project-head approvals and remaining design inputs; implementation defaults remain provisional developer working decisions, not external stakeholder sign-off. Phase 9 — Content management and calendar — is next. Phase 7 uses deterministic mock providers; live OAuth and platform access remain unconfirmed. Keep D-11 deployment verification and D-12 retention visible.

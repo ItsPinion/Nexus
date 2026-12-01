@@ -1,9 +1,21 @@
-import { and, desc, eq, inArray, isNull, lt, or } from "drizzle-orm";
+import {
+  and,
+  count,
+  desc,
+  eq,
+  inArray,
+  isNull,
+  lt,
+  lte,
+  or,
+  sql,
+} from "drizzle-orm";
 import {
   conversationMembers,
   conversations,
   db,
   messages,
+  messageReceipts,
   users,
 } from "@nexus/db";
 
@@ -33,6 +45,7 @@ export type ConversationPayload = {
   updatedAt: string;
   members: { id: string; displayName: string; role: "owner" | "member" }[];
   lastMessage: MessagePayload | null;
+  unreadCount: number;
 };
 
 function toMessage(row: {
@@ -260,6 +273,21 @@ export async function listConversations(
       desc(messages.createdAt),
       desc(messages.id),
     );
+  const unreadRows = await db
+    .select({ conversationId: messages.conversationId, unreadCount: count() })
+    .from(messageReceipts)
+    .innerJoin(messages, eq(messages.id, messageReceipts.messageId))
+    .where(
+      and(
+        eq(messageReceipts.recipientId, userId),
+        isNull(messageReceipts.readAt),
+        inArray(messages.conversationId, ids),
+      ),
+    )
+    .groupBy(messages.conversationId);
+  const unreadMap = new Map(
+    unreadRows.map((row) => [row.conversationId, Number(row.unreadCount)]),
+  );
   const memberMap = new Map<string, ConversationPayload["members"]>();
   for (const member of memberRows) {
     const list = memberMap.get(member.conversationId) ?? [];
@@ -281,6 +309,7 @@ export async function listConversations(
     updatedAt: row.updatedAt.toISOString(),
     members: memberMap.get(row.id) ?? [],
     lastMessage: lastMap.get(row.id) ?? null,
+    unreadCount: unreadMap.get(row.id) ?? 0,
   }));
 }
 
@@ -337,6 +366,7 @@ export async function sendPersistedMessage(
   message: MessagePayload;
   created: boolean;
   recipientIds: string[];
+  unreadCounts: { userId: string; unreadCount: number }[];
 }> {
   return db.transaction(async (tx) => {
     // Lock the conversation before the membership row. Group membership mutations
@@ -414,6 +444,7 @@ export async function sendPersistedMessage(
         message: toMessage(existing),
         created: false,
         recipientIds: recipients.map((row) => row.userId),
+        unreadCounts: [],
       };
     }
 
@@ -477,10 +508,47 @@ export async function sendPersistedMessage(
           isNull(conversationMembers.leftAt),
         ),
       );
+    const recipientIds = recipients.map((recipient) => recipient.userId);
+    const unreadRecipients = recipientIds.filter(
+      (recipientId) => recipientId !== senderId,
+    );
+    if (inserted && unreadRecipients.length > 0) {
+      await tx
+        .insert(messageReceipts)
+        .values(
+          unreadRecipients.map((recipientId) => ({
+            messageId: row.id,
+            recipientId,
+          })),
+        )
+        .onConflictDoNothing();
+    }
+    const unreadRows =
+      unreadRecipients.length > 0
+        ? await tx
+            .select({
+              userId: messageReceipts.recipientId,
+              unreadCount: count(),
+            })
+            .from(messageReceipts)
+            .innerJoin(messages, eq(messages.id, messageReceipts.messageId))
+            .where(
+              and(
+                inArray(messageReceipts.recipientId, unreadRecipients),
+                eq(messages.conversationId, input.conversationId),
+                isNull(messageReceipts.readAt),
+              ),
+            )
+            .groupBy(messageReceipts.recipientId)
+        : [];
     return {
       message: toMessage(row),
       created: Boolean(inserted),
-      recipientIds: recipients.map((recipient) => recipient.userId),
+      recipientIds,
+      unreadCounts: unreadRows.map((item) => ({
+        userId: item.userId,
+        unreadCount: Number(item.unreadCount),
+      })),
     };
   });
 }
@@ -737,4 +805,366 @@ export async function leaveConversation(
       .set({ leftAt: new Date() })
       .where(eq(conversationMembers.id, member.id));
   });
+}
+
+export type ReceiptPayload = {
+  messageId: string;
+  conversationId: string;
+  senderId: string;
+  recipientId: string;
+  deliveredAt: string | null;
+  readAt: string | null;
+};
+
+async function loadReceiptPayloads(
+  recipientId: string,
+  messageIds: string[],
+): Promise<ReceiptPayload[]> {
+  if (messageIds.length === 0) return [];
+  const rows = await db
+    .select({
+      messageId: messageReceipts.messageId,
+      conversationId: messages.conversationId,
+      senderId: messages.senderId,
+      recipientId: messageReceipts.recipientId,
+      deliveredAt: messageReceipts.deliveredAt,
+      readAt: messageReceipts.readAt,
+    })
+    .from(messageReceipts)
+    .innerJoin(messages, eq(messages.id, messageReceipts.messageId))
+    .where(
+      and(
+        eq(messageReceipts.recipientId, recipientId),
+        inArray(messageReceipts.messageId, messageIds),
+      ),
+    );
+  return rows.map((row) => ({
+    ...row,
+    deliveredAt: row.deliveredAt?.toISOString() ?? null,
+    readAt: row.readAt?.toISOString() ?? null,
+  }));
+}
+
+export async function recordMessagesDelivered(
+  recipientId: string,
+  requestedMessageIds: string[],
+): Promise<{
+  receipts: ReceiptPayload[];
+  unreadCounts: { conversationId: string; unreadCount: number }[];
+}> {
+  const messageIds = [...new Set(requestedMessageIds)];
+  if (messageIds.length === 0 || messageIds.length > 100) {
+    throw new ChatServiceError(
+      400,
+      "INVALID_RECEIPT_BATCH",
+      "A delivery receipt batch must contain between 1 and 100 message IDs.",
+    );
+  }
+  return db.transaction(async (tx) => {
+    const conversationRows = await tx
+      .select({ conversationId: messages.conversationId })
+      .from(messages)
+      .where(inArray(messages.id, messageIds));
+    const lockedConversationIds = [
+      ...new Set(conversationRows.map((row) => row.conversationId)),
+    ].sort();
+    for (const conversationId of lockedConversationIds) {
+      await tx
+        .select({ id: conversations.id })
+        .from(conversations)
+        .where(eq(conversations.id, conversationId))
+        .for("update")
+        .limit(1);
+    }
+    const eligible = await tx
+      .select({
+        messageId: messages.id,
+        conversationId: messages.conversationId,
+      })
+      .from(messages)
+      .innerJoin(
+        conversationMembers,
+        and(
+          eq(conversationMembers.conversationId, messages.conversationId),
+          eq(conversationMembers.userId, recipientId),
+          isNull(conversationMembers.leftAt),
+        ),
+      )
+      .innerJoin(
+        messageReceipts,
+        and(
+          eq(messageReceipts.messageId, messages.id),
+          eq(messageReceipts.recipientId, recipientId),
+        ),
+      )
+      .where(
+        and(
+          inArray(messages.id, messageIds),
+          sql`${messages.senderId} <> ${recipientId}::uuid`,
+          isNull(messageReceipts.deliveredAt),
+        ),
+      );
+    const eligibleIds = [...new Set(eligible.map((row) => row.messageId))];
+    if (eligibleIds.length === 0) {
+      return { receipts: [], unreadCounts: [] };
+    }
+    const now = new Date();
+    const updated = await tx
+      .update(messageReceipts)
+      .set({ deliveredAt: now })
+      .where(
+        and(
+          eq(messageReceipts.recipientId, recipientId),
+          inArray(messageReceipts.messageId, eligibleIds),
+          isNull(messageReceipts.deliveredAt),
+        ),
+      )
+      .returning({ messageId: messageReceipts.messageId });
+    const updatedIds = updated.map((row) => row.messageId);
+    const details = await tx
+      .select({
+        messageId: messageReceipts.messageId,
+        conversationId: messages.conversationId,
+        senderId: messages.senderId,
+        recipientId: messageReceipts.recipientId,
+        deliveredAt: messageReceipts.deliveredAt,
+        readAt: messageReceipts.readAt,
+      })
+      .from(messageReceipts)
+      .innerJoin(messages, eq(messages.id, messageReceipts.messageId))
+      .where(
+        and(
+          eq(messageReceipts.recipientId, recipientId),
+          inArray(messageReceipts.messageId, updatedIds),
+        ),
+      );
+    const conversationIds = [
+      ...new Set(details.map((row) => row.conversationId)),
+    ];
+    const unreadRows = conversationIds.length
+      ? await tx
+          .select({
+            conversationId: messages.conversationId,
+            unreadCount: count(),
+          })
+          .from(messageReceipts)
+          .innerJoin(messages, eq(messages.id, messageReceipts.messageId))
+          .where(
+            and(
+              eq(messageReceipts.recipientId, recipientId),
+              isNull(messageReceipts.readAt),
+              inArray(messages.conversationId, conversationIds),
+            ),
+          )
+          .groupBy(messages.conversationId)
+      : [];
+    return {
+      receipts: details.map((row) => ({
+        messageId: row.messageId,
+        conversationId: row.conversationId,
+        senderId: row.senderId,
+        recipientId: row.recipientId,
+        deliveredAt: row.deliveredAt?.toISOString() ?? null,
+        readAt: row.readAt?.toISOString() ?? null,
+      })),
+      unreadCounts: unreadRows.map((row) => ({
+        conversationId: row.conversationId,
+        unreadCount: Number(row.unreadCount),
+      })),
+    };
+  });
+}
+
+export async function markConversationRead(
+  recipientId: string,
+  conversationId: string,
+  lastReadMessageId: string,
+): Promise<{
+  receipts: ReceiptPayload[];
+  unreadCount: number;
+}> {
+  return db.transaction(async (tx) => {
+    const [conversation] = await tx
+      .select({ id: conversations.id })
+      .from(conversations)
+      .where(eq(conversations.id, conversationId))
+      .for("update")
+      .limit(1);
+    if (!conversation) {
+      throw new ChatServiceError(
+        404,
+        "CONVERSATION_NOT_FOUND",
+        "The conversation could not be found.",
+      );
+    }
+    const [member] = await tx
+      .select({ id: conversationMembers.id })
+      .from(conversationMembers)
+      .where(
+        and(
+          eq(conversationMembers.conversationId, conversationId),
+          eq(conversationMembers.userId, recipientId),
+          isNull(conversationMembers.leftAt),
+        ),
+      )
+      .for("update")
+      .limit(1);
+    if (!member) {
+      throw new ChatServiceError(
+        404,
+        "CONVERSATION_NOT_FOUND",
+        "The conversation could not be found.",
+      );
+    }
+    const [lastRead] = await tx
+      .select({ id: messages.id, createdAt: messages.createdAt })
+      .from(messages)
+      .where(
+        and(
+          eq(messages.id, lastReadMessageId),
+          eq(messages.conversationId, conversationId),
+        ),
+      )
+      .limit(1);
+    if (!lastRead) {
+      throw new ChatServiceError(
+        404,
+        "MESSAGE_NOT_FOUND",
+        "The selected message could not be found in this conversation.",
+      );
+    }
+    const now = new Date();
+    const throughMessageIds = tx
+      .select({ id: messages.id })
+      .from(messages)
+      .where(
+        and(
+          eq(messages.conversationId, conversationId),
+          or(
+            lt(messages.createdAt, lastRead.createdAt),
+            and(
+              eq(messages.createdAt, lastRead.createdAt),
+              lte(messages.id, lastRead.id),
+            ),
+          ),
+        ),
+      );
+    const updated = await tx
+      .update(messageReceipts)
+      .set({
+        deliveredAt: sql`coalesce(${messageReceipts.deliveredAt}, now())`,
+        readAt: now,
+      })
+      .where(
+        and(
+          eq(messageReceipts.recipientId, recipientId),
+          isNull(messageReceipts.readAt),
+          inArray(messageReceipts.messageId, throughMessageIds),
+        ),
+      )
+      .returning({ messageId: messageReceipts.messageId });
+    const updatedIds = updated.map((row) => row.messageId);
+    const receiptRows =
+      updatedIds.length > 0
+        ? await tx
+            .select({
+              messageId: messageReceipts.messageId,
+              conversationId: messages.conversationId,
+              senderId: messages.senderId,
+              recipientId: messageReceipts.recipientId,
+              deliveredAt: messageReceipts.deliveredAt,
+              readAt: messageReceipts.readAt,
+            })
+            .from(messageReceipts)
+            .innerJoin(messages, eq(messages.id, messageReceipts.messageId))
+            .where(
+              and(
+                eq(messageReceipts.recipientId, recipientId),
+                inArray(messageReceipts.messageId, updatedIds),
+              ),
+            )
+        : [];
+    const [unread] = await tx
+      .select({ unreadCount: count() })
+      .from(messageReceipts)
+      .innerJoin(messages, eq(messages.id, messageReceipts.messageId))
+      .where(
+        and(
+          eq(messageReceipts.recipientId, recipientId),
+          eq(messages.conversationId, conversationId),
+          isNull(messageReceipts.readAt),
+        ),
+      );
+    return {
+      receipts: receiptRows.map((row) => ({
+        messageId: row.messageId,
+        conversationId: row.conversationId,
+        senderId: row.senderId,
+        recipientId: row.recipientId,
+        deliveredAt: row.deliveredAt?.toISOString() ?? null,
+        readAt: row.readAt?.toISOString() ?? null,
+      })),
+      unreadCount: Number(unread?.unreadCount ?? 0),
+    };
+  });
+}
+
+export async function getConversationUnreadCount(
+  userId: string,
+  conversationId: string,
+): Promise<number> {
+  const [result] = await db
+    .select({ unreadCount: count() })
+    .from(messageReceipts)
+    .innerJoin(messages, eq(messages.id, messageReceipts.messageId))
+    .where(
+      and(
+        eq(messageReceipts.recipientId, userId),
+        eq(messages.conversationId, conversationId),
+        isNull(messageReceipts.readAt),
+      ),
+    );
+  return Number(result?.unreadCount ?? 0);
+}
+
+export async function listActiveConversationMemberIds(
+  conversationId: string,
+): Promise<string[]> {
+  const rows = await db
+    .select({ userId: conversationMembers.userId })
+    .from(conversationMembers)
+    .where(
+      and(
+        eq(conversationMembers.conversationId, conversationId),
+        isNull(conversationMembers.leftAt),
+      ),
+    );
+  return rows.map((row) => row.userId);
+}
+
+export async function listPresencePeerIds(userId: string): Promise<string[]> {
+  const memberships = await db
+    .select({ conversationId: conversationMembers.conversationId })
+    .from(conversationMembers)
+    .where(
+      and(
+        eq(conversationMembers.userId, userId),
+        isNull(conversationMembers.leftAt),
+      ),
+    );
+  if (memberships.length === 0) return [];
+  const rows = await db
+    .selectDistinct({ userId: conversationMembers.userId })
+    .from(conversationMembers)
+    .where(
+      and(
+        inArray(
+          conversationMembers.conversationId,
+          memberships.map((row) => row.conversationId),
+        ),
+        isNull(conversationMembers.leftAt),
+        sql`${conversationMembers.userId} <> ${userId}::uuid`,
+      ),
+    );
+  return rows.map((row) => row.userId);
 }

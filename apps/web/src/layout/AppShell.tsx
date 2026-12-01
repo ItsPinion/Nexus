@@ -13,12 +13,14 @@ const navigation = [
   { to: "/analytics", label: "Analytics", icon: "▥" },
   { to: "/planner", label: "Content planner", icon: "▦" },
   { to: "/chat", label: "Chat", icon: "◌" },
+  { to: "/accounts", label: "Social accounts", icon: "◎" },
 ];
 const titles: Record<string, string> = {
   "/": "Overview",
   "/analytics": "Analytics",
   "/planner": "Content planner",
   "/chat": "Chat",
+  "/accounts": "Social accounts",
   "/settings/profile": "Profile settings",
 };
 

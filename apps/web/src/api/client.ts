@@ -108,3 +108,14 @@ export const authApi = {
       accessToken,
     ),
 };
+
+export type SocialIdentity = { externalId: string; displayName: string; username: string; scopes: string[]; platform: string };
+export type SocialAccount = { id: string; provider: string; externalId: string; displayName: string; username: string; scopes: string[]; connectedAt: string; lastSyncedAt: string | null };
+export type SocialMetric = { metric: string; value: number; capturedAt: string };
+export const socialApi = {
+  providers: (token: string) => apiRequest<{ provider: string; identities: SocialIdentity[]; capabilities: { publishing: boolean; metrics: boolean; tokenRefresh: boolean; liveApi: boolean } }>("/api/v1/social/providers", {}, token),
+  accounts: (token: string) => apiRequest<{ accounts: SocialAccount[] }>("/api/v1/social/accounts", {}, token),
+  connect: (externalId: string, token: string) => apiRequest<{ connected: boolean; account: SocialIdentity }>("/api/v1/social/connect", { method: "POST", body: JSON.stringify({ externalId }) }, token),
+  disconnect: (id: string, token: string) => apiRequest<{ disconnected: boolean }>("/api/v1/social/accounts/" + id, { method: "DELETE" }, token),
+  metrics: (id: string, token: string) => apiRequest<{ metrics: SocialMetric[]; source: string; fetchedAt: string }>("/api/v1/social/accounts/" + id + "/metrics", {}, token)
+};

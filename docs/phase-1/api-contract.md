@@ -121,16 +121,16 @@ All paths below are proposed. Request/response fields will be formalized with sh
 - Rate limits per route and provider.
 - Whether API paths and envelope are accepted as written.
 
-## Phase 5 implemented chat routes (provisional contract)
+## Implemented chat routes and collaboration fields (provisional contract)
 
 All routes require a valid bearer access token.
 
 | Method | Path                                                   | Behavior                                                                                                                                                                                    |
 | ------ | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| GET    | /api/v1/conversations                                  | Return up to 100 conversations for active memberships of the current user, with member summaries and the latest persisted message                                                           |
+| GET    | /api/v1/conversations                                  | Return up to 100 active conversations with member summaries, last message and derived per-user unreadCount                                                                                  |
 | POST   | /api/v1/conversations                                  | Create/find a direct conversation with a direct kind and participantId UUID, or create a group with a group kind, title and participantIds UUID array; newly requested resources return 201 |
 | GET    | /api/v1/conversations/:id/messages?limit=50&cursor=... | Return messages in chronological page order, plus nextCursor and hasMore; limit 1–100                                                                                                       |
 | PATCH  | /api/v1/conversations/:id/members                      | Owner-only add, remove, or transfer_owner operation                                                                                                                                         |
 | POST   | /api/v1/conversations/:id/leave                        | Leave a group as a non-owner; direct conversations are persistent; an owner must transfer ownership first                                                                                   |
 
-Membership checks hide inaccessible conversations as 404. The actor is always taken from the authenticated session. The API uses the existing data/meta requestId success envelope and structured error envelope. Message sends do not have an HTTP fallback in this phase; Socket.IO is the send transport. No deletion, edit, read-receipt or presence endpoint is implemented.
+Membership checks hide inaccessible conversations as 404. The actor is always taken from the authenticated session. The API uses the existing data/meta requestId success envelope and structured error envelope. Message sends and collaboration receipts use Socket.IO; REST remains responsible for conversation management and message history. No message/conversation deletion or edit route is implemented. Unread counts are included in the conversation-list response and derived from persisted message receipts.

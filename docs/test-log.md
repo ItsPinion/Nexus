@@ -317,7 +317,7 @@ Node.js 24.21.0 and pnpm 10.0.0 via Corepack; temporary PostgreSQL 17 Alpine ser
 - Direct creation in opposite participant order returned the same conversation.
 - Group creation assigned the creator as owner; non-owners could not manage membership; ownership transfer and member leave rules were enforced.
 - Non-members could not read message history, pass `conversation:join`, or send messages. A removed member lost HTTP/socket access and did not receive a later message fan-out.
-- Revoking a user's refresh-token family invalidated an already-open Socket.IO connection on its next chat event; the event returned `UNAUTHENTICATED`.
+- Revoking a user's refresh-token family caused the next event on an already-open Socket.IO connection to return `UNAUTHENTICATED` and disconnect that socket.
 - Two separately authenticated Socket.IO clients exchanged a message; sender acknowledgement and recipient event carried the persisted message.
 - Repeating a send with the same sender/client UUID returned the original row; changing the content with that ID returned `IDEMPOTENCY_CONFLICT`.
 - Cursor history returned stable pages and rejected invalid cursor input.
@@ -326,3 +326,53 @@ Node.js 24.21.0 and pnpm 10.0.0 via Corepack; temporary PostgreSQL 17 Alpine ser
 ### Limitations
 
 The integration suite exercises REST, database and independent Socket.IO clients, not a browser automation framework. The frontend chat component was type-checked and production-built; rendered UI screenshots, browser-driven sign-in-to-chat E2E, load testing and formal security review remain outstanding. The per-user 60/minute Socket.IO limiter is process-local. Presence, typing, receipts, unread counts and deletion/retention remain deferred (Phase 6 / D-12).
+
+## Phase 6 — Chat collaboration and security
+
+**Date:** 1 December 2026
+
+**Command:** `ARCHIVE_PHASE6_RESULTS=1 corepack pnpm test:phase6`
+
+**Script:** [`scripts/test-phase-6.sh`](../scripts/test-phase-6.sh)
+
+**Evidence:** [`phase-6-test-results.log`](evidence/phase-6-test-results.log)
+
+**Result:** **13 verification gates passed, 0 failed; 31 API/database automated tests passed, 0 failed.**
+
+### Test environment and isolation
+
+Node.js 24.21.0 and pnpm 10.0.0 via Corepack; temporary PostgreSQL 17 Alpine service with a unique Compose project, database volume, network and random host port; temporary API port; multiple independently authenticated Socket.IO clients. The harness removed only its own temporary Compose service, volume and network. It did not reset or remove the normal developer database volume.
+
+### Verified behavior
+
+- Drizzle reported no schema drift and all migrations applied to a fresh isolated database. The schema contained six tables and seven relevant uniqueness/history/receipt indexes.
+- Presence snapshots/transitions were scoped to users who share active conversations. Two sockets for one user remained online when the first socket disconnected; offline was emitted only after the second disconnected.
+- Typing start and stop were delivered to an authorized peer, and an un-stopped typing state expired after the 3.5-second TTL.
+- A persisted message generated a per-recipient receipt. The sender received an explicit delivered receipt after client acknowledgement and a read receipt after the recipient advanced its read cursor.
+- Unread count moved from 1 to 0 after reading, and from 0 to 2 after two later messages before those were read.
+- An outsider could not mark messages read. Existing tests continued to verify non-member history/send denial, removed-member fan-out denial, session revocation on an open socket, duplicate-send idempotency and group ownership.
+- Workspace type-checks and production builds passed. The live isolated API returned successful liveness/readiness responses and shut down gracefully.
+
+### Limitations
+
+The UI was type-checked and production-built but not exercised through browser automation; no rendered screenshot or authenticated browser E2E was captured. Presence, typing and rate limits are process-local; multi-node behavior and load were not tested. This is not a penetration test or formal security audit. Message bodies remain plaintext at the application layer; E2EE is not implemented. Production TLS/WSS, Secure cookie, HSTS, CSP, database/backup encryption at rest and key/restore procedures remain unverified (D-11). Retention/deletion remains pending (D-12).
+
+
+## Phase 7 — Social provider integration foundation (2026-12-01)
+
+- Verification script: `scripts/test-phase-7.sh`.
+- Result: 13 gates passed, 0 failed; 34 API/database/provider fixture tests passed, 0 failed.
+- Fresh PostgreSQL migrations/schema check, TypeScript, production builds, liveness/readiness and graceful shutdown verified.
+- Deterministic provider fixture tests verify identities, metrics and declared capability limitations.
+- Live OAuth/API credentials, provider approval, browser UI E2E and screenshots were not tested.
+- Evidence: `docs/evidence/phase-7-test-results.log`.
+
+
+## Phase 8 — Social analytics dashboard (2026-12-01)
+
+- Verification script: scripts/test-phase-8.sh.
+- Result: 23 gates passed, 0 failed; 34 API/database/provider fixture tests passed, 0 failed.
+- Fresh isolated migration/schema, workspace type-check and production builds, API liveness/readiness and graceful shutdown verified.
+- Analytics dashboard implementation checks included KPIs, comparison charts, details, refresh, and avoidance of unsupported trend claims.
+- Live provider metrics and browser screenshot/E2E evidence remain pending.
+- Evidence: docs/evidence/phase-8-test-results.log.

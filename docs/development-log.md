@@ -199,3 +199,34 @@ After correcting the test harness so its normal output uses a temporary log (and
 **Known limitations:** The chat UI was type-checked and production-built but not exercised through a browser automation framework; rendered screenshots remain pending. The socket rate limiter is process-local, not distributed. No load test, penetration test, formal security review, E2EE, retention policy or deletion workflow is claimed.
 
 **Next phase:** Phase 6 — Chat collaboration and security (presence, typing, delivered/read receipts, unread states, and deployment security validation).
+
+## 2026-12-01 — Phase 6 chat collaboration and security baseline completed
+
+**Milestone:** Phase 6 — Chat collaboration and security.
+
+**Implementation completed:**
+
+- Added the PostgreSQL/Drizzle `message_receipts` table and additive migration `0003_odd_zeigeist.sql`, with unique message/recipient receipts and indexes for per-user unread queries.
+- Message persistence now creates an unread receipt for each other active conversation member in the same transaction as the message.
+- Added Socket.IO delivery acknowledgements, cursor-based read acknowledgements, sender-facing receipt events and recipient unread-count events.
+- Added multi-socket presence snapshots/transitions scoped to active conversation peers. A user's final active socket disconnect is required before their offline transition is emitted.
+- Added ephemeral typing start/stop state, per-user aggregation across sockets, a 3.5-second expiry and process-local rate limiting.
+- Updated the chat UI with online state, typing indicator, sent/delivered/read status, unread badges and live last-message previews.
+- Added a security model note defining receipt/presence semantics, session/member authorization, the process-local deployment boundary and encryption claims.
+- Updated ADR-018, Phase 1 API/socket/data-model contracts, D-15 semantics, the plan, feature status and test evidence register.
+
+**Security and scope:** Chat events revalidate the database-backed session and current active membership. Receipt writes, message sends and membership changes serialize on conversation locks. Presence/typing/rate-limit state is single-process and needs a shared adapter/store for multi-node deployment. Message text remains plaintext in PostgreSQL at the application layer; E2EE is not implemented or claimed. Production TLS/WSS, Secure cookie, HSTS, CSP and database/backup encryption at rest remain unverified (D-11). Data retention/deletion remains pending (D-12). No message edit/delete, attachments, persistent notification inbox or external push/email was introduced.
+
+**Verification:** `ARCHIVE_PHASE6_RESULTS=1 corepack pnpm test:phase6` passed on 1 December 2026. The isolated harness reported **13 verification gates passed, 0 failed** and the Node API/database suite reported **31 passed, 0 failed**. It applied all migrations to a fresh PostgreSQL instance, verified receipt indexes, tested multi-socket presence, typing expiry, delivery/read receipt persistence, unread count transitions, membership/session authorization and existing Phase 5 behavior. Workspace type-checks and production builds passed; live API liveness/readiness and graceful shutdown passed. Only the phase-specific temporary Compose resources were removed.
+
+**Known limitations:** The frontend was type-checked and production-built; browser-driven UI E2E, screenshots, load testing, multi-node presence, penetration testing and formal security review remain outstanding.
+
+
+## 2026-12-01 — Phase 7: social provider integration foundation
+
+Implemented mock-first social-account management: adapter contract, deterministic fixtures for three demo profiles, persistent account connection/disconnection, normalized mock metric retrieval, ownership checks, frontend account-management UI and capability reporting. Live OAuth, token storage/refresh, live publishing and provider permission validation remain deferred.
+
+
+## 2026-12-01 — Phase 8: social analytics dashboard
+
+Delivered a lazy-loaded dashboard with combined audience, account count, mean reported engagement rate, content counts, audience/engagement/content comparison charts, metric details and explicit fetch-all refresh. Loading, empty/error states and responsive styling are included. Dashboard data remains mock-only; no historical trend or growth is inferred.

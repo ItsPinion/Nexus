@@ -53,3 +53,20 @@ The Phase 4 shell and authentication/profile routes are implemented. Rendered sc
 | E-025 | Phase 5 working decisions | 2026-12-01 | `../decision-log.md` (ADR-017) | Records provisional direct/group governance, message persistence, idempotency, pagination and transport defaults |
 
 Phase 5 includes REST/database/Socket.IO integration evidence and a production build of the chat UI. Browser-driven UI tests and rendered screenshots have not been captured. The test log identifies exactly what the automated checks prove and what remains unverified.
+
+| E-026 | Phase 6 isolated PostgreSQL, collaboration and security integration test log | 2026-12-01 | `phase-6-test-results.log` | 13 phase gates and 31 API/database tests passed; presence, typing, receipts, unread counts, authorization, migrations, workspace builds and API readiness verified |
+| E-027 | Phase 6 chat security/collaboration model | 2026-12-01 | `../phase-6/security-model.md` | Defines delivered/read, presence/typing, unread-count, process-local and deployment-encryption boundaries |
+| E-028 | Phase 6 per-recipient message receipt migration | 2026-12-01 | `../../packages/db/drizzle/0003_odd_zeigeist.sql` | Adds unique message/recipient receipts, delivery/read timestamps and unread-query indexes |
+
+Phase 6 evidence verifies REST/database/Socket.IO collaboration with independent authenticated clients and a production build. It does not claim browser-driven UI E2E, screenshots, multi-node presence, production TLS/at-rest configuration, E2EE, load testing or a formal security audit.
+
+
+| E-029 | Phase 7 mock social-provider integration verification | 2026-12-01 | `phase-7-test-results.log` | 13 gates and 34 API/database/provider fixture tests passed; fresh migration, type-check, builds and API readiness/shutdown verified |
+| E-030 | Phase 7 social account schema migration | 2026-12-01 | `../../packages/db/drizzle/0004_chubby_captain_universe.sql` | Persistent social account metadata schema and ownership indexes |
+
+Phase 7 evidence is mock-provider based. OAuth callback/state handling, live provider permissions, token storage/refresh, publishing, browser screenshots and browser E2E remain unverified.
+
+
+| E-031 | Phase 8 analytics dashboard verification | 2026-12-01 | phase-8-test-results.log | 23 gates and 34 API/database/provider fixture tests passed; fresh migration, type-check, builds and API readiness/shutdown verified |
+
+Phase 8 uses mock snapshots and no historical comparisons. Live provider data, browser E2E and screenshot evidence remain unverified.

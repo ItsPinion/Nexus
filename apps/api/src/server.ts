@@ -8,6 +8,7 @@ import { createAuthRoutes } from "./auth/routes.js";
 import { InMemoryRateLimiter } from "./auth/rate-limiter.js";
 import { createProfileRoutes } from "./profile/routes.js";
 import { createConversationRoutes } from "./chat/routes.js";
+import { createSocialRoutes } from "./social/routes.js";
 import {
   errorResponse,
   handleApiError,
@@ -44,7 +45,7 @@ export function createApp(options: AppOptions = {}) {
       origin: apiEnv.WEB_ORIGIN,
       credentials: true,
       allowHeaders: ["Content-Type", "Authorization"],
-      allowMethods: ["GET", "POST", "PATCH", "OPTIONS"],
+      allowMethods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
     }),
   );
 
@@ -80,6 +81,7 @@ export function createApp(options: AppOptions = {}) {
   app.route("/api/v1/auth", createAuthRoutes({ rateLimiter, getClientIp }));
   app.route("/api/v1/users", createProfileRoutes());
   app.route("/api/v1/conversations", createConversationRoutes());
+  app.route("/api/v1/social", createSocialRoutes());
 
   app.notFound((c) => errorResponse(c, 404, "NOT_FOUND", "Not found."));
   app.onError((error, c) => handleApiError(error, c));

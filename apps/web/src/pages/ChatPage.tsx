@@ -40,6 +40,13 @@ type Conversation = {
   updatedAt: string;
   members: Member[];
   lastMessage: Message | null;
+  unreadCount: number;
+};
+type Receipt = {
+  messageId: string;
+  recipientId: string;
+  deliveredAt: string | null;
+  readAt: string | null;
 };
 type History = {
   messages: Message[];
@@ -100,7 +107,14 @@ export function ChatPage() {
   const [groupTitle, setGroupTitle] = useState("");
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState("");
+  const [onlineUserIds, setOnlineUserIds] = useState<string[]>([]);
+  const [typingUserIds, setTypingUserIds] = useState<string[]>([]);
+  const [receipts, setReceipts] = useState<
+    Record<string, Record<string, Receipt>>
+  >({});
+  const lastTypingSentAt = useRef(0);
   const socketRef = useRef<Socket | null>(null);
+  const lastSelectedIdRef = useRef<string | null>(null);
   const selectedIdRef = useRef<string | null>(null);
   selectedIdRef.current = selectedId;
 
@@ -153,8 +167,28 @@ export function ChatPage() {
       else setMessages(result.messages);
       setNextCursor(result.nextCursor);
       setHasMore(result.hasMore);
+      const socket = socketRef.current;
+      if (
+        !cursor &&
+        socket?.connected &&
+        selectedIdRef.current === conversationId
+      ) {
+        const incomingIds = result.messages
+          .filter((message) => message.sender.id !== user?.id)
+          .map((message) => message.id);
+        if (incomingIds.length > 0) {
+          socket.emit("messages:delivered", { messageIds: incomingIds });
+        }
+        const latest = result.messages.at(-1);
+        if (latest) {
+          socket.emit("message:read", {
+            conversationId,
+            lastReadMessageId: latest.id,
+          });
+        }
+      }
     },
-    [authenticatedRequest],
+    [authenticatedRequest, user?.id],
   );
 
   useEffect(() => {
@@ -185,7 +219,11 @@ export function ChatPage() {
         );
       }
     };
-    const onDisconnect = () => setConnection("disconnected");
+    const onDisconnect = () => {
+      setConnection("disconnected");
+      setOnlineUserIds([]);
+      setTypingUserIds([]);
+    };
     const onConnectError = async (cause: Error) => {
       setConnection("disconnected");
       if (cause.message !== "UNAUTHENTICATED") return;
@@ -204,15 +242,79 @@ export function ChatPage() {
           )
           .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)),
       );
+      if (message.sender.id !== user?.id) {
+        socket.emit("messages:delivered", { messageIds: [message.id] });
+      }
       if (selectedIdRef.current === message.conversationId) {
         setMessages((current) => upsertMessage(current, message));
+        if (message.sender.id !== user?.id) {
+          socket.emit("message:read", {
+            conversationId: message.conversationId,
+            lastReadMessageId: message.id,
+          });
+        }
       }
+    };
+    const onPresenceSync = (payload: {
+      users: { userId: string; online: boolean }[];
+    }) => {
+      setOnlineUserIds(
+        payload.users.filter((item) => item.online).map((item) => item.userId),
+      );
+    };
+    const onPresenceChanged = (payload: {
+      userId: string;
+      online: boolean;
+    }) => {
+      setOnlineUserIds((current) =>
+        payload.online
+          ? [...new Set([...current, payload.userId])]
+          : current.filter((id) => id !== payload.userId),
+      );
+    };
+    const onTyping = (payload: {
+      conversationId: string;
+      userId: string;
+      active: boolean;
+    }) => {
+      if (selectedIdRef.current !== payload.conversationId) return;
+      setTypingUserIds((current) =>
+        payload.active
+          ? [...new Set([...current, payload.userId])]
+          : current.filter((id) => id !== payload.userId),
+      );
+    };
+    const onReceipt = (receipt: Receipt) => {
+      setReceipts((current) => ({
+        ...current,
+        [receipt.messageId]: {
+          ...(current[receipt.messageId] ?? {}),
+          [receipt.recipientId]: receipt,
+        },
+      }));
+    };
+    const onUnread = (payload: {
+      conversationId: string;
+      unreadCount: number;
+    }) => {
+      setConversations((current) =>
+        current.map((item) =>
+          item.id === payload.conversationId
+            ? { ...item, unreadCount: payload.unreadCount }
+            : item,
+        ),
+      );
     };
 
     socket.on("connect", onConnect);
     socket.on("disconnect", onDisconnect);
     socket.on("connect_error", onConnectError);
     socket.on("message:new", onMessage);
+    socket.on("presence:sync", onPresenceSync);
+    socket.on("presence:changed", onPresenceChanged);
+    socket.on("conversation:typing", onTyping);
+    socket.on("message:receipt", onReceipt);
+    socket.on("conversation:unread", onUnread);
     socket.connect();
 
     return () => {
@@ -220,12 +322,23 @@ export function ChatPage() {
       socket.off("disconnect", onDisconnect);
       socket.off("connect_error", onConnectError);
       socket.off("message:new", onMessage);
+      socket.off("presence:sync", onPresenceSync);
+      socket.off("presence:changed", onPresenceChanged);
+      socket.off("conversation:typing", onTyping);
+      socket.off("message:receipt", onReceipt);
+      socket.off("conversation:unread", onUnread);
       socket.disconnect();
       if (socketRef.current === socket) socketRef.current = null;
     };
   }, [accessToken, loadConversations, loadHistory, refreshAccessToken]);
 
   useEffect(() => {
+    const previousId = lastSelectedIdRef.current;
+    if (previousId && previousId !== selectedId) {
+      socketRef.current?.emit("typing:stop", { conversationId: previousId });
+    }
+    lastSelectedIdRef.current = selectedId;
+    setTypingUserIds([]);
     setMessages([]);
     setNextCursor(null);
     setHasMore(false);
@@ -313,11 +426,29 @@ export function ChatPage() {
     }
   }
 
+  function handleDraftChange(value: string) {
+    setDraft(value);
+    const socket = socketRef.current;
+    if (!selectedId || !socket?.connected) return;
+    if (!value.trim()) {
+      socket.emit("typing:stop", { conversationId: selectedId });
+      return;
+    }
+    const now = Date.now();
+    if (now - lastTypingSentAt.current >= 1800) {
+      socket.emit("typing:start", { conversationId: selectedId });
+      lastTypingSentAt.current = now;
+    }
+  }
+
   async function handleSend(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const body = draft.trim();
     const socket = socketRef.current;
     if (!body || !selectedId || !socket?.connected || sending) return;
+    socket.emit("typing:stop", { conversationId: selectedId });
+    lastTypingSentAt.current = 0;
+    setTypingUserIds([]);
     setSending(true);
     setError("");
     try {
@@ -384,6 +515,13 @@ export function ChatPage() {
   }
 
   const selected = conversations.find((item) => item.id === selectedId) ?? null;
+  const onlineMemberCount =
+    selected?.members.filter((member) => onlineUserIds.includes(member.id))
+      .length ?? 0;
+  const typingNames =
+    selected?.members
+      .filter((member) => typingUserIds.includes(member.id))
+      .map((member) => member.displayName) ?? [];
 
   return (
     <>
@@ -451,6 +589,18 @@ export function ChatPage() {
                   <span className="chat-conversation-meta">
                     {conversation.kind === "group" ? "GROUP" : "DIRECT"}
                   </span>
+                  {conversation.unreadCount > 0 && (
+                    <span
+                      className="chat-unread-count"
+                      aria-label={
+                        String(conversation.unreadCount) + " unread messages"
+                      }
+                    >
+                      {conversation.unreadCount > 99
+                        ? "99+"
+                        : conversation.unreadCount}
+                    </span>
+                  )}
                 </button>
               ))
             )}
@@ -469,8 +619,16 @@ export function ChatPage() {
                     <h2>{getConversationName(selected, user?.id)}</h2>
                     <p>
                       {selected.members.length}{" "}
-                      {selected.members.length === 1 ? "member" : "members"}
+                      {selected.members.length === 1 ? "member" : "members"} ·{" "}
+                      {onlineMemberCount} online
                     </p>
+                    {typingNames.length > 0 && (
+                      <p className="chat-typing-indicator">
+                        {typingNames.length === 1
+                          ? typingNames[0] + " is typing…"
+                          : typingNames.length + " people are typing…"}
+                      </p>
+                    )}
                   </div>
                 </div>
                 <Badge tone={selected.kind === "group" ? "accent" : "neutral"}>
@@ -502,6 +660,15 @@ export function ChatPage() {
                 ) : (
                   messages.map((message) => {
                     const own = message.sender.id === user?.id;
+                    const receiptEntries = own
+                      ? Object.values(receipts[message.id] ?? {})
+                      : [];
+                    const readCount = receiptEntries.filter(
+                      (receipt) => receipt.readAt,
+                    ).length;
+                    const deliveredCount = receiptEntries.filter(
+                      (receipt) => receipt.deliveredAt,
+                    ).length;
                     return (
                       <article
                         className={`chat-message-row ${own ? "own" : ""}`}
@@ -522,6 +689,15 @@ export function ChatPage() {
                           <time dateTime={message.createdAt}>
                             {new Date(message.createdAt).toLocaleString()}
                           </time>
+                          {own && (
+                            <span className="chat-receipt-status">
+                              {readCount > 0
+                                ? "Read by " + readCount
+                                : deliveredCount > 0
+                                  ? "Delivered to " + deliveredCount
+                                  : "Sent"}
+                            </span>
+                          )}
                         </div>
                       </article>
                     );
@@ -535,7 +711,15 @@ export function ChatPage() {
                 <textarea
                   id="chat-message"
                   value={draft}
-                  onChange={(event) => setDraft(event.target.value)}
+                  onChange={(event) => handleDraftChange(event.target.value)}
+                  onBlur={() => {
+                    if (selectedId) {
+                      socketRef.current?.emit("typing:stop", {
+                        conversationId: selectedId,
+                      });
+                      lastTypingSentAt.current = 0;
+                    }
+                  }}
                   placeholder={
                     connection === "connected"
                       ? "Write a message…"

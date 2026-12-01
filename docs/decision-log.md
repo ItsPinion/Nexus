@@ -150,3 +150,33 @@ Decisions are dated and classified as **Adopted**, **Provisional**, or **Pending
 **Rationale:** This extends the existing Hono, PostgreSQL/Drizzle, authenticated Socket.IO and React/Vite architecture without a new service or client storage mechanism. Database uniqueness, transaction ordering and user-scoped fan-out provide explicit protections for concurrent creation, retries and membership revocation.
 
 **Verification:** Isolated PostgreSQL migration, 31 API/database tests, two independently authenticated Socket.IO clients, workspace type-check/build and live API readiness passed in `scripts/test-phase-5.sh`. Browser-driven chat UI E2E/screenshot evidence remains pending.
+
+## ADR-018 — Define chat collaboration, presence and receipt semantics
+
+**Status:** Provisional implementation baseline; formal Phase 1 project-head/department sign-off remains pending.
+
+**Date:** 1 December 2026
+
+**Decision:** Add durable per-recipient message receipts in PostgreSQL and derive unread counts from rows whose `read_at IS NULL`. A delivered receipt is recorded only after the recipient client explicitly acknowledges receiving the message; server fan-out is not itself treated as delivery. A read receipt advances through a message UUID selected by the recipient, after verifying active conversation membership and that the selected message belongs to that conversation. Sender messages do not create self-receipts.
+
+Presence is visible only to users who share an active conversation. An account is online while at least one authenticated Socket.IO connection is connected to the current API process; multiple tabs/devices are tracked independently. Typing is ephemeral, aggregated per user/conversation and expires after 3.5 seconds. Message sends remain limited to 60 attempts per user per minute per API process; typing start is limited to 30 per user per 10 seconds per API process.
+
+**Concurrency:** Receipt reads/writes, message sends and membership changes serialize on the conversation row before locking the active membership. Receipt rows have a unique message/recipient index. Unread count is calculated from the receipt source of truth rather than maintained as a second counter.
+
+**UI/notifications:** Expose online state, typing state, per-message sent/delivered/read status, unread badges and live last-message previews. Do not add a separate notification inbox or external push/email service in this release.
+
+**Security boundary:** All chat events revalidate the access token/session family and active membership. A session that no longer verifies is rejected and the connected socket is disconnected. Presence/typing/rate-limit state is process-local; multi-node deployment needs a shared adapter/store. No application-layer message encryption or E2EE is implemented or claimed. Production TLS/WSS, Secure cookie, HSTS, CSP and database/backup encryption at rest remain unverified (D-11). Data retention/deletion remains pending (D-12).
+
+**Rationale:** Explicit receipt rows provide auditable per-recipient delivery/read state while a derived count avoids denormalized counter drift. The presence model supports multiple tabs without reporting offline too early and makes its single-process limitation explicit.
+
+**Verification:** Phase 6 integration tests cover multiple authenticated sockets for one user, online/offline transitions, typing start/stop/expiry, persisted delivery/read receipts, unread count transitions, unauthorized actions and existing Phase 5 authorization/idempotency. Browser UI E2E, load testing, multi-node behavior and production deployment security remain outside the verified scope.
+
+
+### ADR-018 — Phase 7 mock-first social provider boundary (2026-12-01)
+
+Use a provider-independent internal adapter and deterministic mock provider until live platform permissions and OAuth setup can be verified. Store only account metadata and scope declarations in this phase; no provider secrets or tokens are stored. Capability flags explicitly disable live publishing and refresh. The mock identity provider is a test fixture, not a claim of real platform linkage.
+
+
+### ADR-019 — Phase 8 analytics use point-in-time normalized mock snapshots (2026-12-01)
+
+Analytics aggregates normalized metrics from connected mock accounts. Audience combines followers/subscribers; average engagement rate includes only accounts reporting that metric; content count combines reported posts/videos. Single snapshots do not support growth or trends, so no historical comparisons are fabricated.
