@@ -100,3 +100,10 @@ Update this table whenever a feature changes state, and link relevant tests and 
 - **Delivered:** Persistent PostgreSQL publishing jobs and attempts, due-job worker, locking, idempotency, state transitions, retry/backoff, terminal failure, manual retry and mock execution.
 - **Evidence:** `docs/evidence/phase-10-test-results.log`.
 - **Limitations:** Real provider publishing remains deferred to Phase 11 and platform permissions. Browser E2E/screenshots remain outstanding.
+
+
+## Phase 11 — Live provider integrations
+
+- **Status:** In progress — preflight audit completed; live integration blocked on platform selection, app registration, authorized test account, and approved permissions.
+- **Evidence:** `docs/phase-11/live-integration-readiness.md`.
+- **Verified:** No live OAuth, token lifecycle, provider metrics, or publishing operations are currently implemented. Mock provider remains the only verified adapter.

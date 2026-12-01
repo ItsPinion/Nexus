@@ -250,3 +250,11 @@ Delivered a lazy-loaded dashboard with combined audience, account count, mean re
 - Integrated scheduled publishing state into the content planner UI.
 - Verification: `ARCHIVE_PHASE10_RESULTS=1 corepack pnpm test:phase10` — 21 gates passed, 0 failed; 34 existing API tests passed; isolated live integration verified scheduled mock success, repeated worker runs/duplicate prevention, 5 retry attempts, terminal failure, manual retry, content workflow, typecheck, build, API readiness and graceful shutdown.
 - No live provider publishing. Browser E2E and screenshots remain outstanding.
+
+
+## 2026-12-01 — Phase 11 started: live integration readiness audit
+
+- Reviewed existing social adapter, routes, provider capability flags, and project provider-selection decisions.
+- Documented provider onboarding/security gates and integration readiness checklist.
+- No provider is selected and no authorized live test access/credentials are present, so no live operations were implemented or claimed.
+- Phase 11 remains in progress pending platform selection and access.

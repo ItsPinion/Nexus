@@ -190,3 +190,8 @@ Phase 9 introduces owner-scoped posts with title/body, JSON account targets, `dr
 ### ADR-021 — PostgreSQL-backed mock publishing queue (2026-12-01)
 
 Phase 10 uses PostgreSQL persistent jobs and attempts as the queue and execution ledger, with locking and idempotency safeguards to avoid duplicate processing, plus retry/backoff, terminal failures and manual retry. The provider is mock-only; the queue architecture is intended to remain provider-neutral. Live social publishing and deployment operations are deferred.
+
+
+### ADR-022 — Provider-specific live integration gating (2026-12-01)
+
+Phase 11 implementation is provider-specific and requires a selected platform, developer app, authorized account, scopes, and credentials. Until those inputs exist, maintain the mock adapter and document preflight/security requirements instead of implementing speculative provider endpoints or claiming live functionality.

@@ -345,7 +345,8 @@ This is the execution plan for the project. Follow phases in order unless a depe
 
 **Tasks:**
 
-- [ ] Confirm current API requirements and permissions for each target platform.
+- [x] Audit provider selection/access blockers and document a provider-specific onboarding/security checklist.
+- [ ] Confirm current API requirements and permissions for the selected target platform.
 - [ ] Register/configure developer applications where applicable.
 - [ ] Implement and test OAuth callback and token refresh flows.
 - [ ] Implement real account identity retrieval.
@@ -439,4 +440,4 @@ This is the execution plan for the project. Follow phases in order unless a depe
 
 ## Current next step
 
-**Phases 6–8 are complete.** Phase 1 remains in progress pending department/project-head approvals and remaining design inputs; implementation defaults remain provisional developer working decisions, not external stakeholder sign-off. Phase 9 — Content management and calendar — is complete. Phase 10 — Scheduling and publishing workflow — is complete. Phase 11 — Live social platform integrations — is next, dependent on platform access and approved permissions. Phase 7 uses deterministic mock providers; live OAuth and platform access remain unconfirmed. Keep D-11 deployment verification and D-12 retention visible.
+**Phases 6–8 are complete.** Phase 1 remains in progress pending department/project-head approvals and remaining design inputs; implementation defaults remain provisional developer working decisions, not external stakeholder sign-off. Phase 9 — Content management and calendar — is complete. Phase 10 — Scheduling and publishing workflow — is complete. Phase 11 — Live social platform integrations — is in progress (readiness audit completed; live integration gated on provider selection and authorized access). Phase 7 uses deterministic mock providers; live OAuth and platform access remain unconfirmed. Keep D-11 deployment verification and D-12 retention visible.
