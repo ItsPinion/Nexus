@@ -171,27 +171,26 @@ Presence is visible only to users who share an active conversation. An account i
 
 **Verification:** Phase 6 integration tests cover multiple authenticated sockets for one user, online/offline transitions, typing start/stop/expiry, persisted delivery/read receipts, unread count transitions, unauthorized actions and existing Phase 5 authorization/idempotency. Browser UI E2E, load testing, multi-node behavior and production deployment security remain outside the verified scope.
 
-
 ### ADR-018 — Phase 7 mock-first social provider boundary (2026-12-01)
 
 Use a provider-independent internal adapter and deterministic mock provider until live platform permissions and OAuth setup can be verified. Store only account metadata and scope declarations in this phase; no provider secrets or tokens are stored. Capability flags explicitly disable live publishing and refresh. The mock identity provider is a test fixture, not a claim of real platform linkage.
-
 
 ### ADR-019 — Phase 8 analytics use point-in-time normalized mock snapshots (2026-12-01)
 
 Analytics aggregates normalized metrics from connected mock accounts. Audience combines followers/subscribers; average engagement rate includes only accounts reporting that metric; content count combines reported posts/videos. Single snapshots do not support growth or trends, so no historical comparisons are fabricated.
 
-
 ### ADR-020 — Text-first content drafts and calendar (2026-12-01)
 
 Phase 9 introduces owner-scoped posts with title/body, JSON account targets, `draft` and `planned` statuses, UTC planned instants and an IANA timezone identifier. A planner date is organization/editorial planning only; it is not an automatic publishing queue. API authorization requires currently connected accounts owned by the caller. Posts are text-only, and media/object storage remains excluded. Automated publishing, worker/retry/idempotency and provider-specific scheduling behavior are deferred to Phase 10.
-
 
 ### ADR-021 — PostgreSQL-backed mock publishing queue (2026-12-01)
 
 Phase 10 uses PostgreSQL persistent jobs and attempts as the queue and execution ledger, with locking and idempotency safeguards to avoid duplicate processing, plus retry/backoff, terminal failures and manual retry. The provider is mock-only; the queue architecture is intended to remain provider-neutral. Live social publishing and deployment operations are deferred.
 
-
 ### ADR-022 — Provider-specific live integration gating (2026-12-01)
 
 Phase 11 implementation is provider-specific and requires a selected platform, developer app, authorized account, scopes, and credentials. Until those inputs exist, maintain the mock adapter and document preflight/security requirements instead of implementing speculative provider endpoints or claiming live functionality.
+
+### ADR-023 — Provider-neutral OAuth/token security primitives
+
+- Added versioned AES-256-GCM token encryption and OAuth-state hashing/constant-time verification as isolated utilities before provider-specific wiring. The key remains caller-managed and integration is gated on platform selection, configuration and credential handling.

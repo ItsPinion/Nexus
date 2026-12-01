@@ -27,25 +27,25 @@
 
 ## Product features
 
-| Feature                         | State           | Notes                                                                                                                 |
-| ------------------------------- | --------------- | --------------------------------------------------------------------------------------------------------------------- |
-| Registration and login          | Verified        | Validated account creation, Argon2id password hashing, generic credential failures, and frontend login/register forms |
-| Refresh-token/session lifecycle | Verified        | 15-minute access tokens, seven-day rotating refresh sessions, hashed persistence, replay-family revocation and logout |
-| User profile management         | Verified        | Authenticated /users/me read/update; only displayName is editable and self-scoped                                     |
-| Social account connection       | Planned         | OAuth/provider adapter not implemented                                                                                |
-| Social metric ingestion         | Planned         | Mock provider and normalization still needed                                                                          |
-| Analytics charts                | Planned         | Recharts dependency exists; dashboard charts not implemented                                                          |
-| Post drafts                     | Verified        | Text-only CRUD, target validation, draft/planned state, calendar and ownership checks (Phase 9)                     |
-| Post publishing                 | Planned         | Mock-provider workflow first; live platform/API access deferred                                                       |
+| Feature                         | State           | Notes                                                                                                                        |
+| ------------------------------- | --------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Registration and login          | Verified        | Validated account creation, Argon2id password hashing, generic credential failures, and frontend login/register forms        |
+| Refresh-token/session lifecycle | Verified        | 15-minute access tokens, seven-day rotating refresh sessions, hashed persistence, replay-family revocation and logout        |
+| User profile management         | Verified        | Authenticated /users/me read/update; only displayName is editable and self-scoped                                            |
+| Social account connection       | Planned         | OAuth/provider adapter not implemented                                                                                       |
+| Social metric ingestion         | Planned         | Mock provider and normalization still needed                                                                                 |
+| Analytics charts                | Planned         | Recharts dependency exists; dashboard charts not implemented                                                                 |
+| Post drafts                     | Verified        | Text-only CRUD, target validation, draft/planned state, calendar and ownership checks (Phase 9)                              |
+| Post publishing                 | Planned         | Mock-provider workflow first; live platform/API access deferred                                                              |
 | Post scheduling                 | Verified (mock) | PostgreSQL job queue, worker, locking, idempotency, retries, failure/manual retry, scheduler state and planner UI (Phase 10) |
-| One-to-one chat                 | Verified        | One persistent conversation per unique user pair; authenticated REST history and Socket.IO text messages              |
-| Group chat                      | Verified        | Owner-managed membership, ownership transfer, member leave and active-member authorization                            |
-| Message delivery/read receipts  | Verified        | Persisted per recipient; delivered means explicit client acknowledgement; read advances through a message cursor      |
-| Online presence                 | Verified        | Multiple authenticated sockets per user; scoped to active-conversation peers; single-process in-memory state          |
-| Typing indicators               | Verified        | Authorized ephemeral state; 3.5-second expiry; process-local rate limit                                               |
-| Unread state                    | Verified        | Derived from unread receipt rows; sidebar badge and live count updates                                                |
-| Message encryption              | Design baseline | No application-layer encryption/E2EE; production TLS and at-rest encryption remain unverified (D-11)                  |
-| Media/object storage            | Excluded        | Text-only MVP; no attachments, media URLs or dedicated storage                                                        |
+| One-to-one chat                 | Verified        | One persistent conversation per unique user pair; authenticated REST history and Socket.IO text messages                     |
+| Group chat                      | Verified        | Owner-managed membership, ownership transfer, member leave and active-member authorization                                   |
+| Message delivery/read receipts  | Verified        | Persisted per recipient; delivered means explicit client acknowledgement; read advances through a message cursor             |
+| Online presence                 | Verified        | Multiple authenticated sockets per user; scoped to active-conversation peers; single-process in-memory state                 |
+| Typing indicators               | Verified        | Authorized ephemeral state; 3.5-second expiry; process-local rate limit                                                      |
+| Unread state                    | Verified        | Derived from unread receipt rows; sidebar badge and live count updates                                                       |
+| Message encryption              | Design baseline | No application-layer encryption/E2EE; production TLS and at-rest encryption remain unverified (D-11)                         |
+| Media/object storage            | Excluded        | Text-only MVP; no attachments, media URLs or dedicated storage                                                               |
 
 ## Current limitations
 
@@ -70,13 +70,11 @@ Update this table whenever a feature changes state, and link relevant tests and 
 
 **Important:** Phase 1 remains in progress pending formal project-head/department approvals and remaining requirements. Phases 3–10 are implemented and runtime-tested under provisional developer working defaults, not external stakeholder approval. Automated mock publishing/scheduling is verified; live provider integrations remain planned.
 
-
 ## Phase 7 — Social provider integration foundation
 
 - **Status:** Complete for deterministic mock integration; live OAuth/provider access is not implemented or claimed.
 - **Delivered:** Provider fixture adapter, capability boundary, persistent account connect/disconnect workflow, normalized mock metrics, authenticated routes and account UI.
 - **Limitations:** No OAuth callback/state flow, real token storage, live provider SDK/API, real publishing, refresh token lifecycle, or screenshot/browser E2E.
-
 
 ## Phase 8 — Social analytics dashboard
 
@@ -85,14 +83,12 @@ Update this table whenever a feature changes state, and link relevant tests and 
 - **Honest data handling:** No trends or date comparisons are inferred from single snapshots.
 - **Evidence:** docs/evidence/phase-8-test-results.log.
 
-
 ## Phase 9 — Content management and calendar
 
 - **Status:** Complete and integration-tested; text-only content.
 - **Delivered:** Persistent draft CRUD, account targeting, timezone-aware planned dates, draft/planned state, editor/preview, responsive monthly calendar and list.
 - **Validation:** Future-only planner dates, IANA timezone validation, active account ownership and per-user post ownership.
 - **Evidence:** `docs/evidence/phase-9-test-results.log`.
-
 
 ## Phase 10 — Scheduling and publishing workflow
 
@@ -101,9 +97,12 @@ Update this table whenever a feature changes state, and link relevant tests and 
 - **Evidence:** `docs/evidence/phase-10-test-results.log`.
 - **Limitations:** Real provider publishing remains deferred to Phase 11 and platform permissions. Browser E2E/screenshots remain outstanding.
 
-
 ## Phase 11 — Live provider integrations
 
 - **Status:** In progress — preflight audit completed; live integration blocked on platform selection, app registration, authorized test account, and approved permissions.
 - **Evidence:** `docs/phase-11/live-integration-readiness.md`.
 - **Verified:** No live OAuth, token lifecycle, provider metrics, or publishing operations are currently implemented. Mock provider remains the only verified adapter.
+
+### Phase 11 — Security groundwork
+
+- Added tested AES-256-GCM secret encryption and OAuth-state digest verification primitives. These are not yet integrated into persistence, configuration, OAuth endpoints or live provider flows.

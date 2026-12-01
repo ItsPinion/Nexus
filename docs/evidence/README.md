@@ -60,22 +60,19 @@ Phase 5 includes REST/database/Socket.IO integration evidence and a production b
 
 Phase 6 evidence verifies REST/database/Socket.IO collaboration with independent authenticated clients and a production build. It does not claim browser-driven UI E2E, screenshots, multi-node presence, production TLS/at-rest configuration, E2EE, load testing or a formal security audit.
 
-
 | E-029 | Phase 7 mock social-provider integration verification | 2026-12-01 | `phase-7-test-results.log` | 13 gates and 34 API/database/provider fixture tests passed; fresh migration, type-check, builds and API readiness/shutdown verified |
 | E-030 | Phase 7 social account schema migration | 2026-12-01 | `../../packages/db/drizzle/0004_chubby_captain_universe.sql` | Persistent social account metadata schema and ownership indexes |
 
 Phase 7 evidence is mock-provider based. OAuth callback/state handling, live provider permissions, token storage/refresh, publishing, browser screenshots and browser E2E remain unverified.
 
-
 | E-031 | Phase 8 analytics dashboard verification | 2026-12-01 | phase-8-test-results.log | 23 gates and 34 API/database/provider fixture tests passed; fresh migration, type-check, builds and API readiness/shutdown verified |
 
 Phase 8 uses mock snapshots and no historical comparisons. Live provider data, browser E2E and screenshot evidence remain unverified.
 
-
 | E-032 | Phase 9 content management/calendar verification | 2026-12-01 | `phase-9-test-results.log` | 19 gates and 34 existing API tests passed; draft CRUD, planned-state transitions, validation and ownership isolation integration flow passed |
-
 
 | E-033 | Phase 10 scheduling and mock publishing verification | 2026-12-01 | `phase-10-test-results.log` | 21 gates and 34 API tests passed; queue, worker, retries, failure, manual retry and idempotency flow passed |
 
-
 | E-034 | Phase 11 live-provider readiness audit | 2026-12-01 | `../phase-11/live-integration-readiness.md` | Provider onboarding and security/access gates documented; no live integration claimed |
+
+- E-035: Phase 11 provider-neutral security primitives tests — `apps/api/src/social/security/token-vault.test.ts` (4 tests)

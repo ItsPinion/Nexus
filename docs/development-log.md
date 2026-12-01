@@ -221,16 +221,13 @@ After correcting the test harness so its normal output uses a temporary log (and
 
 **Known limitations:** The frontend was type-checked and production-built; browser-driven UI E2E, screenshots, load testing, multi-node presence, penetration testing and formal security review remain outstanding.
 
-
 ## 2026-12-01 — Phase 7: social provider integration foundation
 
 Implemented mock-first social-account management: adapter contract, deterministic fixtures for three demo profiles, persistent account connection/disconnection, normalized mock metric retrieval, ownership checks, frontend account-management UI and capability reporting. Live OAuth, token storage/refresh, live publishing and provider permission validation remain deferred.
 
-
 ## 2026-12-01 — Phase 8: social analytics dashboard
 
 Delivered a lazy-loaded dashboard with combined audience, account count, mean reported engagement rate, content counts, audience/engagement/content comparison charts, metric details and explicit fetch-all refresh. Loading, empty/error states and responsive styling are included. Dashboard data remains mock-only; no historical trend or growth is inferred.
-
 
 ## 2026-12-01 — Phase 9: Content management and calendar completed
 
@@ -241,7 +238,6 @@ Delivered a lazy-loaded dashboard with combined audience, account count, mean re
 - Verification: `ARCHIVE_PHASE9_RESULTS=1 corepack pnpm test:phase9` — 19 gates passed, 0 failed; existing API suite 34/34 passed; CRUD integration flow verified create/list/detail/update/delete, draft/planned transitions, account target validation, invalid timezone, past date, cross-user access denial, typecheck, build and API readiness/shutdown.
 - Browser E2E and screenshots are still outstanding.
 
-
 ## 2026-12-01 — Phase 10: Scheduling and publishing workflow completed
 
 - Added PostgreSQL publishing jobs/attempt persistence and migrations.
@@ -251,10 +247,15 @@ Delivered a lazy-loaded dashboard with combined audience, account count, mean re
 - Verification: `ARCHIVE_PHASE10_RESULTS=1 corepack pnpm test:phase10` — 21 gates passed, 0 failed; 34 existing API tests passed; isolated live integration verified scheduled mock success, repeated worker runs/duplicate prevention, 5 retry attempts, terminal failure, manual retry, content workflow, typecheck, build, API readiness and graceful shutdown.
 - No live provider publishing. Browser E2E and screenshots remain outstanding.
 
-
 ## 2026-12-01 — Phase 11 started: live integration readiness audit
 
 - Reviewed existing social adapter, routes, provider capability flags, and project provider-selection decisions.
 - Documented provider onboarding/security gates and integration readiness checklist.
 - No provider is selected and no authorized live test access/credentials are present, so no live operations were implemented or claimed.
 - Phase 11 remains in progress pending platform selection and access.
+
+### Phase 11 — provider-neutral security groundwork
+
+- Added AES-256-GCM social secret encryption/decryption primitives and OAuth state digest/constant-time verification utilities.
+- Added isolated tests for round-trip encryption, IV uniqueness, tampering, invalid keys/payload versions and OAuth state checks.
+- Validation: isolated security tests (4/4), workspace typecheck and builds passed. Full API test suite was invoked without the Phase-specific isolated DB setup and failed due missing DATABASE_URL; the failure was environmental/setup-related, not a test assertion.
