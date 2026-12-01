@@ -230,3 +230,13 @@ Implemented mock-first social-account management: adapter contract, deterministi
 ## 2026-12-01 — Phase 8: social analytics dashboard
 
 Delivered a lazy-loaded dashboard with combined audience, account count, mean reported engagement rate, content counts, audience/engagement/content comparison charts, metric details and explicit fetch-all refresh. Loading, empty/error states and responsive styling are included. Dashboard data remains mock-only; no historical trend or growth is inferred.
+
+
+## 2026-12-01 — Phase 9: Content management and calendar completed
+
+- Added `posts` schema and migration with owner FK, title, text body, JSON account targets, draft/planned status, planned timestamp, IANA timezone and updated timestamps.
+- Implemented authenticated create/list/detail/edit/delete Hono routes with origin checks, strict input validation, active-account ownership checks, timezone validation, future-only planning dates and per-user isolation.
+- Implemented content editor and preview, account selection, draft list, edit/delete and monthly planner calendar.
+- Planner dates are displayed in the selected/browser timezone, stored as UTC instants and accompanied by an IANA timezone identifier. Planner dates do not initiate publishing. Media uploads and external media URLs remain excluded.
+- Verification: `ARCHIVE_PHASE9_RESULTS=1 corepack pnpm test:phase9` — 19 gates passed, 0 failed; existing API suite 34/34 passed; CRUD integration flow verified create/list/detail/update/delete, draft/planned transitions, account target validation, invalid timezone, past date, cross-user access denial, typecheck, build and API readiness/shutdown.
+- Browser E2E and screenshots are still outstanding.

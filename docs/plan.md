@@ -300,20 +300,20 @@ This is the execution plan for the project. Follow phases in order unless a depe
 
 **Tasks:**
 
-- [ ] Design posts, platform-specific post records, and draft status transitions.
-- [ ] Define the approved content format under the no-media-storage constraint.
-- [ ] Implement create, read, update, and delete operations for drafts.
-- [ ] Implement target-platform selection and platform-specific validation.
-- [ ] Implement post preview using the supported content fields.
-- [ ] Build calendar views and scheduled/draft status indicators.
-- [ ] Handle timezone display and conversion explicitly.
-- [ ] Test invalid content, missing permissions, and edit/cancel transitions.
+- [x] Design posts, platform-specific post records, and draft status transitions.
+- [x] Define the approved content format under the no-media-storage constraint.
+- [x] Implement create, read, update, and delete operations for drafts.
+- [x] Implement target-platform selection and platform-specific validation.
+- [x] Implement post preview using the supported content fields.
+- [x] Build calendar views and scheduled/draft status indicators.
+- [x] Handle timezone display and conversion explicitly.
+- [x] Test invalid content, missing permissions, and edit/cancel transitions.
 
 **Deliverables:** Draft management APIs, content editor, calendar interface, and validation tests.
 
-**Exit criteria:** A user can create and edit drafts, select eligible target platforms, and see the content represented correctly in the planner.
+**Exit criteria:** A user can create and edit drafts, select eligible target platforms, and see the content represented correctly in the planner. **Met and verified** with the isolated API test suite and production build.
 
-**Report evidence:** Post schema, state diagram, content-editor/calendar screenshots, and draft workflow tests.
+**Report evidence:** Post schema, state transition model, content-editor/calendar implementation and isolated draft workflow tests. Browser screenshots remain outstanding.
 
 ## Phase 10 — Scheduling and publishing workflow
 
@@ -439,4 +439,4 @@ This is the execution plan for the project. Follow phases in order unless a depe
 
 ## Current next step
 
-**Phases 6–8 are complete.** Phase 1 remains in progress pending department/project-head approvals and remaining design inputs; implementation defaults remain provisional developer working decisions, not external stakeholder sign-off. Phase 9 — Content management and calendar — is next. Phase 7 uses deterministic mock providers; live OAuth and platform access remain unconfirmed. Keep D-11 deployment verification and D-12 retention visible.
+**Phases 6–8 are complete.** Phase 1 remains in progress pending department/project-head approvals and remaining design inputs; implementation defaults remain provisional developer working decisions, not external stakeholder sign-off. Phase 9 — Content management and calendar — is complete. Phase 10 — Scheduling and publishing workflow — is next. Phase 7 uses deterministic mock providers; live OAuth and platform access remain unconfirmed. Keep D-11 deployment verification and D-12 retention visible.

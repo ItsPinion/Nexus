@@ -180,3 +180,8 @@ Use a provider-independent internal adapter and deterministic mock provider unti
 ### ADR-019 — Phase 8 analytics use point-in-time normalized mock snapshots (2026-12-01)
 
 Analytics aggregates normalized metrics from connected mock accounts. Audience combines followers/subscribers; average engagement rate includes only accounts reporting that metric; content count combines reported posts/videos. Single snapshots do not support growth or trends, so no historical comparisons are fabricated.
+
+
+### ADR-020 — Text-first content drafts and calendar (2026-12-01)
+
+Phase 9 introduces owner-scoped posts with title/body, JSON account targets, `draft` and `planned` statuses, UTC planned instants and an IANA timezone identifier. A planner date is organization/editorial planning only; it is not an automatic publishing queue. API authorization requires currently connected accounts owned by the caller. Posts are text-only, and media/object storage remains excluded. Automated publishing, worker/retry/idempotency and provider-specific scheduling behavior are deferred to Phase 10.

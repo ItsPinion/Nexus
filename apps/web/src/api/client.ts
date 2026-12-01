@@ -119,3 +119,11 @@ export const socialApi = {
   disconnect: (id: string, token: string) => apiRequest<{ disconnected: boolean }>("/api/v1/social/accounts/" + id, { method: "DELETE" }, token),
   metrics: (id: string, token: string) => apiRequest<{ metrics: SocialMetric[]; source: string; fetchedAt: string }>("/api/v1/social/accounts/" + id + "/metrics", {}, token)
 };
+
+export type ContentPost = { id: string; title: string; body: string; status: "draft" | "planned"; targets: string[]; plannedAt: string | null; timezone: string; createdAt: string; updatedAt: string };
+export const contentApi = {
+  list: (token: string) => apiRequest<{ posts: ContentPost[] }>("/api/v1/content", {}, token),
+  create: (payload: {title:string;body:string;targets:string[];plannedAt:string|null;timezone:string}, token: string) => apiRequest<{post:ContentPost}>("/api/v1/content", {method:"POST",body:JSON.stringify(payload)}, token),
+  update: (id:string,payload:{title:string;body:string;targets:string[];plannedAt:string|null;timezone:string}, token:string) => apiRequest<{post:ContentPost}>(`/api/v1/content/${id}`, {method:"PATCH",body:JSON.stringify(payload)},token),
+  delete: (id:string,token:string) => apiRequest<{deleted:boolean}>(`/api/v1/content/${id}`,{method:"DELETE"},token),
+};

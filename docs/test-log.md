@@ -376,3 +376,13 @@ The UI was type-checked and production-built but not exercised through browser a
 - Analytics dashboard implementation checks included KPIs, comparison charts, details, refresh, and avoidance of unsupported trend claims.
 - Live provider metrics and browser screenshot/E2E evidence remain pending.
 - Evidence: docs/evidence/phase-8-test-results.log.
+
+
+## Phase 9 — Content management and calendar (2026-12-01)
+
+- Verification script: `scripts/test-phase-9.sh` (also `corepack pnpm test:phase9`).
+- Result: 19 gates passed, 0 failed; 34 existing API/database/provider tests passed, 0 failed.
+- Isolated database migration/schema verified. Content API integration assertions passed: unauthorized access, create/list/detail/edit/delete, draft/planned transition, account target ownership, invalid timezone, past planner time and cross-user access denial.
+- Workspace type-checks and production builds, API liveness/readiness and graceful shutdown passed.
+- Evidence: `docs/evidence/phase-9-test-results.log`.
+- UI browser automation and screenshots remain unverified.

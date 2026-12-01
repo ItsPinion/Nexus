@@ -193,3 +193,22 @@ export const socialAccounts = pgTable(
     index("social_accounts_user_active_idx").on(table.userId, table.provider),
   ],
 );
+
+
+export const postStatus = pgEnum("post_status", ["draft", "planned"]);
+
+export const posts = pgTable("posts", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  title: text("title").notNull(),
+  body: text("body").notNull(),
+  status: postStatus("status").default("draft").notNull(),
+  targets: jsonb("targets").notNull().default([]),
+  plannedAt: timestamp("planned_at", { withTimezone: true }),
+  timezone: text("timezone").notNull().default("UTC"),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+}, (table) => [
+  index("posts_user_status_planned_idx").on(table.userId, table.status, table.plannedAt),
+  index("posts_user_updated_idx").on(table.userId, table.updatedAt),
+]);
