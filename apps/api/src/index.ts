@@ -7,6 +7,7 @@ import { app } from "./server.js";
 import { socketAuthMiddleware } from "./auth/middleware.js";
 import { registerChatSocketHandlers } from "./chat/socket.js";
 import { createShutdownHandler } from "./lifecycle.js";
+import { processDueJobs } from "./publishing/worker.js";
 
 const httpServer = serve({ fetch: app.fetch, port: apiEnv.API_PORT }, (info) =>
   console.log(`Nexus API listening on http://localhost:${info.port}`),
@@ -31,9 +32,13 @@ io.on("connection", (socket) => {
   );
 });
 
+let workerBusy = false;
+const workerTimer = setInterval(() => { if (workerBusy) return; workerBusy = true; void processDueJobs(10).catch((error: unknown) => console.error("Publishing worker tick failed", { name: error instanceof Error ? error.name : "unknown" })).finally(() => { workerBusy = false; }); }, 10_000);
+workerTimer.unref();
 const shutdown = createShutdownHandler({
   closeServer: () =>
     new Promise<void>((resolve) => {
+      clearInterval(workerTimer);
       io.close(() => resolve());
     }),
   closeDatabase,

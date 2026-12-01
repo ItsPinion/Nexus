@@ -1,0 +1,42 @@
+import { randomUUID } from "node:crypto";
+import { sql } from "drizzle-orm";
+import { db } from "@nexus/db";
+
+const WORKER_ID = `nexus-worker-${randomUUID()}`;
+const RETRY_BASE_MS = 30_000;
+
+/** Claims jobs atomically with SKIP LOCKED and executes a deterministic mock provider. */
+export async function processOnePublishingJob(now = new Date()): Promise<boolean> {
+  // Recover abandoned mock-processing jobs after worker crashes/restarts.
+  const staleBefore = new Date(now.getTime()-5*60_000).toISOString();
+  await db.execute(sql`UPDATE publishing_jobs SET status=CASE WHEN attempts>=max_attempts THEN 'failed'::publishing_job_status ELSE 'queued'::publishing_job_status END, next_run_at=${now.toISOString()}, locked_at=NULL, locked_by=NULL, last_error='WORKER_INTERRUPTED', updated_at=${now.toISOString()} WHERE status='processing' AND locked_at<${staleBefore}`);
+  const claimed = await db.transaction(async (tx) => {
+    const rows = await tx.execute(sql`UPDATE publishing_jobs SET status='processing', locked_at=${now.toISOString()}, locked_by=${WORKER_ID}, attempts=attempts+1, updated_at=${now.toISOString()} WHERE id=(SELECT id FROM publishing_jobs WHERE status='queued' AND next_run_at<=${now.toISOString()} ORDER BY next_run_at,created_at FOR UPDATE SKIP LOCKED LIMIT 1) RETURNING *`);
+    return rows[0] as Record<string, unknown> | undefined;
+  });
+  if (!claimed) return false;
+  const id = String(claimed.id); const postId = String(claimed.post_id); const attempt = Number(claimed.attempts); const max = Number(claimed.max_attempts); const key = String(claimed.idempotency_key);
+  const started = new Date().toISOString();
+  await db.execute(sql`INSERT INTO publishing_attempts(job_id,attempt_number,result,started_at) VALUES(${id},${attempt},'processing',${started}) ON CONFLICT(job_id,attempt_number) DO NOTHING`);
+  try {
+    // Stable mock outcome: bodies containing the marker intentionally simulate a provider error.
+    const [post] = await db.execute(sql`SELECT id,body,targets FROM posts WHERE id=${postId}`) as unknown as Array<{id:string;body:string;targets:string[]}>;
+    if (!post) throw new Error("POST_NOT_FOUND");
+    if (post.body.includes("[MOCK_FAIL]")) throw new Error("MOCK_PROVIDER_TEMPORARY_FAILURE");
+    // This mock receipt uses the job idempotency key. No external side effects occur.
+    await db.execute(sql`UPDATE publishing_attempts SET result='succeeded',finished_at=${new Date().toISOString()},safe_error=NULL WHERE job_id=${id} AND attempt_number=${attempt}`);
+    await db.execute(sql`UPDATE publishing_jobs SET status='succeeded',locked_at=NULL,locked_by=NULL,last_error=NULL,updated_at=${new Date().toISOString()} WHERE id=${id} AND idempotency_key=${key}`);
+    console.info("Mock publish succeeded", { jobId:id, attempt });
+  } catch (error) {
+    const safeError = error instanceof Error ? error.message.slice(0,80) : "MOCK_PROVIDER_FAILURE";
+    const final = attempt >= max;
+    const delay = RETRY_BASE_MS * Math.pow(2, Math.max(0,attempt-1));
+    const next = new Date(Date.now()+delay);
+    await db.execute(sql`UPDATE publishing_attempts SET result='failed',finished_at=${new Date().toISOString()},safe_error=${safeError} WHERE job_id=${id} AND attempt_number=${attempt}`);
+    await db.execute(sql`UPDATE publishing_jobs SET status=${final?'failed':'queued'},next_run_at=${next.toISOString()},locked_at=NULL,locked_by=NULL,last_error=${safeError},updated_at=${new Date().toISOString()} WHERE id=${id}`);
+    console.warn("Mock publish failed", { jobId:id, attempt, retry:!final, error:safeError });
+  }
+  return true;
+}
+
+export async function processDueJobs(maxJobs=20) { let processed=0;for(let i=0;i<maxJobs;i++){const worked=await processOnePublishingJob();if(!worked)break;processed++;}return processed; }

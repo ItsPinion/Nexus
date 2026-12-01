@@ -10,6 +10,7 @@ import { createProfileRoutes } from "./profile/routes.js";
 import { createConversationRoutes } from "./chat/routes.js";
 import { createSocialRoutes } from "./social/routes.js";
 import { createContentRoutes } from "./content/routes.js";
+import { createPublishingRoutes } from "./publishing/routes.js";
 import {
   errorResponse,
   handleApiError,
@@ -84,7 +85,7 @@ export function createApp(options: AppOptions = {}) {
   app.route("/api/v1/conversations", createConversationRoutes());
   app.route("/api/v1/social", createSocialRoutes());
   app.route("/api/v1/content", createContentRoutes());
-  app.route("/api/v1/content", createContentRoutes());
+  app.route("/api/v1/publishing", createPublishingRoutes());
 
   app.notFound((c) => errorResponse(c, 404, "NOT_FOUND", "Not found."));
   app.onError((error, c) => handleApiError(error, c));

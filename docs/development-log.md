@@ -240,3 +240,13 @@ Delivered a lazy-loaded dashboard with combined audience, account count, mean re
 - Planner dates are displayed in the selected/browser timezone, stored as UTC instants and accompanied by an IANA timezone identifier. Planner dates do not initiate publishing. Media uploads and external media URLs remain excluded.
 - Verification: `ARCHIVE_PHASE9_RESULTS=1 corepack pnpm test:phase9` — 19 gates passed, 0 failed; existing API suite 34/34 passed; CRUD integration flow verified create/list/detail/update/delete, draft/planned transitions, account target validation, invalid timezone, past date, cross-user access denial, typecheck, build and API readiness/shutdown.
 - Browser E2E and screenshots are still outstanding.
+
+
+## 2026-12-01 — Phase 10: Scheduling and publishing workflow completed
+
+- Added PostgreSQL publishing jobs/attempt persistence and migrations.
+- Implemented due-job processing with safe locking, state transitions, idempotency and duplicate-run protection.
+- Added mock publisher, attempt logs, exponential retry, terminal failure and manual retry flow.
+- Integrated scheduled publishing state into the content planner UI.
+- Verification: `ARCHIVE_PHASE10_RESULTS=1 corepack pnpm test:phase10` — 21 gates passed, 0 failed; 34 existing API tests passed; isolated live integration verified scheduled mock success, repeated worker runs/duplicate prevention, 5 retry attempts, terminal failure, manual retry, content workflow, typecheck, build, API readiness and graceful shutdown.
+- No live provider publishing. Browser E2E and screenshots remain outstanding.

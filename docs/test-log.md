@@ -386,3 +386,13 @@ The UI was type-checked and production-built but not exercised through browser a
 - Workspace type-checks and production builds, API liveness/readiness and graceful shutdown passed.
 - Evidence: `docs/evidence/phase-9-test-results.log`.
 - UI browser automation and screenshots remain unverified.
+
+
+## Phase 10 — Scheduling and publishing workflow (2026-12-01)
+
+- Verification script: `scripts/test-phase-10.sh` (also `corepack pnpm test:phase10`).
+- Result: 21 gates passed, 0 failed; 34 existing API/database/provider tests passed, 0 failed.
+- Fresh isolated PostgreSQL schema verified. Mock scheduled publishing flow verified success, worker repeat/idempotency protection, exponential retries (5 attempts), terminal failure and manual retry.
+- Workspace TypeScript checks and production builds, API liveness/readiness and graceful shutdown passed.
+- Evidence: `docs/evidence/phase-10-test-results.log`.
+- Browser E2E and screenshots remain outstanding.

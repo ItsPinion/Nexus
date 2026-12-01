@@ -185,3 +185,8 @@ Analytics aggregates normalized metrics from connected mock accounts. Audience c
 ### ADR-020 — Text-first content drafts and calendar (2026-12-01)
 
 Phase 9 introduces owner-scoped posts with title/body, JSON account targets, `draft` and `planned` statuses, UTC planned instants and an IANA timezone identifier. A planner date is organization/editorial planning only; it is not an automatic publishing queue. API authorization requires currently connected accounts owned by the caller. Posts are text-only, and media/object storage remains excluded. Automated publishing, worker/retry/idempotency and provider-specific scheduling behavior are deferred to Phase 10.
+
+
+### ADR-021 — PostgreSQL-backed mock publishing queue (2026-12-01)
+
+Phase 10 uses PostgreSQL persistent jobs and attempts as the queue and execution ledger, with locking and idempotency safeguards to avoid duplicate processing, plus retry/backoff, terminal failures and manual retry. The provider is mock-only; the queue architecture is intended to remain provider-neutral. Live social publishing and deployment operations are deferred.

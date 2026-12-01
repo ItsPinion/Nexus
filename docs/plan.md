@@ -321,21 +321,21 @@ This is the execution plan for the project. Follow phases in order unless a depe
 
 **Tasks:**
 
-- [ ] Define scheduled-job state transitions and persistence.
-- [ ] Choose and document a PostgreSQL-backed job execution strategy.
-- [ ] Implement due-job discovery and safe worker locking.
-- [ ] Implement timezone-safe scheduling and daylight-saving edge-case handling where relevant.
-- [ ] Add retry policy, backoff, failure state, and manual retry/cancel.
-- [ ] Make publishing idempotent to avoid duplicate posts after retries.
-- [ ] Implement mock publishing and status updates first.
-- [ ] Add operational logs without exposing tokens or sensitive content.
-- [ ] Test delayed execution, repeated worker runs, failure/retry, and duplicate prevention.
+- [x] Define scheduled-job state transitions and persistence.
+- [x] Choose and document a PostgreSQL-backed job execution strategy.
+- [x] Implement due-job discovery and safe worker locking.
+- [x] Implement timezone-safe scheduling and daylight-saving edge-case handling where relevant.
+- [x] Add retry policy, backoff, failure state, and manual retry/cancel.
+- [x] Make publishing idempotent to avoid duplicate posts after retries.
+- [x] Implement mock publishing and status updates first.
+- [x] Add operational logs without exposing tokens or sensitive content.
+- [x] Test delayed execution, repeated worker runs, failure/retry, and duplicate prevention.
 
 **Deliverables:** Scheduler/worker, job state model, mock publisher, scheduling UI integration, and reliability tests.
 
-**Exit criteria:** A scheduled mock post is processed once, transitions to the correct final state, and failures can be diagnosed and retried safely.
+**Exit criteria:** Met — PostgreSQL-backed jobs, locking, unique/idempotency protections, mock processing, exponential retries, terminal failure, manual retry and duplicate-run protection were integration-tested.
 
-**Report evidence:** Job state diagram, worker logs, scheduling screenshots, retry/idempotency tests, and sample execution history.
+**Report evidence:** `docs/phase-10/scheduling-design.md`, `docs/evidence/phase-10-test-results.log`, and worker/retry/idempotency integration assertions. Browser screenshots remain outstanding.
 
 ## Phase 11 — Live social platform integrations
 
@@ -439,4 +439,4 @@ This is the execution plan for the project. Follow phases in order unless a depe
 
 ## Current next step
 
-**Phases 6–8 are complete.** Phase 1 remains in progress pending department/project-head approvals and remaining design inputs; implementation defaults remain provisional developer working decisions, not external stakeholder sign-off. Phase 9 — Content management and calendar — is complete. Phase 10 — Scheduling and publishing workflow — is next. Phase 7 uses deterministic mock providers; live OAuth and platform access remain unconfirmed. Keep D-11 deployment verification and D-12 retention visible.
+**Phases 6–8 are complete.** Phase 1 remains in progress pending department/project-head approvals and remaining design inputs; implementation defaults remain provisional developer working decisions, not external stakeholder sign-off. Phase 9 — Content management and calendar — is complete. Phase 10 — Scheduling and publishing workflow — is complete. Phase 11 — Live social platform integrations — is next, dependent on platform access and approved permissions. Phase 7 uses deterministic mock providers; live OAuth and platform access remain unconfirmed. Keep D-11 deployment verification and D-12 retention visible.

@@ -127,3 +127,6 @@ export const contentApi = {
   update: (id:string,payload:{title:string;body:string;targets:string[];plannedAt:string|null;timezone:string}, token:string) => apiRequest<{post:ContentPost}>(`/api/v1/content/${id}`, {method:"PATCH",body:JSON.stringify(payload)},token),
   delete: (id:string,token:string) => apiRequest<{deleted:boolean}>(`/api/v1/content/${id}`,{method:"DELETE"},token),
 };
+
+export type PublishingJob = {id:string;postId:string;status:"queued"|"processing"|"succeeded"|"failed"|"cancelled";scheduledAt:string;attempts:number;maxAttempts:number;lastError:string|null;attemptHistory:Array<{id:string;attemptNumber:number;result:string;startedAt:string;finishedAt:string|null;safeError:string|null}>};
+export const publishingApi={list:(token:string)=>apiRequest<{jobs:PublishingJob[]}>("/api/v1/publishing/jobs",{},token),schedule:(postId:string,token:string)=>apiRequest<{job:PublishingJob}>(`/api/v1/publishing/schedule/${postId}`,{method:"POST"},token),cancel:(id:string,token:string)=>apiRequest<{cancelled:boolean}>(`/api/v1/publishing/jobs/${id}/cancel`,{method:"POST"},token),retry:(id:string,token:string)=>apiRequest<{retried:boolean}>(`/api/v1/publishing/jobs/${id}/retry`,{method:"POST"},token)};

@@ -1,6 +1,6 @@
 # Feature and Implementation Status
 
-**Last verified:** 1 December 2026 (Phase 9 content-management/calendar integration-tested)
+**Last verified:** 1 December 2026 (Phase 10 scheduling/publishing mock pipeline integration-tested)
 **Verified Phase 0 repository commit:** `79fff6e5dadcb7f3672457d3477ba85bf1639b88`
 **Interpretation:** Implemented means code exists; verified means a check was run and passed. Planned product features are not complete.
 
@@ -37,7 +37,7 @@
 | Analytics charts                | Planned         | Recharts dependency exists; dashboard charts not implemented                                                          |
 | Post drafts                     | Verified        | Text-only CRUD, target validation, draft/planned state, calendar and ownership checks (Phase 9)                     |
 | Post publishing                 | Planned         | Mock-provider workflow first; live platform/API access deferred                                                       |
-| Post scheduling                 | Planned         | Planner date/time only; automated publication and scheduling worker deferred to Phase 10                              |
+| Post scheduling                 | Verified (mock) | PostgreSQL job queue, worker, locking, idempotency, retries, failure/manual retry, scheduler state and planner UI (Phase 10) |
 | One-to-one chat                 | Verified        | One persistent conversation per unique user pair; authenticated REST history and Socket.IO text messages              |
 | Group chat                      | Verified        | Owner-managed membership, ownership transfer, member leave and active-member authorization                            |
 | Message delivery/read receipts  | Verified        | Persisted per recipient; delivered means explicit client acknowledgement; read advances through a message cursor      |
@@ -49,7 +49,7 @@
 
 ## Current limitations
 
-The repository now includes verified authentication, a responsive routed application shell, persistent direct/group chat, and an integration-tested collaboration baseline. Social provider integrations and automated scheduling/publishing, deployment, browser-driven UI E2E tests and rendered screenshots remain outstanding. Text draft/calendar workflow is implemented and integration-tested. Message edits/deletes, media and E2EE are excluded. Presence/typing are process-local and require shared infrastructure for multi-node deployment. Production TLS/at-rest encryption has not been verified (D-11); account deletion and retention remain pending (D-12). Email verification, password reset, email changes and admin management are deferred.
+The repository now includes verified authentication, a responsive routed application shell, persistent direct/group chat, and an integration-tested collaboration baseline. Social provider integrations and live provider publishing, deployment, browser-driven UI E2E tests and rendered screenshots remain outstanding. Mock scheduling/publishing execution is implemented and integration-tested. Text draft/calendar workflow is implemented and integration-tested. Message edits/deletes, media and E2EE are excluded. Presence/typing are process-local and require shared infrastructure for multi-node deployment. Production TLS/at-rest encryption has not been verified (D-11); account deletion and retention remain pending (D-12). Email verification, password reset, email changes and admin management are deferred.
 
 Phase 0 and Phase 2 verify setup/backend foundations; Phase 3 verifies the implemented authentication behavior in an isolated test environment. These suites do not constitute a formal security audit, penetration test, load test, production deployment, or certification of production readiness. The initial rate limiter is in-memory and single-process.
 
@@ -68,7 +68,7 @@ Update this table whenever a feature changes state, and link relevant tests and 
 | ER model                        | Conceptual ERD plus users, sessions, conversations, members, messages and per-recipient receipts              | Additive migrations 0002/0003; analytics/posting entities remain conceptual |
 | Risks and open decisions        | Initial 16-item risk register and 17-item decision register; internship details and working defaults recorded | Updated register coverage checks passed                                     |
 
-**Important:** Phase 1 remains in progress pending formal project-head/department approvals and remaining requirements. Phases 3–9 are implemented and runtime-tested under provisional developer working defaults, not external stakeholder approval. Automated publishing/scheduling and live integrations remain planned.
+**Important:** Phase 1 remains in progress pending formal project-head/department approvals and remaining requirements. Phases 3–10 are implemented and runtime-tested under provisional developer working defaults, not external stakeholder approval. Automated mock publishing/scheduling is verified; live provider integrations remain planned.
 
 
 ## Phase 7 — Social provider integration foundation
@@ -92,3 +92,11 @@ Update this table whenever a feature changes state, and link relevant tests and 
 - **Delivered:** Persistent draft CRUD, account targeting, timezone-aware planned dates, draft/planned state, editor/preview, responsive monthly calendar and list.
 - **Validation:** Future-only planner dates, IANA timezone validation, active account ownership and per-user post ownership.
 - **Evidence:** `docs/evidence/phase-9-test-results.log`.
+
+
+## Phase 10 — Scheduling and publishing workflow
+
+- **Status:** Complete and integration-tested (mock publisher).
+- **Delivered:** Persistent PostgreSQL publishing jobs and attempts, due-job worker, locking, idempotency, state transitions, retry/backoff, terminal failure, manual retry and mock execution.
+- **Evidence:** `docs/evidence/phase-10-test-results.log`.
+- **Limitations:** Real provider publishing remains deferred to Phase 11 and platform permissions. Browser E2E/screenshots remain outstanding.

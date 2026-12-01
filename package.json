@@ -26,7 +26,8 @@
     "test:phase6": "bash scripts/test-phase-6.sh",
     "test:phase7": "bash scripts/test-phase-7.sh",
     "test:phase8": "bash scripts/test-phase-8.sh",
-    "test:phase9": "bash scripts/test-phase-9.sh"
+    "test:phase9": "bash scripts/test-phase-9.sh",
+    "test:phase10": "bash scripts/test-phase-10.sh"
   },
   "devDependencies": {
     "prettier": "^3.6.0",

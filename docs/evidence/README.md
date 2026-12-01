@@ -73,3 +73,6 @@ Phase 8 uses mock snapshots and no historical comparisons. Live provider data, b
 
 
 | E-032 | Phase 9 content management/calendar verification | 2026-12-01 | `phase-9-test-results.log` | 19 gates and 34 existing API tests passed; draft CRUD, planned-state transitions, validation and ownership isolation integration flow passed |
+
+
+| E-033 | Phase 10 scheduling and mock publishing verification | 2026-12-01 | `phase-10-test-results.log` | 21 gates and 34 API tests passed; queue, worker, retries, failure, manual retry and idempotency flow passed |
