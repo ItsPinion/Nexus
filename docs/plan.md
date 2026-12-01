@@ -19,22 +19,22 @@ This is the execution plan for the project. Follow phases in order unless a depe
 
 ## Phase overview
 
-| Phase | Name                                            | Current status                                                                        | Main output                                                             |
-| ----- | ----------------------------------------------- | ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| 0     | Project foundation and documentation            | Complete — 20/20 automated checks passed                                              | Reproducible monorepo and project record                                |
-| 1     | Requirements and design finalization            | In progress — 152 design checks passed; formal approvals pending                      | Approved scope, acceptance criteria, architecture and data-flow designs |
-| 2     | Development environment and database foundation | Complete — 20/20 verification gates and 19/19 automated tests passed                  | Working PostgreSQL environment, migrations and backend configuration    |
-| 3     | Authentication and user management              | Complete — 20 verification gates and 30 automated tests passed                        | Secure registration, login, sessions, profiles and Socket.IO identity   |
-| 4     | Frontend application shell                      | Complete — 28/28 checks passed                                                        | Navigable, consistent application interface                             |
-| 5     | Core real-time chat                             | Complete — 31/31 API/database integration tests; isolated migration and builds passed | Persistent one-to-one and group messaging                               |
-| 6     | Chat collaboration and security                 | Complete — 13/13 gates and 31/31 automated tests passed                               | Presence, typing, persisted receipts, unread state and security model   |
-| 7     | Social provider integration foundation          | Complete — 13 gates, 34 tests passed (mock provider)                                  | Provider abstraction, mock provider and account connection foundation   |
-| 8     | Social analytics dashboard                      | Complete — 23/23 gates, 34/34 tests passed                                            | Normalized metrics, charts and analytics views                          |
-| 9     | Content management and calendar                 | Not started                                                                           | Drafts, post records and calendar UI                                    |
-| 10    | Scheduling and publishing workflow              | Not started                                                                           | Reliable scheduled jobs and mock publishing flow                        |
-| 11    | Live social platform integrations               | Blocked by provider access until verified                                             | Supported live account, metrics and publishing flows                    |
-| 12    | Integration testing and quality hardening       | Not started                                                                           | Verified end-to-end behavior and security/reliability fixes             |
-| 13    | Deployment, handover and internship report      | Not started                                                                           | Demonstrable release, technical handover and final department report    |
+| Phase | Name                                                | Current status                                                                              | Main output                                                             |
+| ----- | --------------------------------------------------- | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| 0     | Project foundation and documentation                | Complete — 20/20 automated checks passed                                                    | Reproducible monorepo and project record                                |
+| 1     | Requirements and design finalization                | In progress — 152 design checks passed; formal approvals pending                            | Approved scope, acceptance criteria, architecture and data-flow designs |
+| 2     | Development environment and database foundation     | Complete — 20/20 verification gates and 19/19 automated tests passed                        | Working PostgreSQL environment, migrations and backend configuration    |
+| 3     | Authentication and user management                  | Complete — 20 verification gates and 30 automated tests passed                              | Secure registration, login, sessions, profiles and Socket.IO identity   |
+| 4     | Frontend application shell                          | Complete — 28/28 checks passed                                                              | Navigable, consistent application interface                             |
+| 5     | Core real-time chat                                 | Complete — 31/31 API/database integration tests; isolated migration and builds passed       | Persistent one-to-one and group messaging                               |
+| 6     | Chat collaboration and security                     | Complete — 13/13 gates and 31/31 automated tests passed                                     | Presence, typing, persisted receipts, unread state and security model   |
+| 7     | Social provider integration foundation              | Complete — 13 gates, 34 tests passed (mock provider)                                        | Provider abstraction, mock provider and account connection foundation   |
+| 8     | Social analytics dashboard                          | Complete — 23/23 gates, 34/34 tests passed                                                  | Normalized metrics, charts and analytics views                          |
+| 9     | Content management and calendar                     | Complete — posts with optional external image URLs                                          | Drafts, post records and calendar UI                                    |
+| 10    | Scheduling and publishing workflow                  | Complete — mock publishing queue verified                                                   | Reliable scheduled jobs and mock publishing flow                        |
+| 11    | Nexus-owned content and collaboration consolidation | In progress — image URL support and provider-neutral groundwork; live integrations deferred | Supported live account, metrics and publishing flows                    |
+| 12    | Integration testing and quality hardening           | Not started                                                                                 | Verified end-to-end behavior and security/reliability fixes             |
+| 13    | Deployment, handover and internship report          | Not started                                                                                 | Demonstrable release, technical handover and final department report    |
 
 ---
 
@@ -339,30 +339,28 @@ This is the execution plan for the project. Follow phases in order unless a depe
 
 **Report evidence:** `docs/phase-10/scheduling-design.md`, `docs/evidence/phase-10-test-results.log`, and worker/retry/idempotency integration assertions. Browser screenshots remain outstanding.
 
-## Phase 11 — Live social platform integrations
+## Phase 11 — Nexus-owned content and collaboration consolidation
 
-**Goal:** Replace mock providers with live integrations only where platform access and permissions permit.
+**Goal:** Make Nexus itself the primary posting and messaging platform. Users author posts and messages in Nexus, which persist in Nexus PostgreSQL. Content is text-first with optional external image URLs; Nexus does not host image files. Social-provider publishing and account integrations are optional adapters, not prerequisites for the core product.
 
-**Dependency:** Developer application access, approved permissions/scopes, credentials, supported account types, and confirmed platform API capabilities.
+**Live provider integrations:** Deferred until the Nexus-owned core is stable and a platform is selected. This work is external dependency-gated and will not block product completion.
 
 **Tasks:**
 
-- [x] Audit provider selection/access blockers and document a provider-specific onboarding/security checklist.
-- [ ] Confirm current API requirements and permissions for the selected target platform.
-- [ ] Register/configure developer applications where applicable.
-- [ ] Implement and test OAuth callback and token refresh flows.
-- [ ] Implement real account identity retrieval.
-- [ ] Implement supported metric retrieval and map provider fields to normalized metrics.
-- [ ] Implement publishing only for formats and accounts supported by the provider.
-- [ ] Handle rate limits, pagination, token revocation, expired permissions, and provider outages.
-- [ ] Keep mock provider tests available for repeatable development.
-- [ ] Record exactly which real operations were verified.
+- [x] Make Nexus-owned post and message records the source of truth, with optional external image URL references.
+- [x] Document and implement URL-only image handling without uploads or media storage.
+- [x] Keep publishing adapters separate from content authoring and messaging.
+- [x] Add provider-neutral encryption and OAuth state security primitives as groundwork.
+- [ ] Complete browser-driven end-to-end verification for post creation/editing, planner, chat image-link messages, and realtime receipt flow.
+- [ ] Add cross-module QA for persistence, ownership, user isolation, broken image links and responsive states.
+- [ ] Capture sanitized screenshots and reproducible evidence for report preparation.
+- [ ] Revisit provider-specific integration only after this consolidation is complete and a platform is selected.
 
-**Deliverables:** Verified live adapters for supported operations, provider setup notes, and integration tests.
+**Deliverables:** Nexus-owned content model, optional external image references, integration-independent core flows, browser E2E evidence, and updated project report documentation.
 
-**Exit criteria:** Each claimed live operation has a successful test using an authorized account and documented permission context. Unsupported or inaccessible operations remain explicitly listed as limitations.
+**Exit criteria:** Core posting, planning and chat flows pass browser-driven tests against isolated services; database persistence, ownership, realtime behavior and broken-link states are verified. Live social operations are explicitly deferred.
 
-**Report evidence:** Redacted OAuth walkthrough, API request/response examples, integration screenshots, and provider test results. Never include access tokens or private account information.
+**Report evidence:** Sanitized UI screenshots, browser test output, isolated DB test logs and updated design records.
 
 ## Phase 12 — Integration testing and quality hardening
 

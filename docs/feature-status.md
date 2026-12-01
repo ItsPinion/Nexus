@@ -98,11 +98,11 @@ Update this table whenever a feature changes state, and link relevant tests and 
 - **Evidence:** `docs/evidence/phase-10-test-results.log`.
 - **Limitations:** Real provider publishing remains deferred to Phase 11 and platform permissions. Browser E2E/screenshots remain outstanding.
 
-## Phase 11 — Live provider integrations
+## Phase 11 — Nexus-owned content and collaboration consolidation
 
-- **Status:** In progress — preflight audit completed; live integration blocked on platform selection, app registration, authorized test account, and approved permissions.
-- **Evidence:** `docs/phase-11/live-integration-readiness.md`.
-- **Verified:** No live OAuth, token lifecycle, provider metrics, or publishing operations are currently implemented. Mock provider remains the only verified adapter.
+- **Status:** In progress — Nexus-owned posts/messages with optional external image URLs are implemented; browser-driven E2E and screenshot evidence remain outstanding.
+- **Verified:** Content and chat persist in Nexus. URL references are optional; uploads and dedicated media storage are excluded.
+- **Live social provider integration:** Deferred and optional; the mock provider remains the only verified adapter.
 
 ### Phase 11 — Security groundwork
 

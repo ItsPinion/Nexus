@@ -200,3 +200,9 @@ Phase 11 implementation is provider-specific and requires a selected platform, d
 **Decision (1 December 2026):** Posts and messages are authored and persisted within Nexus. Text is primary; posts and messages may carry one optional external HTTP(S) image URL. Messages may be text-only, image-link-only or both. Nexus stores the URL, not the binary image. No uploads, image proxy, transformation or dedicated media storage.
 
 **Rationale:** Provide basic image-link support without introducing media storage infrastructure. Preview loading is best-effort and remote links are not guaranteed to remain available or safe. Provider publishing may impose additional constraints; this does not enable live publishing.
+
+## ADR-012 — Nexus-owned posting and messaging are core; social providers are optional adapters
+
+**Decision (1 December 2026):** Nexus owns and persists its post and message system. Posts and messages are text-first and may reference external images by URL. Provider integrations are separate optional adapters and are not prerequisites for creating, storing, planning, or messaging within Nexus. Live social-platform publishing remains deferred until the core product has browser E2E coverage and a provider is deliberately selected.
+
+**Rationale:** The application's primary value is its own unified workspace and collaboration system, not merely a wrapper around provider APIs.

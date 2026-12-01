@@ -268,3 +268,7 @@ Delivered a lazy-loaded dashboard with combined audience, account count, mean re
 - URLs only: no image upload, binary storage, proxy or media service.
 - Updated scope, requirements, architecture/security and project-status documentation and test gates.
 - Workspace typecheck and production build passed; Phase 10 isolated PostgreSQL integration suite passed (34 API tests plus content/publishing integration gates).
+
+## 1 December 2026 — Architecture direction clarified
+
+Nexus is confirmed as a platform with its own posts and messaging persisted in PostgreSQL. Optional external image URL references are supported, but image files are not hosted. Phase 11 is re-scoped from live social integration to core consolidation, end-to-end QA and report evidence. Live provider integrations are optional/deferred.
