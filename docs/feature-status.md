@@ -35,21 +35,22 @@
 | Social account connection       | Planned         | OAuth/provider adapter not implemented                                                                                       |
 | Social metric ingestion         | Planned         | Mock provider and normalization still needed                                                                                 |
 | Analytics charts                | Planned         | Recharts dependency exists; dashboard charts not implemented                                                                 |
-| Post drafts                     | Verified        | Text-only CRUD, target validation, draft/planned state, calendar and ownership checks (Phase 9)                              |
+| Post drafts                     | Verified        | Text CRUD with optional image URL, target validation, draft/planned state, calendar and ownership checks (Phase 9)           |
 | Post publishing                 | Planned         | Mock-provider workflow first; live platform/API access deferred                                                              |
 | Post scheduling                 | Verified (mock) | PostgreSQL job queue, worker, locking, idempotency, retries, failure/manual retry, scheduler state and planner UI (Phase 10) |
 | One-to-one chat                 | Verified        | One persistent conversation per unique user pair; authenticated REST history and Socket.IO text messages                     |
 | Group chat                      | Verified        | Owner-managed membership, ownership transfer, member leave and active-member authorization                                   |
+| Message image URLs              | Verified        | Optional validated HTTP(S) image URL persisted with text messages; no file hosting                                           |
 | Message delivery/read receipts  | Verified        | Persisted per recipient; delivered means explicit client acknowledgement; read advances through a message cursor             |
 | Online presence                 | Verified        | Multiple authenticated sockets per user; scoped to active-conversation peers; single-process in-memory state                 |
 | Typing indicators               | Verified        | Authorized ephemeral state; 3.5-second expiry; process-local rate limit                                                      |
 | Unread state                    | Verified        | Derived from unread receipt rows; sidebar badge and live count updates                                                       |
 | Message encryption              | Design baseline | No application-layer encryption/E2EE; production TLS and at-rest encryption remain unverified (D-11)                         |
-| Media/object storage            | Excluded        | Text-only MVP; no attachments, media URLs or dedicated storage                                                               |
+| Media/object storage            | Excluded        | External URL references allowed; no uploads or dedicated media storage                                                       |
 
 ## Current limitations
 
-The repository now includes verified authentication, a responsive routed application shell, persistent direct/group chat, and an integration-tested collaboration baseline. Social provider integrations and live provider publishing, deployment, browser-driven UI E2E tests and rendered screenshots remain outstanding. Mock scheduling/publishing execution is implemented and integration-tested. Text draft/calendar workflow is implemented and integration-tested. Message edits/deletes, media and E2EE are excluded. Presence/typing are process-local and require shared infrastructure for multi-node deployment. Production TLS/at-rest encryption has not been verified (D-11); account deletion and retention remain pending (D-12). Email verification, password reset, email changes and admin management are deferred.
+The repository now includes verified authentication, a responsive routed application shell, persistent direct/group chat, and an integration-tested collaboration baseline. Social provider integrations and live provider publishing, deployment, browser-driven UI E2E tests and rendered screenshots remain outstanding. Mock scheduling/publishing execution is implemented and integration-tested. Text draft/calendar workflow is implemented and integration-tested. Message edits/deletes, binary uploads/media storage and E2EE are excluded. Optional external image URL references are supported for posts and messages. Presence/typing are process-local and require shared infrastructure for multi-node deployment. Production TLS/at-rest encryption has not been verified (D-11); account deletion and retention remain pending (D-12). Email verification, password reset, email changes and admin management are deferred.
 
 Phase 0 and Phase 2 verify setup/backend foundations; Phase 3 verifies the implemented authentication behavior in an isolated test environment. These suites do not constitute a formal security audit, penetration test, load test, production deployment, or certification of production readiness. The initial rate limiter is in-memory and single-process.
 
@@ -85,7 +86,7 @@ Update this table whenever a feature changes state, and link relevant tests and 
 
 ## Phase 9 — Content management and calendar
 
-- **Status:** Complete and integration-tested; text-only content.
+- **Status:** Complete and integration-tested; text content with optional external image URLs.
 - **Delivered:** Persistent draft CRUD, account targeting, timezone-aware planned dates, draft/planned state, editor/preview, responsive monthly calendar and list.
 - **Validation:** Future-only planner dates, IANA timezone validation, active account ownership and per-user post ownership.
 - **Evidence:** `docs/evidence/phase-9-test-results.log`.

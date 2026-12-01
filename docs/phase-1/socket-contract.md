@@ -90,7 +90,7 @@ Unread count is derived from receipt rows for that recipient/conversation where 
 
 ## Deferred product and deployment semantics
 
-- Message edit/delete and attachments/media are excluded from this text-only release.
+- Message edit/delete and binary attachments/uploads and dedicated media storage are excluded; messages may carry optional external image URLs.
 - There is no persistent notification inbox or external push/email notification service; unread badges and live previews are the current in-app notification scope.
 - Deployment-wide presence/typing and distributed rate limits require shared infrastructure.
 - Production TLS/WSS, Secure refresh-cookie, HSTS, CSP, database/backup encryption at rest and key/restore procedures remain unverified (D-11).

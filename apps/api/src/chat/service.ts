@@ -34,6 +34,7 @@ export type MessagePayload = {
   id: string;
   conversationId: string;
   body: string;
+  imageUrl: string | null;
   createdAt: string;
   sender: { id: string; displayName: string };
 };
@@ -52,6 +53,7 @@ function toMessage(row: {
   id: string;
   conversationId: string;
   body: string;
+  imageUrl: string | null;
   createdAt: Date;
   senderId: string;
   senderDisplayName: string;
@@ -60,6 +62,7 @@ function toMessage(row: {
     id: row.id,
     conversationId: row.conversationId,
     body: row.body,
+    imageUrl: row.imageUrl,
     createdAt: row.createdAt.toISOString(),
     sender: { id: row.senderId, displayName: row.senderDisplayName },
   };
@@ -261,6 +264,7 @@ export async function listConversations(
       conversationId: messages.conversationId,
       id: messages.id,
       body: messages.body,
+      imageUrl: messages.imageUrl,
       createdAt: messages.createdAt,
       senderId: users.id,
       senderDisplayName: users.displayName,
@@ -339,6 +343,7 @@ export async function getMessageHistory(
       id: messages.id,
       conversationId: messages.conversationId,
       body: messages.body,
+      imageUrl: messages.imageUrl,
       createdAt: messages.createdAt,
       senderId: users.id,
       senderDisplayName: users.displayName,
@@ -361,7 +366,12 @@ export async function getMessageHistory(
 
 export async function sendPersistedMessage(
   senderId: string,
-  input: { conversationId: string; clientMessageId: string; body: string },
+  input: {
+    conversationId: string;
+    clientMessageId: string;
+    body: string;
+    imageUrl: string | null;
+  },
 ): Promise<{
   message: MessagePayload;
   created: boolean;
@@ -407,6 +417,7 @@ export async function sendPersistedMessage(
         id: messages.id,
         conversationId: messages.conversationId,
         body: messages.body,
+        imageUrl: messages.imageUrl,
         createdAt: messages.createdAt,
         senderId: users.id,
         senderDisplayName: users.displayName,
@@ -423,7 +434,8 @@ export async function sendPersistedMessage(
     if (existing) {
       if (
         existing.conversationId !== input.conversationId ||
-        existing.body !== input.body
+        existing.body !== input.body ||
+        existing.imageUrl !== input.imageUrl
       ) {
         throw new ChatServiceError(
           409,
@@ -455,6 +467,7 @@ export async function sendPersistedMessage(
         senderId,
         clientMessageId: input.clientMessageId,
         body: input.body,
+        imageUrl: input.imageUrl,
         createdAt: new Date(),
       })
       .onConflictDoNothing({
@@ -473,6 +486,7 @@ export async function sendPersistedMessage(
         id: messages.id,
         conversationId: messages.conversationId,
         body: messages.body,
+        imageUrl: messages.imageUrl,
         createdAt: messages.createdAt,
         senderId: users.id,
         senderDisplayName: users.displayName,
@@ -491,7 +505,8 @@ export async function sendPersistedMessage(
     if (!row) throw new Error("Persisted message could not be loaded");
     if (
       row.conversationId !== input.conversationId ||
-      row.body !== input.body
+      row.body !== input.body ||
+      row.imageUrl !== input.imageUrl
     ) {
       throw new ChatServiceError(
         409,

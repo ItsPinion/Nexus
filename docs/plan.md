@@ -29,7 +29,7 @@ This is the execution plan for the project. Follow phases in order unless a depe
 | 5     | Core real-time chat                             | Complete — 31/31 API/database integration tests; isolated migration and builds passed | Persistent one-to-one and group messaging                               |
 | 6     | Chat collaboration and security                 | Complete — 13/13 gates and 31/31 automated tests passed                               | Presence, typing, persisted receipts, unread state and security model   |
 | 7     | Social provider integration foundation          | Complete — 13 gates, 34 tests passed (mock provider)                                  | Provider abstraction, mock provider and account connection foundation   |
-| 8     | Social analytics dashboard                      | Complete — 23/23 gates, 34/34 tests passed                                                                           | Normalized metrics, charts and analytics views                          |
+| 8     | Social analytics dashboard                      | Complete — 23/23 gates, 34/34 tests passed                                            | Normalized metrics, charts and analytics views                          |
 | 9     | Content management and calendar                 | Not started                                                                           | Drafts, post records and calendar UI                                    |
 | 10    | Scheduling and publishing workflow              | Not started                                                                           | Reliable scheduled jobs and mock publishing flow                        |
 | 11    | Live social platform integrations               | Blocked by provider access until verified                                             | Supported live account, metrics and publishing flows                    |
@@ -73,7 +73,7 @@ This is the execution plan for the project. Follow phases in order unless a depe
 
 **Goal:** Turn the initial concept into a bounded, testable specification before implementing product features.
 
-**Status:** Design baseline prepared and updated on 1 December 2026. The Phase 1 design-artifact validator previously reported **146 passed, 0 failed**; it validates documentation coverage and consistency only, not runtime feature behavior. The working report title, internship details, recommended MVP order, text-only content policy, provider-neutral mock strategy and TLS/at-rest security baseline are now recorded. Phase 1 remains in progress because the department template/deadline, formal project-head/department approval, some role/governance decisions, live provider selection/access and deployment encryption verification are still pending.
+**Status:** Design baseline prepared and updated on 1 December 2026. The Phase 1 design-artifact validator previously reported **146 passed, 0 failed**; it validates documentation coverage and consistency only, not runtime feature behavior. The working report title, internship details, recommended MVP order, text content with optional external image URLs policy, provider-neutral mock strategy and TLS/at-rest security baseline are now recorded. Phase 1 remains in progress because the department template/deadline, formal project-head/department approval, some role/governance decisions, live provider selection/access and deployment encryption verification are still pending.
 
 **Design artifacts:** [Phase 1 index](phase-1/README.md), [acceptance criteria](phase-1/acceptance-criteria.md), [proposed scope](phase-1/proposed-scope.md), [roles and permissions](phase-1/roles-permissions.md), [ER model](phase-1/data-model.md), [architecture diagram](phase-1/architecture.mmd), [REST API contract](phase-1/api-contract.md), [Socket.IO contract](phase-1/socket-contract.md), [use cases](phase-1/use-cases.mmd), [risk register](phase-1/risk-register.md), and [open decisions](phase-1/open-decisions.md).
 
@@ -85,7 +85,7 @@ This is the execution plan for the project. Follow phases in order unless a depe
 - [x] Select a recommended working MVP order: authentication/application shell/direct and group chat first; mock social workflows second; live integrations later. Project-head sign-off remains pending.
 - [x] Draft user roles and permission matrix; detailed admin/group governance remains pending approval.
 - [x] Draft functional and non-functional acceptance criteria for FR-01 through FR-14 and NFR-01 through NFR-08.
-- [x] Select text-only posts/drafts for the first release. No attachments, external media URLs or dedicated media storage.
+- [x] Select text posts with optional external image URLs/drafts for the first release. No uploads or dedicated media storage; external image URLs are optional references.
 - [x] Select provider-neutral adapters and mock social accounts/data for the MVP; live platform selection, permissions and API access remain deferred.
 - [x] Record the recommended security baseline: TLS in transit and deployment-managed encryption at rest; E2EE is excluded from the MVP. Verify the production deployment before making at-rest claims.
 - [x] Draft the initial ER diagram, relationships, constraints, index recommendations and retention questions; final data decisions remain pending.
@@ -187,9 +187,9 @@ This is the execution plan for the project. Follow phases in order unless a depe
 
 **Goal:** Deliver reliable persistent one-to-one and group messaging.
 
-**Implementation:** Added three PostgreSQL/Drizzle chat tables and an additive migration. Direct pairs are normalized and protected by a partial unique index. Active membership has a partial unique index; message idempotency is enforced by a unique `(sender_id, client_message_id)` index. Added authenticated REST routes for listing/creating conversations, cursor-paginated history (50 default, 100 maximum), group membership changes and leaving. Added Socket.IO handshake and per-event session validation, membership checks, and text-only message send; the service locks the conversation and active member, writes the message in a PostgreSQL transaction, and only then acknowledges and fans out `message:new` to the active members' authenticated user rooms. Added a responsive chat UI with direct/group creation, history pagination, send, connection state and reconnect history loading.
+**Implementation:** Added three PostgreSQL/Drizzle chat tables and an additive migration. Direct pairs are normalized and protected by a partial unique index. Active membership has a partial unique index; message idempotency is enforced by a unique `(sender_id, client_message_id)` index. Added authenticated REST routes for listing/creating conversations, cursor-paginated history (50 default, 100 maximum), group membership changes and leaving. Added Socket.IO handshake and per-event session validation, membership checks, and message send with optional external image URL; the service locks the conversation and active member, writes the message in a PostgreSQL transaction, and only then acknowledges and fans out `message:new` to the active members' authenticated user rooms. Added a responsive chat UI with direct/group creation, history pagination, send, connection state and reconnect history loading.
 
-**Working rules:** A direct conversation persists for one normalized participant pair. A group creator is the owner; only the owner manages members; members may leave; ownership must be transferred before the owner leaves or is removed. Messages are immutable, text-only, and limited to 5,000 characters. There are no attachments, edits, deletes, presence, typing indicators, delivery/read receipts or unread counts in Phase 5. Message sends are Socket.IO-only; REST is used for conversation management and history. Each authenticated user is limited to 60 message-send attempts per minute per API process; this in-memory limit is a baseline, not a distributed production quota.
+**Working rules:** A direct conversation persists for one normalized participant pair. A group creator is the owner; only the owner manages members; members may leave; ownership must be transferred before the owner leaves or is removed. Messages are immutable, text-first and limited to 5,000 characters; one optional external HTTP(S) image URL is supported. There are no binary attachments/uploads, edits, deletes, presence, typing indicators, delivery/read receipts or unread counts in Phase 5. Message sends are Socket.IO-only; REST is used for conversation management and history. Each authenticated user is limited to 60 message-send attempts per minute per API process; this in-memory limit is a baseline, not a distributed production quota.
 
 **Tasks:**
 
@@ -230,7 +230,7 @@ This is the execution plan for the project. Follow phases in order unless a depe
 - [x] Implement typing indicators with per-user aggregation, rate limiting and 3.5-second expiry/cleanup.
 - [x] Implement delivered/read receipt semantics and PostgreSQL persistence.
 - [x] Implement derived unread counts, last-message previews and in-app unread badges.
-- [x] Keep message edit/delete excluded; preserve immutable text-only messages in this phase.
+- [x] Keep message edit/delete excluded; preserve immutable text messages with optional external image URLs in this phase.
 - [x] Add lightweight in-app notification behavior for new messages and unread state; defer a separate notification inbox and external push/email.
 - [x] Revalidate session identity and current conversation membership for collaboration events.
 - [x] Document the recommended TLS/at-rest security boundary and the production controls that still require deployment verification.
@@ -254,6 +254,7 @@ This is the execution plan for the project. Follow phases in order unless a depe
 **Goal:** Create a platform-independent integration boundary without making development depend on immediate provider approval.
 
 **Delivered:**
+
 - [x] Social-account schema and ownership scoping.
 - [x] Provider adapter interface for identity, normalized metrics and capabilities.
 - [x] Deterministic mock provider with three sample identities and fixture metrics.
@@ -276,6 +277,7 @@ This is the execution plan for the project. Follow phases in order unless a depe
 **Status: Complete on 1 December 2026.** Implemented an account-level mock analytics dashboard with normalized metric aggregation, comparison charts, and a fetch-all refresh workflow.
 
 **Delivered:**
+
 - [x] Account count and combined audience KPI.
 - [x] Average engagement-rate KPI across accounts reporting it.
 - [x] Reported content-count KPI (posts/videos).

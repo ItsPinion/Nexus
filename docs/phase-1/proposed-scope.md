@@ -8,7 +8,7 @@
 
 Nexus is a web workspace with two related areas:
 
-1. **Social media workspace:** prepare text-only drafts, review analytics, and model account/content workflows. Initial development uses mock providers and deterministic fixtures; no live platform is committed yet.
+1. **Social media workspace:** prepare text drafts with optional external image URLs, review analytics, and model account/content workflows. Initial development uses mock providers and deterministic fixtures; no live platform is committed yet.
 2. **Realtime collaboration:** direct and group conversations with persistent messaging, delivery/read state, presence, and unread notifications.
 
 The web client, HTTP API, realtime server, and database share a modular-monolith architecture.
@@ -17,19 +17,19 @@ The web client, HTTP API, realtime server, and database share a modular-monolith
 
 This is the working priority order selected for planning. It is a recommendation, not formal approval by Codec Technologies or the academic department.
 
-| Priority | Capability | Included behavior | Dependency / boundary |
-| --- | --- | --- | --- |
-| P0 | Identity and profile | Register, sign in/out, session lifecycle, own profile | Authentication and authorization design |
-| P0 | Application shell | Navigation, protected areas, loading/error/empty states | Depends on identity |
-| P0 | Direct chat | Create/find direct conversation, persist/send/history | Authenticated conversation membership |
-| P0 | Group chat | Create group, manage membership, send/history | Group permissions and membership rules |
-| P0 | Realtime collaboration | Socket authentication, message events, presence, typing, read state and unread indicators | Persist messages before acknowledging; authorize each event |
-| P1 | Social account foundation | Provider abstraction and mock connect/disconnect flows | Synthetic/mock accounts only until a provider is selected |
-| P1 | Analytics | Metric snapshots, summary cards and trends | Deterministic fixtures; label mock data clearly |
-| P1 | Text content planning | Text-only draft CRUD, target selection and calendar | No attachments or media URLs |
-| P1 | Scheduling workflow | Persist schedule, worker state, retry/cancel, mock publishing | PostgreSQL-backed job strategy; mock provider only |
-| P2 | Live social integrations | Real OAuth, metrics and supported publish operations | Deferred until provider selection, account eligibility, API permissions and test access are confirmed |
-| Excluded from MVP | End-to-end encryption | No E2EE feature in the first release | Reconsider only after a threat model, reviewed protocol and key lifecycle design |
+| Priority          | Capability                | Included behavior                                                                         | Dependency / boundary                                                                                 |
+| ----------------- | ------------------------- | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| P0                | Identity and profile      | Register, sign in/out, session lifecycle, own profile                                     | Authentication and authorization design                                                               |
+| P0                | Application shell         | Navigation, protected areas, loading/error/empty states                                   | Depends on identity                                                                                   |
+| P0                | Direct chat               | Create/find direct conversation, persist/send/history                                     | Authenticated conversation membership                                                                 |
+| P0                | Group chat                | Create group, manage membership, send/history                                             | Group permissions and membership rules                                                                |
+| P0                | Realtime collaboration    | Socket authentication, message events, presence, typing, read state and unread indicators | Persist messages before acknowledging; authorize each event                                           |
+| P1                | Social account foundation | Provider abstraction and mock connect/disconnect flows                                    | Synthetic/mock accounts only until a provider is selected                                             |
+| P1                | Analytics                 | Metric snapshots, summary cards and trends                                                | Deterministic fixtures; label mock data clearly                                                       |
+| P1                | Text content planning     | Text draft CRUD, optional image URL, target selection and calendar                        | No uploads or storage                                                                                 |
+| P1                | Scheduling workflow       | Persist schedule, worker state, retry/cancel, mock publishing                             | PostgreSQL-backed job strategy; mock provider only                                                    |
+| P2                | Live social integrations  | Real OAuth, metrics and supported publish operations                                      | Deferred until provider selection, account eligibility, API permissions and test access are confirmed |
+| Excluded from MVP | End-to-end encryption     | No E2EE feature in the first release                                                      | Reconsider only after a threat model, reviewed protocol and key lifecycle design                      |
 
 **MVP recommendation:** Build a reliable authenticated collaboration product first: application shell, profiles, persistent direct/group chat and core realtime behavior. This gives the project a coherent end-to-end user journey without depending on third-party platform access. Develop the social workspace next against mock accounts and fixtures. Keep live integrations outside the MVP until the exact provider, supported account type and API permissions are verified.
 
@@ -42,7 +42,7 @@ This is the working priority order selected for planning. It is a recommendation
 - No dedicated media/object-storage service is to be introduced.
 - The application starts as a pnpm monorepo modular monolith.
 - Mock social providers are acceptable for repeatable development; mock results must be labelled as mock data.
-- The first release supports text-only post drafts. No media attachments, media URLs, uploads, media proxy or object storage.
+- The first release supports text posts with optional external image URLs. No media uploads, proxy or object storage.
 - MVP security baseline: TLS for network transport and deployment-managed encryption at rest for the production database/storage environment. This does not provide E2EE.
 - No E2EE claim is permitted unless a reviewed protocol and implementation actually provide it.
 
@@ -62,7 +62,7 @@ The MVP target is TLS plus deployment-managed at-rest protection. E2EE is exclud
 
 ## Out of scope unless explicitly approved
 
-- Dedicated image/video storage, media uploads or externally hosted media attachments.
+- Dedicated image/video storage, media uploads or media proxying; optional external image URLs are allowed.
 - A separate MongoDB database.
 - Microservices or independently deployed backend services.
 - Custom cryptographic algorithms.
@@ -72,12 +72,12 @@ The MVP target is TLS plus deployment-managed at-rest protection. E2EE is exclud
 
 ## Approval record
 
-| Item | Current status | Required action |
-| --- | --- | --- |
-| Project/report title | Recommended working title recorded | Check whether department requires exact prescribed wording |
-| Internship details | Supplied by developer and recorded in report preparation notes | Verify against official internship record before final report |
-| MVP priorities | Recommended working baseline selected | Obtain project-head/department sign-off |
-| Media policy | Text-only selected for first release | Enforce in implementation; scope change requires approval |
-| Target social platforms | Provider-neutral mock strategy; no live provider selected | Select only when API access and requirements are known |
-| Encryption baseline | TLS + deployment-managed at-rest encryption; no E2EE in MVP | Verify deployment configuration and keep claims accurate |
-| Department report format | Not supplied | Obtain official template and formatting rules |
+| Item                     | Current status                                                  | Required action                                               |
+| ------------------------ | --------------------------------------------------------------- | ------------------------------------------------------------- |
+| Project/report title     | Recommended working title recorded                              | Check whether department requires exact prescribed wording    |
+| Internship details       | Supplied by developer and recorded in report preparation notes  | Verify against official internship record before final report |
+| MVP priorities           | Recommended working baseline selected                           | Obtain project-head/department sign-off                       |
+| Media policy             | External image URL references allowed; uploads/storage excluded | URL validation and disclosure                                 |
+| Target social platforms  | Provider-neutral mock strategy; no live provider selected       | Select only when API access and requirements are known        |
+| Encryption baseline      | TLS + deployment-managed at-rest encryption; no E2EE in MVP     | Verify deployment configuration and keep claims accurate      |
+| Department report format | Not supplied                                                    | Obtain official template and formatting rules                 |

@@ -28,6 +28,7 @@ type Message = {
   id: string;
   conversationId: string;
   body: string;
+  imageUrl: string | null;
   createdAt: string;
   sender: { id: string; displayName: string };
 };
@@ -92,6 +93,7 @@ export function ChatPage() {
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [hasMore, setHasMore] = useState(false);
   const [draft, setDraft] = useState("");
+  const [messageImageUrl, setMessageImageUrl] = useState("");
   const [loading, setLoading] = useState(true);
   const [loadingOlder, setLoadingOlder] = useState(false);
   const [sending, setSending] = useState(false);
@@ -466,6 +468,7 @@ export function ChatPage() {
             conversationId: selectedId,
             clientMessageId: crypto.randomUUID(),
             body,
+            imageUrl: messageImageUrl.trim() || null,
           },
           (response: SocketAck) => {
             window.clearTimeout(timeout);
@@ -487,6 +490,7 @@ export function ChatPage() {
       }
       setMessages((current) => upsertMessage(current, ack.data));
       setDraft("");
+      setMessageImageUrl("");
     } catch (cause) {
       setError(
         cause instanceof Error
@@ -581,6 +585,9 @@ export function ChatPage() {
                     </strong>
                     <span>
                       {conversation.lastMessage?.body ||
+                        (conversation.lastMessage?.imageUrl
+                          ? "Shared image link"
+                          : null) ||
                         (conversation.kind === "group"
                           ? "Group conversation"
                           : "No messages yet")}
@@ -686,6 +693,24 @@ export function ChatPage() {
                             <strong>{message.sender.displayName}</strong>
                           )}
                           <p>{message.body}</p>
+                          {message.imageUrl && (
+                            <a
+                              className="chat-image-link"
+                              href={message.imageUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                            >
+                              <img
+                                src={message.imageUrl}
+                                alt="Message image"
+                                loading="lazy"
+                                onError={(e) => {
+                                  e.currentTarget.style.display = "none";
+                                }}
+                              />
+                              <span>Open image</span>
+                            </a>
+                          )}
                           <time dateTime={message.createdAt}>
                             {new Date(message.createdAt).toLocaleString()}
                           </time>
@@ -708,6 +733,18 @@ export function ChatPage() {
                 <label className="sr-only" htmlFor="chat-message">
                   Write a message
                 </label>
+                <label className="sr-only" htmlFor="chat-message-image-url">
+                  External image URL
+                </label>
+                <input
+                  id="chat-message-image-url"
+                  type="url"
+                  maxLength={2048}
+                  value={messageImageUrl}
+                  onChange={(e) => setMessageImageUrl(e.target.value)}
+                  placeholder="Optional image URL (https://…)"
+                  disabled={connection !== "connected"}
+                />
                 <textarea
                   id="chat-message"
                   value={draft}

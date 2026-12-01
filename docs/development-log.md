@@ -95,9 +95,9 @@ After correcting the test harness so its normal output uses a temporary log (and
 **Working product decisions:**
 
 - Recommended P0: authentication, application shell, persistent direct/group chat and core realtime behavior.
-- Recommended P1: mock social-account foundation, fixture-based analytics, text-only drafts and mock scheduling/publishing.
+- Recommended P1: mock social-account foundation, fixture-based analytics, text drafts with optional external image URLs and mock scheduling/publishing.
 - Live platform selection and real API integration deferred until account eligibility, developer permissions and test access are known.
-- Text-only content selected for the first release; no attachments, external media URLs, uploads or media storage.
+- Text content with optional external image URLs selected; no binary uploads or dedicated media storage.
 - Recommended MVP security baseline: TLS in transit plus deployment-managed encryption at rest. E2EE is excluded from the MVP; this is not a claim that the application already implements either control.
 
 **Files updated:** project charter, internship report preparation, Phase 1 scope, open decisions, acceptance criteria, requirements, decision log, plan, feature status and Phase 1 validator.
@@ -187,7 +187,7 @@ After correcting the test harness so its normal output uses a temporary log (and
 
 - Added additive Drizzle/PostgreSQL schema and migration for `conversations`, `conversation_members` and `messages`, including normalized direct-pair uniqueness, active-membership uniqueness, sender/client-message idempotency, history indexes and foreign keys. Existing users and sessions schema/data were not rewritten.
 - Added authenticated Hono routes to list/create direct/group conversations, page through persisted messages, manage group members and leave groups. Inaccessible conversations are hidden from non-members.
-- Added Socket.IO connection and per-event session validation, conversation authorization and text-only message send. The service locks the conversation and active membership, writes the message and updates the conversation timestamp transactionally, and acknowledges only after commit. New messages fan out to the authenticated user rooms of currently active participants.
+- Added Socket.IO connection and per-event session validation, conversation authorization and message send with optional external image URL. The service locks the conversation and active membership, writes the message and updates the conversation timestamp transactionally, and acknowledges only after commit. New messages fan out to the authenticated user rooms of currently active participants.
 - Added a per-user in-memory message-send limit of 60 attempts per minute per API process; 5,000-character message maximum; sender/client UUID idempotency; and safe acknowledgement errors.
 - Added a responsive chat screen with direct/group creation, conversation list, history pagination, socket connection state, send composer and reconnect history reload. Existing Profile settings supply participant account UUIDs.
 - Recorded ADR-017 and updated the API/socket/data-model contracts, open-decision register, feature-status matrix and phase plan.
@@ -234,7 +234,7 @@ Delivered a lazy-loaded dashboard with combined audience, account count, mean re
 - Added `posts` schema and migration with owner FK, title, text body, JSON account targets, draft/planned status, planned timestamp, IANA timezone and updated timestamps.
 - Implemented authenticated create/list/detail/edit/delete Hono routes with origin checks, strict input validation, active-account ownership checks, timezone validation, future-only planning dates and per-user isolation.
 - Implemented content editor and preview, account selection, draft list, edit/delete and monthly planner calendar.
-- Planner dates are displayed in the selected/browser timezone, stored as UTC instants and accompanied by an IANA timezone identifier. Planner dates do not initiate publishing. Media uploads and external media URLs remain excluded.
+- Planner dates are displayed in the selected/browser timezone, stored as UTC instants and accompanied by an IANA timezone identifier. Planner dates do not initiate publishing. Uploads and dedicated media storage remain excluded; optional external image URLs are stored as references only.
 - Verification: `ARCHIVE_PHASE9_RESULTS=1 corepack pnpm test:phase9` — 19 gates passed, 0 failed; existing API suite 34/34 passed; CRUD integration flow verified create/list/detail/update/delete, draft/planned transitions, account target validation, invalid timezone, past date, cross-user access denial, typecheck, build and API readiness/shutdown.
 - Browser E2E and screenshots are still outstanding.
 
@@ -259,3 +259,12 @@ Delivered a lazy-loaded dashboard with combined audience, account count, mean re
 - Added AES-256-GCM social secret encryption/decryption primitives and OAuth state digest/constant-time verification utilities.
 - Added isolated tests for round-trip encryption, IV uniqueness, tampering, invalid keys/payload versions and OAuth state checks.
 - Validation: isolated security tests (4/4), workspace typecheck and builds passed. Full API test suite was invoked without the Phase-specific isolated DB setup and failed due missing DATABASE_URL; the failure was environmental/setup-related, not a test assertion.
+
+## 1 December 2026 — External image URL support
+
+- Added nullable `image_url` fields to posts and chat messages via additive migration `0008_external_image_urls`.
+- Post composer, preview, editing and content list now support an optional HTTP(S) image URL.
+- Chat composer and persisted realtime/history message payloads support an optional HTTP(S) image URL; text or URL is required.
+- URLs only: no image upload, binary storage, proxy or media service.
+- Updated scope, requirements, architecture/security and project-status documentation and test gates.
+- Workspace typecheck and production build passed; Phase 10 isolated PostgreSQL integration suite passed (34 API tests plus content/publishing integration gates).

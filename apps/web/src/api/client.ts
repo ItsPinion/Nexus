@@ -109,24 +109,158 @@ export const authApi = {
     ),
 };
 
-export type SocialIdentity = { externalId: string; displayName: string; username: string; scopes: string[]; platform: string };
-export type SocialAccount = { id: string; provider: string; externalId: string; displayName: string; username: string; scopes: string[]; connectedAt: string; lastSyncedAt: string | null };
-export type SocialMetric = { metric: string; value: number; capturedAt: string };
+export type SocialIdentity = {
+  externalId: string;
+  displayName: string;
+  username: string;
+  scopes: string[];
+  platform: string;
+};
+export type SocialAccount = {
+  id: string;
+  provider: string;
+  externalId: string;
+  displayName: string;
+  username: string;
+  scopes: string[];
+  connectedAt: string;
+  lastSyncedAt: string | null;
+};
+export type SocialMetric = {
+  metric: string;
+  value: number;
+  capturedAt: string;
+};
 export const socialApi = {
-  providers: (token: string) => apiRequest<{ provider: string; identities: SocialIdentity[]; capabilities: { publishing: boolean; metrics: boolean; tokenRefresh: boolean; liveApi: boolean } }>("/api/v1/social/providers", {}, token),
-  accounts: (token: string) => apiRequest<{ accounts: SocialAccount[] }>("/api/v1/social/accounts", {}, token),
-  connect: (externalId: string, token: string) => apiRequest<{ connected: boolean; account: SocialIdentity }>("/api/v1/social/connect", { method: "POST", body: JSON.stringify({ externalId }) }, token),
-  disconnect: (id: string, token: string) => apiRequest<{ disconnected: boolean }>("/api/v1/social/accounts/" + id, { method: "DELETE" }, token),
-  metrics: (id: string, token: string) => apiRequest<{ metrics: SocialMetric[]; source: string; fetchedAt: string }>("/api/v1/social/accounts/" + id + "/metrics", {}, token)
+  providers: (token: string) =>
+    apiRequest<{
+      provider: string;
+      identities: SocialIdentity[];
+      capabilities: {
+        publishing: boolean;
+        metrics: boolean;
+        tokenRefresh: boolean;
+        liveApi: boolean;
+      };
+    }>("/api/v1/social/providers", {}, token),
+  accounts: (token: string) =>
+    apiRequest<{ accounts: SocialAccount[] }>(
+      "/api/v1/social/accounts",
+      {},
+      token,
+    ),
+  connect: (externalId: string, token: string) =>
+    apiRequest<{ connected: boolean; account: SocialIdentity }>(
+      "/api/v1/social/connect",
+      { method: "POST", body: JSON.stringify({ externalId }) },
+      token,
+    ),
+  disconnect: (id: string, token: string) =>
+    apiRequest<{ disconnected: boolean }>(
+      "/api/v1/social/accounts/" + id,
+      { method: "DELETE" },
+      token,
+    ),
+  metrics: (id: string, token: string) =>
+    apiRequest<{ metrics: SocialMetric[]; source: string; fetchedAt: string }>(
+      "/api/v1/social/accounts/" + id + "/metrics",
+      {},
+      token,
+    ),
 };
 
-export type ContentPost = { id: string; title: string; body: string; status: "draft" | "planned"; targets: string[]; plannedAt: string | null; timezone: string; createdAt: string; updatedAt: string };
+export type ContentPost = {
+  id: string;
+  title: string;
+  body: string;
+  imageUrl: string | null;
+  status: "draft" | "planned";
+  targets: string[];
+  plannedAt: string | null;
+  timezone: string;
+  createdAt: string;
+  updatedAt: string;
+};
 export const contentApi = {
-  list: (token: string) => apiRequest<{ posts: ContentPost[] }>("/api/v1/content", {}, token),
-  create: (payload: {title:string;body:string;targets:string[];plannedAt:string|null;timezone:string}, token: string) => apiRequest<{post:ContentPost}>("/api/v1/content", {method:"POST",body:JSON.stringify(payload)}, token),
-  update: (id:string,payload:{title:string;body:string;targets:string[];plannedAt:string|null;timezone:string}, token:string) => apiRequest<{post:ContentPost}>(`/api/v1/content/${id}`, {method:"PATCH",body:JSON.stringify(payload)},token),
-  delete: (id:string,token:string) => apiRequest<{deleted:boolean}>(`/api/v1/content/${id}`,{method:"DELETE"},token),
+  list: (token: string) =>
+    apiRequest<{ posts: ContentPost[] }>("/api/v1/content", {}, token),
+  create: (
+    payload: {
+      title: string;
+      body: string;
+      imageUrl: string | null;
+      targets: string[];
+      plannedAt: string | null;
+      timezone: string;
+    },
+    token: string,
+  ) =>
+    apiRequest<{ post: ContentPost }>(
+      "/api/v1/content",
+      { method: "POST", body: JSON.stringify(payload) },
+      token,
+    ),
+  update: (
+    id: string,
+    payload: {
+      title: string;
+      body: string;
+      imageUrl: string | null;
+      targets: string[];
+      plannedAt: string | null;
+      timezone: string;
+    },
+    token: string,
+  ) =>
+    apiRequest<{ post: ContentPost }>(
+      `/api/v1/content/${id}`,
+      { method: "PATCH", body: JSON.stringify(payload) },
+      token,
+    ),
+  delete: (id: string, token: string) =>
+    apiRequest<{ deleted: boolean }>(
+      `/api/v1/content/${id}`,
+      { method: "DELETE" },
+      token,
+    ),
 };
 
-export type PublishingJob = {id:string;postId:string;status:"queued"|"processing"|"succeeded"|"failed"|"cancelled";scheduledAt:string;attempts:number;maxAttempts:number;lastError:string|null;attemptHistory:Array<{id:string;attemptNumber:number;result:string;startedAt:string;finishedAt:string|null;safeError:string|null}>};
-export const publishingApi={list:(token:string)=>apiRequest<{jobs:PublishingJob[]}>("/api/v1/publishing/jobs",{},token),schedule:(postId:string,token:string)=>apiRequest<{job:PublishingJob}>(`/api/v1/publishing/schedule/${postId}`,{method:"POST"},token),cancel:(id:string,token:string)=>apiRequest<{cancelled:boolean}>(`/api/v1/publishing/jobs/${id}/cancel`,{method:"POST"},token),retry:(id:string,token:string)=>apiRequest<{retried:boolean}>(`/api/v1/publishing/jobs/${id}/retry`,{method:"POST"},token)};
+export type PublishingJob = {
+  id: string;
+  postId: string;
+  status: "queued" | "processing" | "succeeded" | "failed" | "cancelled";
+  scheduledAt: string;
+  attempts: number;
+  maxAttempts: number;
+  lastError: string | null;
+  attemptHistory: Array<{
+    id: string;
+    attemptNumber: number;
+    result: string;
+    startedAt: string;
+    finishedAt: string | null;
+    safeError: string | null;
+  }>;
+};
+export const publishingApi = {
+  list: (token: string) =>
+    apiRequest<{ jobs: PublishingJob[] }>("/api/v1/publishing/jobs", {}, token),
+  schedule: (postId: string, token: string) =>
+    apiRequest<{ job: PublishingJob }>(
+      `/api/v1/publishing/schedule/${postId}`,
+      { method: "POST" },
+      token,
+    ),
+  cancel: (id: string, token: string) =>
+    apiRequest<{ cancelled: boolean }>(
+      `/api/v1/publishing/jobs/${id}/cancel`,
+      { method: "POST" },
+      token,
+    ),
+  retry: (id: string, token: string) =>
+    apiRequest<{ retried: boolean }>(
+      `/api/v1/publishing/jobs/${id}/retry`,
+      { method: "POST" },
+      token,
+    ),
+};

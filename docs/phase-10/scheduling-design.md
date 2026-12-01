@@ -24,4 +24,4 @@ The API starts an in-process worker tick every 10 seconds and processes up to 10
 
 ## Limits
 
-No live provider API, OAuth, publication side effects, media uploads, or external token handling. Production worker isolation, provider-level idempotency, delivery receipts and operational alerting remain deferred.
+No live provider API, OAuth, publication side effects, media uploads, or external token handling. Posts may contain external image URLs; provider compatibility is not yet verified. Production worker isolation, provider-level idempotency, delivery receipts and operational alerting remain deferred.

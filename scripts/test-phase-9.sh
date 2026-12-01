@@ -51,8 +51,13 @@ grep -q 'Preview' "$ROOT/apps/web/src/pages/PlannerPage.tsx" || fail "Post previ
 pass "Preview implemented"
 grep -q 'datetime-local' "$ROOT/apps/web/src/pages/PlannerPage.tsx" || fail "Planner date input missing."
 pass "Timezone-aware planner date control implemented"
-grep -q 'text-only' "$ROOT/apps/web/src/pages/PlannerPage.tsx" || fail "Media constraint not communicated."
-pass "Media-storage constraint communicated"
+grep -q 'External image URL' "$ROOT/apps/web/src/pages/PlannerPage.tsx" || fail "External image URL option missing."
+pass "External image URL option communicated"
+grep -q "imageUrl" "$ROOT/apps/api/src/content/routes.ts" || fail "Post image URL validation missing."
+grep -q "imageUrl" "$ROOT/apps/api/src/chat/socket.ts" || fail "Chat image URL validation missing."
+grep -q "image_url" "$ROOT/packages/db/src/schema/index.ts" || fail "Database image URL columns missing."
+pass "External image URL schema and server validation exist"
+
 
 sed 's|./packages/db/.env|./.env.db|' "$ROOT/docker-compose.yml" > "$COMPOSE_FILE"
 cp "$ROOT/packages/db/.env.example" "$ENV_FILE"
@@ -126,8 +131,9 @@ r=await request("/api/v1/auth/login","POST",{email,password:"CorrectHorseBattery
 r=await request("/api/v1/content","GET",null,null,null);if(r.res.status!==401)throw new Error("unauth content access should be rejected");
 r=await request("/api/v1/social/connect","POST",{externalId:"mock-instagram-01"},token);if(!r.res.ok)throw new Error("connect mock identity failed");
 r=await request("/api/v1/social/accounts","GET",null,token);const accountId=r.payload.data.accounts[0].id;
-const payload={title:"Draft title",body:"Initial text body",targets:[accountId],plannedAt:null,timezone:"Asia/Kolkata"};
-r=await request("/api/v1/content","POST",payload,token);if(!r.res.ok)throw new Error("draft creation failed: "+JSON.stringify(r.payload));const post=r.payload.data.post;if(post.status!=="draft"||post.body!==payload.body)throw new Error("draft content/state mismatch");
+const payload={title:"Draft title",body:"Initial text body",imageUrl:"https://example.test/post-image.png",targets:[accountId],plannedAt:null,timezone:"Asia/Kolkata"};
+r=await request("/api/v1/content","POST",payload,token);if(!r.res.ok)throw new Error("draft creation failed: "+JSON.stringify(r.payload));const post=r.payload.data.post;if(post.status!=="draft"||post.body!==payload.body||post.imageUrl!==payload.imageUrl)throw new Error("draft content/state mismatch");
+r=await request("/api/v1/content","POST",{...payload,imageUrl:"javascript:alert(1)"},token);if(r.res.status!==400)throw new Error("non-http image URL should return 400");
 r=await request("/api/v1/content","POST",{...payload,timezone:"Not/AZone"},token);if(r.res.status!==400)throw new Error("invalid timezone should return 400");
 r=await request("/api/v1/content","POST",{...payload,plannedAt:"2020-01-01T00:00:00.000Z"},token);if(r.res.status!==400)throw new Error("past planner date should return 400");
 r=await request("/api/v1/content","POST",{...payload,targets:["00000000-0000-0000-0000-000000000000"]},token);if(r.res.status!==403)throw new Error("unowned target should return 403");

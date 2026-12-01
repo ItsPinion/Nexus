@@ -13,11 +13,26 @@ import {
 } from "./service.js";
 
 const joinSchema = z.strictObject({ conversationId: z.uuid() });
-const messageSchema = z.strictObject({
-  conversationId: z.uuid(),
-  clientMessageId: z.uuid(),
-  body: z.string().trim().min(1).max(5000),
-});
+const messageSchema = z
+  .strictObject({
+    conversationId: z.uuid(),
+    clientMessageId: z.uuid(),
+    body: z.string().trim().max(5000).default(""),
+    imageUrl: z
+      .string()
+      .trim()
+      .url()
+      .max(2048)
+      .refine(
+        (v) => /^https?:\/\//i.test(v),
+        "Image URL must use HTTP or HTTPS",
+      )
+      .nullable()
+      .default(null),
+  })
+  .refine((d) => d.body.length > 0 || d.imageUrl !== null, {
+    message: "Message text or image URL is required",
+  });
 const deliveredSchema = z.strictObject({
   messageIds: z.array(z.uuid()).min(1).max(100),
 });

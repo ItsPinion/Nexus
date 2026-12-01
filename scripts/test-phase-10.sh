@@ -55,8 +55,13 @@ grep -q 'Preview' "$ROOT/apps/web/src/pages/PlannerPage.tsx" || fail "Post previ
 pass "Preview implemented"
 grep -q 'datetime-local' "$ROOT/apps/web/src/pages/PlannerPage.tsx" || fail "Planner date input missing."
 pass "Timezone-aware planner date control implemented"
-grep -q 'text-only' "$ROOT/apps/web/src/pages/PlannerPage.tsx" || fail "Media constraint not communicated."
-pass "Media-storage constraint communicated"
+grep -q 'External image URL' "$ROOT/apps/web/src/pages/PlannerPage.tsx" || fail "External image URL option missing."
+pass "External image URL option communicated"
+grep -q "imageUrl" "$ROOT/apps/api/src/content/routes.ts" || fail "Post image URL validation missing."
+grep -q "imageUrl" "$ROOT/apps/api/src/chat/socket.ts" || fail "Chat image URL validation missing."
+grep -q "image_url" "$ROOT/packages/db/src/schema/index.ts" || fail "Database image URL columns missing."
+pass "External image URL schema and server validation exist"
+
 
 sed 's|./packages/db/.env|./.env.db|' "$ROOT/docker-compose.yml" > "$COMPOSE_FILE"
 cp "$ROOT/packages/db/.env.example" "$ENV_FILE"

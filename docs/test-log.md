@@ -137,7 +137,7 @@ At the time of this 30 November validation, the MVP, media, provider, encryption
 
 ### Interpretation
 
-The validator checks the presence and consistency of requirements, design artifacts, the working report title, internship details, the text-only content policy, the provider-neutral mock approach and the recommended TLS/at-rest security baseline. It does not execute product features, connect to social networks, verify a production database's at-rest encryption, or test message encryption.
+The validator checks the presence and consistency of requirements, design artifacts, the working report title, internship details, the external-image-URL content policy, the provider-neutral mock approach and the recommended TLS/at-rest security baseline. It does not execute product features, connect to social networks, verify a production database's at-rest encryption, or test message encryption.
 
 Phase 1 remains **In progress**. The department report template/deadline and formal project-head/department approval remain open; exact live social platforms and API permissions are deferred; at-rest encryption must be verified in the eventual deployment; and E2EE is excluded from the MVP.
 
@@ -357,7 +357,6 @@ Node.js 24.21.0 and pnpm 10.0.0 via Corepack; temporary PostgreSQL 17 Alpine ser
 
 The UI was type-checked and production-built but not exercised through browser automation; no rendered screenshot or authenticated browser E2E was captured. Presence, typing and rate limits are process-local; multi-node behavior and load were not tested. This is not a penetration test or formal security audit. Message bodies remain plaintext at the application layer; E2EE is not implemented. Production TLS/WSS, Secure cookie, HSTS, CSP, database/backup encryption at rest and key/restore procedures remain unverified (D-11). Retention/deletion remains pending (D-12).
 
-
 ## Phase 7 — Social provider integration foundation (2026-12-01)
 
 - Verification script: `scripts/test-phase-7.sh`.
@@ -366,7 +365,6 @@ The UI was type-checked and production-built but not exercised through browser a
 - Deterministic provider fixture tests verify identities, metrics and declared capability limitations.
 - Live OAuth/API credentials, provider approval, browser UI E2E and screenshots were not tested.
 - Evidence: `docs/evidence/phase-7-test-results.log`.
-
 
 ## Phase 8 — Social analytics dashboard (2026-12-01)
 
@@ -377,7 +375,6 @@ The UI was type-checked and production-built but not exercised through browser a
 - Live provider metrics and browser screenshot/E2E evidence remain pending.
 - Evidence: docs/evidence/phase-8-test-results.log.
 
-
 ## Phase 9 — Content management and calendar (2026-12-01)
 
 - Verification script: `scripts/test-phase-9.sh` (also `corepack pnpm test:phase9`).
@@ -386,7 +383,6 @@ The UI was type-checked and production-built but not exercised through browser a
 - Workspace type-checks and production builds, API liveness/readiness and graceful shutdown passed.
 - Evidence: `docs/evidence/phase-9-test-results.log`.
 - UI browser automation and screenshots remain unverified.
-
 
 ## Phase 10 — Scheduling and publishing workflow (2026-12-01)
 

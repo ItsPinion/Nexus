@@ -50,7 +50,7 @@ These details were supplied directly by the developer. Check exact spellings, ro
 - Reporting to: Assigned Project Head(s).
 - The project combines a social media management dashboard and a real-time chat application.
 - Selected stack: React, TypeScript, Vite, Hono, Node.js, PostgreSQL, Drizzle ORM, Socket.IO, Zod, Recharts, pnpm, and Docker Compose.
-- The first-release content policy is text-only; no media uploads or external media URLs.
+- Posts and messages are text-based with optional external image URLs; no media uploads or dedicated storage.
 - Social workflows begin with mock providers; no live social platform is selected yet.
 - Recommended MVP prioritizes authentication, the app shell and persistent direct/group chat.
 - Recommended MVP security baseline is TLS in transit and deployment-managed encryption at rest; E2EE is excluded from the first release.

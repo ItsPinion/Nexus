@@ -51,7 +51,7 @@ TLS/WSS must be configured at the production edge, and the refresh cookie must u
 
 ## Explicitly deferred
 
-- Message edit/delete, attachments/media and end-to-end encryption.
+- Message edit/delete, binary uploads/media storage and end-to-end encryption.
 - Persistent notification inbox or external push/email notifications.
 - Globally consistent presence/typing across multiple API nodes.
 - Shared/distributed rate limiting and shared Socket.IO adapter.

@@ -76,3 +76,7 @@ Phase 8 uses mock snapshots and no historical comparisons. Live provider data, b
 | E-034 | Phase 11 live-provider readiness audit | 2026-12-01 | `../phase-11/live-integration-readiness.md` | Provider onboarding and security/access gates documented; no live integration claimed |
 
 - E-035: Phase 11 provider-neutral security primitives tests — `apps/api/src/social/security/token-vault.test.ts` (4 tests)
+
+## External image URL change (1 December 2026)
+
+Schema and API validation were checked against fresh isolated PostgreSQL migrations through Phase 10. Phase 9's isolated suite was rerun and reported 19 passed, 0 failed. Phase 10's isolated suite was rerun and reported its 34 API/database tests passing, workspace typechecks/builds, and scheduling/content integration gates passing. See the archived Phase 9 and Phase 10 logs. No browser screenshots were captured.

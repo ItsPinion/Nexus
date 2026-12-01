@@ -65,12 +65,12 @@ Decisions are dated and classified as **Adopted**, **Provisional**, or **Pending
 **Decision:** Pin pnpm through the root package's `packageManager` field, invoke workspace scripts through Corepack, maintain one root `pnpm-lock.yaml`, load local environment variables from the owning app/package, and make the PostgreSQL host port configurable for isolated tests.
 **Rationale:** The clean-checkout test exposed that a missing root workspace declaration and direct `pnpm` calls prevented a reliable frozen-lockfile install on a machine without a global pnpm executable. A single workspace lockfile and Corepack invocation make installation consistent. Package-local dotenv loading makes Drizzle CLI and API startup consume the intended local environment file. The configurable database port lets tests run without disturbing the developer's normal database.
 
-## ADR-010 — Keep the first release text-only
+## ADR-010 — Keep the first release text-based and storage-free
 
 **Status:** Provisional
 **Date:** 1 December 2026
-**Decision:** The MVP accepts text-only post drafts/content. Image, video, file attachments, externally hosted media URLs, uploads and media proxies are out of scope.
-**Rationale:** This matches the developer's explicit text-only preference and avoids introducing storage/security dependencies. Any later media support requires a scope change and separate review.
+**Decision:** The MVP accepts text post/message content with optional external image URL references. Image/video/file uploads, media proxies and dedicated storage are out of scope.
+**Rationale:** URLs avoid binary storage and upload infrastructure. URL previews are best-effort and the application does not host the files.
 
 ## ADR-011 — Prioritize collaboration before live social integrations
 
@@ -181,7 +181,7 @@ Analytics aggregates normalized metrics from connected mock accounts. Audience c
 
 ### ADR-020 — Text-first content drafts and calendar (2026-12-01)
 
-Phase 9 introduces owner-scoped posts with title/body, JSON account targets, `draft` and `planned` statuses, UTC planned instants and an IANA timezone identifier. A planner date is organization/editorial planning only; it is not an automatic publishing queue. API authorization requires currently connected accounts owned by the caller. Posts are text-only, and media/object storage remains excluded. Automated publishing, worker/retry/idempotency and provider-specific scheduling behavior are deferred to Phase 10.
+Phase 9 introduces owner-scoped posts with title/body, JSON account targets, `draft` and `planned` statuses, UTC planned instants and an IANA timezone identifier. A planner date is organization/editorial planning only; it is not an automatic publishing queue. API authorization requires currently connected accounts owned by the caller. Posts may include optional external image URL references. Uploads and media/object storage remain excluded. Automated publishing, worker/retry/idempotency and provider-specific scheduling behavior are deferred to Phase 10.
 
 ### ADR-021 — PostgreSQL-backed mock publishing queue (2026-12-01)
 
@@ -194,3 +194,9 @@ Phase 11 implementation is provider-specific and requires a selected platform, d
 ### ADR-023 — Provider-neutral OAuth/token security primitives
 
 - Added versioned AES-256-GCM token encryption and OAuth-state hashing/constant-time verification as isolated utilities before provider-specific wiring. The key remains caller-managed and integration is gated on platform selection, configuration and credential handling.
+
+## ADR-011 — Nexus-owned content with optional external image URLs
+
+**Decision (1 December 2026):** Posts and messages are authored and persisted within Nexus. Text is primary; posts and messages may carry one optional external HTTP(S) image URL. Messages may be text-only, image-link-only or both. Nexus stores the URL, not the binary image. No uploads, image proxy, transformation or dedicated media storage.
+
+**Rationale:** Provide basic image-link support without introducing media storage infrastructure. Preview loading is best-effort and remote links are not guaranteed to remain available or safe. Provider publishing may impose additional constraints; this does not enable live publishing.

@@ -171,3 +171,7 @@ See [docs/README.md](docs/README.md) for the documentation index and [docs/plan.
 ## License
 
 TBD.
+
+### Content and image links
+
+Nexus posts and messages are persisted in its own PostgreSQL database. Text is primary; an optional external HTTP(S) image URL can be attached to a post or message. Nexus stores the URL only—it does not upload, proxy, transform, or host image files.

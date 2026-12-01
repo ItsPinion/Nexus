@@ -39,3 +39,5 @@ This directory is the project record for Nexus and the source material for the i
 - **Blocked:** cannot proceed because a dependency is unavailable.
 
 Update the development and test logs as work proceeds. This is a living engineering record, not a claim that every planned feature has already been built.
+
+Content model note: Nexus stores post and chat text itself, with an optional external HTTP(S) image URL. It stores the URL reference only; uploads and dedicated media storage remain excluded.

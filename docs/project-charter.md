@@ -9,7 +9,7 @@
 
 ## 1. Project overview
 
-Nexus is planned as a unified web workspace containing two related capabilities: a social media management dashboard and a real-time chat application. The dashboard is intended to help users connect supported social accounts, review social metrics, visualize performance, and prepare or schedule content. The chat module is intended to support direct and group conversations with live message delivery, presence information, and read receipts.
+Nexus is planned as a unified web workspace containing two related capabilities: a social media management dashboard and a real-time chat application. The dashboard is intended to help users connect supported social accounts, review social metrics, visualize performance, and create and persist Nexus-owned posts for planning and eventual provider publishing. Post text is stored in Nexus with an optional external image URL reference. The chat module supports direct and group conversations with persisted Nexus-owned text messages, optional external image URL references, live delivery, presence information, and read receipts.
 
 The two modules share application authentication, a common frontend, a backend service, and a PostgreSQL database.
 
@@ -35,7 +35,7 @@ This statement describes the intended product motivation; it is not a measured c
 - PostgreSQL is the selected application database; a separate MongoDB database is not planned.
 - No dedicated media or object-storage service will be used.
 - Social workflows begin with a provider-neutral mock adapter; no live platform is selected for the MVP.
-- The first release supports text-only drafts/content and excludes media attachments, media URLs and media storage.
+- The first release supports text content with optional external image URLs; excludes uploads and dedicated media storage.
 - The initial architecture is a modular monolith in a pnpm monorepo.
 - The recommended MVP security baseline is TLS in transit and deployment-managed encryption at rest; E2EE is excluded from the first release.
 

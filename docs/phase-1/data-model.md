@@ -151,7 +151,7 @@ erDiagram
 
 - Final account deletion/anonymization and conversation retention behavior.
 - Whether drafts/posts are soft-deleted or hard-deleted.
-- Message edit/delete is excluded from the current text-only release; revisit only if a later scope explicitly adds it.
+- Message edit/delete is excluded from the current text + external image URL release; revisit only if a later scope explicitly adds it.
 - Future conversation moderator features beyond the Phase 5 owner/member rules (not currently implemented).
 - Provider token encryption/key management and key rotation.
 - Metric units, aggregation semantics and timezone rules for each target provider.
