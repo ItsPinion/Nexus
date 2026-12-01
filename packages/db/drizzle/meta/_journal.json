@@ -15,6 +15,13 @@
       "when": 1796069226961,
       "tag": "0001_tearful_warpath",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796093963396,
+      "tag": "0002_bored_post",
+      "breakpoints": true
     }
   ]
 }

@@ -63,8 +63,8 @@ The script cloned the published GitHub branch into a temporary directory. It cre
 
 - Email verification, password reset, email changes, account deletion/deactivation, and admin management.
 - PostgreSQL backup/restore and production database operations.
-- Authenticated chat events, conversation membership, two-client message delivery/persistence and reconnect behavior.
-- Direct/group chat access control, reconnect behavior, ordering, presence, and read receipts.
+- Browser-driven chat UI E2E, rendered screenshots, reconnect behavior through real browser tabs, load testing and formal security review.
+- Presence, typing, delivery/read receipts, unread states and retention/deletion semantics.
 - Social OAuth, metrics normalization, provider rate limits, and publishing.
 - Scheduled-job execution, retries, idempotency, and timezone edge cases.
 - Browser-level, accessibility, load, security, and end-to-end product tests.
@@ -293,3 +293,36 @@ The already-running local API returned HTTP 200 from /health and /health/ready; 
 ### Limitations
 
 This is a frontend build, static invariant, and production-route smoke suite. It is not a browser-driven end-to-end test, visual regression suite, screen-reader audit, or authenticated user journey. No demo account was created. Phase 3 remains the source of evidence for backend registration, token rotation/replay protection, profile authorization, and logout behavior. The Phase 4 route smoke test does not imply that analytics, content planning, or chat features are implemented.
+
+## Phase 5 — Persistent direct/group chat
+
+**Date:** 1 December 2026
+
+**Command:** `ARCHIVE_PHASE5_RESULTS=1 corepack pnpm test:phase5`
+
+**Script:** [`scripts/test-phase-5.sh`](../scripts/test-phase-5.sh)
+
+**Evidence:** [`phase-5-test-results.log`](evidence/phase-5-test-results.log)
+
+**Result:** **13 verification gates passed, 0 failed; 31 API/database automated tests passed, 0 failed.**
+
+### Test environment and isolation
+
+Node.js 24.21.0 and pnpm 10.0.0 via Corepack; temporary PostgreSQL 17 Alpine service with a unique Compose project, database volume, network, and random host port; temporary API port; independent Socket.IO clients connected to an ephemeral test HTTP server. The harness removed its own temporary Compose service, volume and network. It did not reset or remove the normal developer database volume.
+
+### Verified behavior
+
+- Drizzle schema generation reported no schema drift; all migrations applied on an empty isolated database.
+- Verified `users`, `sessions`, `conversations`, `conversation_members` and `messages` tables, direct-pair uniqueness, active membership uniqueness, message idempotency and history indexes.
+- Direct creation in opposite participant order returned the same conversation.
+- Group creation assigned the creator as owner; non-owners could not manage membership; ownership transfer and member leave rules were enforced.
+- Non-members could not read message history, pass `conversation:join`, or send messages. A removed member lost HTTP/socket access and did not receive a later message fan-out.
+- Revoking a user's refresh-token family invalidated an already-open Socket.IO connection on its next chat event; the event returned `UNAUTHENTICATED`.
+- Two separately authenticated Socket.IO clients exchanged a message; sender acknowledgement and recipient event carried the persisted message.
+- Repeating a send with the same sender/client UUID returned the original row; changing the content with that ID returned `IDEMPOTENCY_CONFLICT`.
+- Cursor history returned stable pages and rejected invalid cursor input.
+- Workspace TypeScript checks and production builds passed. The live isolated API returned successful liveness/readiness responses and shut down gracefully.
+
+### Limitations
+
+The integration suite exercises REST, database and independent Socket.IO clients, not a browser automation framework. The frontend chat component was type-checked and production-built; rendered UI screenshots, browser-driven sign-in-to-chat E2E, load testing and formal security review remain outstanding. The per-user 60/minute Socket.IO limiter is process-local. Presence, typing, receipts, unread counts and deletion/retention remain deferred (Phase 6 / D-12).

@@ -178,3 +178,24 @@ After correcting the test harness so its normal output uses a temporary log (and
 **Limitations:** No automated browser-driven visual/E2E flow or screenshot capture was available in this verification pass. The preview checks verify SPA fallback responses and production build output; they do not replace browser interaction tests. Analytics, draft workflows, and messaging remain planned for later phases.
 
 **Next phase:** Phase 5 — Core real-time chat. Phase 1 formal stakeholder sign-off and unresolved product/data-governance decisions remain open.
+
+## 2026-12-01 — Phase 5 persistent direct and group chat completed
+
+**Milestone:** Phase 5 — Core real-time chat.
+
+**Implementation completed:**
+
+- Added additive Drizzle/PostgreSQL schema and migration for `conversations`, `conversation_members` and `messages`, including normalized direct-pair uniqueness, active-membership uniqueness, sender/client-message idempotency, history indexes and foreign keys. Existing users and sessions schema/data were not rewritten.
+- Added authenticated Hono routes to list/create direct/group conversations, page through persisted messages, manage group members and leave groups. Inaccessible conversations are hidden from non-members.
+- Added Socket.IO connection and per-event session validation, conversation authorization and text-only message send. The service locks the conversation and active membership, writes the message and updates the conversation timestamp transactionally, and acknowledges only after commit. New messages fan out to the authenticated user rooms of currently active participants.
+- Added a per-user in-memory message-send limit of 60 attempts per minute per API process; 5,000-character message maximum; sender/client UUID idempotency; and safe acknowledgement errors.
+- Added a responsive chat screen with direct/group creation, conversation list, history pagination, socket connection state, send composer and reconnect history reload. Existing Profile settings supply participant account UUIDs.
+- Recorded ADR-017 and updated the API/socket/data-model contracts, open-decision register, feature-status matrix and phase plan.
+
+**Working policy:** Direct conversations are unique and persistent per user pair. Group creators are owners; only owners manage membership; ordinary members may leave; ownership is transferred before owner departure. Message edits/deletes, media, presence, typing, delivered/read receipts and unread counts are outside Phase 5. Data retention/account deletion remains pending under D-12. These are provisional developer working defaults, not formal department/project-head approval.
+
+**Verification:** `ARCHIVE_PHASE5_RESULTS=1 corepack pnpm test:phase5` passed on 1 December 2026. The isolated harness reported **13 verification gates passed, 0 failed** and the nested Node test suite reported **31 passed, 0 failed**. It migrated a fresh PostgreSQL instance, tested direct-pair deduplication, group governance, non-member access denial, two independent authenticated Socket.IO clients, persist-before-ack delivery, idempotent retries, conflict rejection, cursor pagination, membership removal, owner transfer and leave behavior. Workspace TypeScript checks and production builds passed; live API liveness/readiness and graceful shutdown passed. Only the temporary test Compose resources were removed.
+
+**Known limitations:** The chat UI was type-checked and production-built but not exercised through a browser automation framework; rendered screenshots remain pending. The socket rate limiter is process-local, not distributed. No load test, penetration test, formal security review, E2EE, retention policy or deletion workflow is claimed.
+
+**Next phase:** Phase 6 — Chat collaboration and security (presence, typing, delivered/read receipts, unread states, and deployment security validation).

@@ -6,11 +6,11 @@ import { AuthPage } from "./pages/AuthPage";
 import { OverviewPage } from "./pages/OverviewPage";
 import {
   AnalyticsPage,
-  ChatPage,
   NotFoundPage,
   PlannerPage,
 } from "./pages/PlaceholderPages";
 import { ProfilePage } from "./pages/ProfilePage";
+import { ChatPage } from "./pages/ChatPage";
 
 function RequireAuth() {
   const { status } = useAuth();

@@ -1,6 +1,7 @@
 # Data Model and ER Design — Draft v1
 
-**Status:** Conceptual design; only the `users` table exists in the current implementation.  
+**Status:** Conceptual full model. Implemented tables are `users`, `sessions`, `conversations`, `conversation_members`, and `messages`; remaining entities are design-only.
+
 **Database:** PostgreSQL with Drizzle ORM.
 
 ## Design conventions
@@ -151,9 +152,8 @@ erDiagram
 - Final account deletion/anonymization and conversation retention behavior.
 - Whether drafts/posts are soft-deleted or hard-deleted.
 - Whether message content has edit/delete semantics.
-- Whether a conversation has an owner/moderator role and how it changes.
-- Direct-conversation normalized uniqueness strategy.
+- Future conversation moderator features beyond the Phase 5 owner/member rules (not currently implemented).
 - Provider token encryption/key management and key rotation.
 - Metric units, aggregation semantics and timezone rules for each target provider.
 
-Do not implement this ERD as a migration until the decisions above and the MVP scope are reviewed.
+The Phase 5 chat subset is implemented in additive migration `0002_bored_post.sql` under the provisional decisions recorded in ADR-017. Do not implement the remaining conceptual entities (social accounts, metrics, posts, schedules, receipts, notifications) until their scope and relevant decisions are reviewed.

@@ -27,6 +27,7 @@ type AuthContextValue = {
   ) => Promise<void>;
   logout: () => Promise<boolean>;
   updateProfile: (displayName: string) => Promise<void>;
+  refreshAccessToken: () => Promise<string | null>;
 };
 type Session = SessionPayload;
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -78,6 +79,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       active = false;
     };
   }, [acceptSession, clearSession]);
+
+  const refreshAccessToken = useCallback(async () => {
+    const refreshed = await refreshSession();
+    return refreshed?.accessToken ?? null;
+  }, [refreshSession]);
 
   const login = useCallback(
     async (email: string, password: string) => {
@@ -137,8 +143,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       register,
       logout,
       updateProfile,
+      refreshAccessToken,
     }),
-    [status, session, login, register, logout, updateProfile],
+    [
+      status,
+      session,
+      login,
+      register,
+      logout,
+      updateProfile,
+      refreshAccessToken,
+    ],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

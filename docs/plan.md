@@ -3,7 +3,7 @@
 **Plan version:** 1.0  
 **Created:** 30 November 2026  
 **Project context:** Internship project; final project report will be submitted to the academic department.  
-**Current baseline:** Phase 3 authentication and user management are implemented and verified. Phase 1 formal stakeholder approval remains pending.
+**Current baseline:** Phase 4 frontend application shell is verified and Phase 5 persistent direct/group chat is implemented and integration-tested. Phase 1 formal stakeholder approval remains pending.
 
 This is the execution plan for the project. Follow phases in order unless a dependency clearly allows parallel work. Update the status, development log, test log, feature-status matrix, decision log, and evidence register as each phase progresses.
 
@@ -19,22 +19,22 @@ This is the execution plan for the project. Follow phases in order unless a depe
 
 ## Phase overview
 
-| Phase | Name                                            | Current status                                                       | Main output                                                               |
-| ----- | ----------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| 0     | Project foundation and documentation            | Complete — 20/20 automated checks passed                             | Reproducible monorepo and project record                                  |
-| 1     | Requirements and design finalization            | In progress — 152 design checks passed; formal approvals pending     | Approved scope, acceptance criteria, architecture and data-flow designs   |
-| 2     | Development environment and database foundation | Complete — 20/20 verification gates and 19/19 automated tests passed | Working PostgreSQL environment, migrations and backend configuration      |
-| 3     | Authentication and user management              | Complete — 20 verification gates and 30 automated tests passed       | Secure registration, login, sessions, profiles and Socket.IO identity     |
-| 4     | Frontend application shell                      | Not started                                                          | Navigable, consistent application interface                               |
-| 5     | Core real-time chat                             | Not started                                                          | Persistent one-to-one and group messaging                                 |
-| 6     | Chat collaboration and security                 | Not started                                                          | Presence, typing, receipts, unread states and documented encryption model |
-| 7     | Social provider integration foundation          | Not started                                                          | Provider abstraction, mock provider and account connection foundation     |
-| 8     | Social analytics dashboard                      | Not started                                                          | Normalized metrics, charts and analytics views                            |
-| 9     | Content management and calendar                 | Not started                                                          | Drafts, post records and calendar UI                                      |
-| 10    | Scheduling and publishing workflow              | Not started                                                          | Reliable scheduled jobs and mock publishing flow                          |
-| 11    | Live social platform integrations               | Blocked by provider access until verified                            | Supported live account, metrics and publishing flows                      |
-| 12    | Integration testing and quality hardening       | Not started                                                          | Verified end-to-end behavior and security/reliability fixes               |
-| 13    | Deployment, handover and internship report      | Not started                                                          | Demonstrable release, technical handover and final department report      |
+| Phase | Name                                            | Current status                                                                        | Main output                                                               |
+| ----- | ----------------------------------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| 0     | Project foundation and documentation            | Complete — 20/20 automated checks passed                                              | Reproducible monorepo and project record                                  |
+| 1     | Requirements and design finalization            | In progress — 152 design checks passed; formal approvals pending                      | Approved scope, acceptance criteria, architecture and data-flow designs   |
+| 2     | Development environment and database foundation | Complete — 20/20 verification gates and 19/19 automated tests passed                  | Working PostgreSQL environment, migrations and backend configuration      |
+| 3     | Authentication and user management              | Complete — 20 verification gates and 30 automated tests passed                        | Secure registration, login, sessions, profiles and Socket.IO identity     |
+| 4     | Frontend application shell                      | Complete — 28/28 checks passed                                                        | Navigable, consistent application interface                               |
+| 5     | Core real-time chat                             | Complete — 31/31 API/database integration tests; isolated migration and builds passed | Persistent one-to-one and group messaging                                 |
+| 6     | Chat collaboration and security                 | Not started                                                                           | Presence, typing, receipts, unread states and documented encryption model |
+| 7     | Social provider integration foundation          | Not started                                                                           | Provider abstraction, mock provider and account connection foundation     |
+| 8     | Social analytics dashboard                      | Not started                                                                           | Normalized metrics, charts and analytics views                            |
+| 9     | Content management and calendar                 | Not started                                                                           | Drafts, post records and calendar UI                                      |
+| 10    | Scheduling and publishing workflow              | Not started                                                                           | Reliable scheduled jobs and mock publishing flow                          |
+| 11    | Live social platform integrations               | Blocked by provider access until verified                                             | Supported live account, metrics and publishing flows                      |
+| 12    | Integration testing and quality hardening       | Not started                                                                           | Verified end-to-end behavior and security/reliability fixes               |
+| 13    | Deployment, handover and internship report      | Not started                                                                           | Demonstrable release, technical handover and final department report      |
 
 ---
 
@@ -160,7 +160,7 @@ This is the execution plan for the project. Follow phases in order unless a depe
 
 **Goal:** Create the common interface and navigation used by both product modules.
 
-**Implementation:** Added nested route boundaries for guest-only and authenticated pages; an application shell with desktop sidebar and responsive compact navigation; shared API request/error handling; a memory-only access-token auth context; login, registration, profile, and logout flows; accessible reusable buttons, form fields, alerts, badges, panels, dialogs, tables, loading and empty states; and responsive overview, analytics, content-planner, and chat routes. The analytics, planner, and chat pages remain explicit placeholders and do not fabricate feature data.
+**Implementation:** Added nested route boundaries for guest-only and authenticated pages; a responsive application shell; shared API request/error handling; memory-only access-token auth context; login, registration, profile, and logout flows; reusable accessible UI primitives; and overview, analytics, content-planner, and chat routes. The chat route was a placeholder in Phase 4 and was implemented in Phase 5. Analytics and planner remain explicit placeholders; no fake metrics or drafts are shown.
 
 **Tasks:**
 
@@ -183,27 +183,36 @@ This is the execution plan for the project. Follow phases in order unless a depe
 
 ## Phase 5 — Core real-time chat
 
+**Status:** Complete on 1 December 2026 under provisional developer working defaults. Formal project-head/department sign-off remains pending.
+
 **Goal:** Deliver reliable persistent one-to-one and group messaging.
+
+**Implementation:** Added three PostgreSQL/Drizzle chat tables and an additive migration. Direct pairs are normalized and protected by a partial unique index. Active membership has a partial unique index; message idempotency is enforced by a unique `(sender_id, client_message_id)` index. Added authenticated REST routes for listing/creating conversations, cursor-paginated history (50 default, 100 maximum), group membership changes and leaving. Added Socket.IO handshake and per-event session validation, membership checks, and text-only message send; the service locks the conversation and active member, writes the message in a PostgreSQL transaction, and only then acknowledges and fans out `message:new` to the active members' authenticated user rooms. Added a responsive chat UI with direct/group creation, history pagination, send, connection state and reconnect history loading.
+
+**Working rules:** A direct conversation persists for one normalized participant pair. A group creator is the owner; only the owner manages members; members may leave; ownership must be transferred before the owner leaves or is removed. Messages are immutable, text-only, and limited to 5,000 characters. There are no attachments, edits, deletes, presence, typing indicators, delivery/read receipts or unread counts in Phase 5. Message sends are Socket.IO-only; REST is used for conversation management and history. Each authenticated user is limited to 60 message-send attempts per minute per API process; this in-memory limit is a baseline, not a distributed production quota.
 
 **Tasks:**
 
-- [ ] Design and migrate conversations, conversation members, and messages tables.
-- [ ] Enforce membership and participant authorization in every relevant API and socket event.
-- [ ] Implement one-to-one conversation creation and lookup.
-- [ ] Implement group conversation creation and membership management.
-- [ ] Implement message persistence before acknowledging successful send.
-- [ ] Define Socket.IO event names, payload schemas, acknowledgements, and error behavior.
-- [ ] Implement sending and receiving messages in real time.
-- [ ] Implement paginated message history.
-- [ ] Handle reconnects and loading missed messages from persistent storage.
-- [ ] Prevent duplicate processing where clients retry sends.
-- [ ] Test with multiple independent browser sessions.
+- [x] Add conversations, conversation-members and messages schema and additive migration.
+- [x] Enforce active-member authorization on REST history, socket join validation and message sends.
+- [x] Implement normalized direct-conversation creation and lookup.
+- [x] Implement group creation, owner-only membership management, ownership transfer and member leave.
+- [x] Persist messages transactionally before acknowledging or broadcasting.
+- [x] Validate Socket.IO event payloads and return stable success/error acknowledgements.
+- [x] Implement real-time message delivery to all authenticated sockets belonging to active members.
+- [x] Implement deterministic cursor-based history pagination.
+- [x] Reload persisted history after socket reconnect; Socket.IO is not treated as durable history.
+- [x] Enforce idempotency with client-generated UUIDs and a database unique index.
+- [x] Test REST and independent authenticated Socket.IO clients against isolated PostgreSQL.
+- [x] Build a responsive chat UI and reconnect flow.
 
-**Deliverables:** Working direct/group conversation APIs, message persistence, Socket.IO events, and chat UI.
+**Deliverables:** Direct/group REST APIs, PostgreSQL persistence, Socket.IO send/receive events, cursor history, group management, chat UI, isolated test harness and evidence log.
 
-**Exit criteria:** Two or more authenticated clients can exchange messages; unauthorized users cannot read or send into conversations they do not belong to; messages remain available after reconnect.
+**Exit criteria:** **Satisfied for the Phase 5 scope.** The integration test verified two independent authorized clients exchange and persist messages; a non-member cannot read, join or send; retries with the same idempotency key do not duplicate messages; removed members lose access and do not receive subsequent fan-out; and older history is available through a cursor. Workspace type-check and production builds pass.
 
-**Report evidence:** Chat schema/ER diagram, socket event sequence diagram, multi-client screenshots, and message persistence tests.
+**Verification:** `ARCHIVE_PHASE5_RESULTS=1 corepack pnpm test:phase5` completed successfully on 1 December 2026. Drizzle reported no schema drift, all migrations applied to a temporary PostgreSQL database, **31 API/database tests passed with 0 failures**, all workspace TypeScript checks and production builds passed, live API liveness/readiness passed, and graceful shutdown succeeded. The test harness removed only its isolated Compose database, volume and network. Evidence: `docs/evidence/phase-5-test-results.log`.
+
+**Limitations:** No browser-driven UI E2E test or rendered screenshot was captured; the UI is type-checked and production-built, while API/database/socket behavior has integration coverage. The 60/minute socket rate limit is in-memory and process-local. D-12 account/conversation/message retention policy remains pending; no message or conversation deletion API exists. Formal Phase 1 stakeholder approval is still pending.
 
 ## Phase 6 — Chat collaboration and security
 
@@ -417,4 +426,4 @@ This is the execution plan for the project. Follow phases in order unless a depe
 
 ## Current next step
 
-**Phase 4 is complete.** Phase 1 remains in progress pending the recorded department/project-head approvals and remaining design inputs; the Phase 3 and Phase 4 implementation defaults were approved by the developer and are not represented as external stakeholder sign-off. Phase 5 — Core real-time chat — is the next implementation phase. Keep formal Phase 1 sign-off and unresolved governance/policy questions visible; do not implement chat policy beyond the approved provisional boundaries.
+**Phase 5 is complete.** Phase 1 remains in progress pending department/project-head approvals and remaining design inputs; the Phase 3–5 implementation defaults are provisional developer working decisions, not external stakeholder sign-off. Phase 6 — Chat collaboration and security — is next. Add presence, typing, receipts, unread behavior and deployment security validation in that phase; keep D-12 retention and formal sign-off visible.

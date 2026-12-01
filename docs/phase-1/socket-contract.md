@@ -1,6 +1,6 @@
 # Socket.IO Event Contract — Draft v1
 
-**Status:** Design contract only. Socket.IO server scaffold exists; these application chat events are not yet implemented.
+**Status:** Provisional contract. The authenticated Phase 5 conversation-validation and message events are implemented; Phase 6 collaboration events remain design-only.
 
 ## Connection and authentication
 
@@ -22,12 +22,11 @@ io(url, {
 
 ## Room model
 
-| Room                            | Purpose                              | Membership rule                          |
-| ------------------------------- | ------------------------------------ | ---------------------------------------- |
-| `user:{userId}`                 | Notifications and user-level updates | Server joins after authentication        |
-| `conversation:{conversationId}` | Messages, typing and receipts        | Server joins only after membership check |
+| Room            | Purpose                              | Membership rule                   |
+| --------------- | ------------------------------------ | --------------------------------- |
+| `user:{userId}` | Notifications and user-level updates | Server joins after authentication |
 
-Clients must not be allowed to join arbitrary rooms by supplying an ID. The server derives and validates room access.
+Phase 5 intentionally uses user-scoped fan-out rather than persistent conversation rooms. The server selects recipients from the current active-membership rows on each committed message and emits to their authenticated user rooms. Clients cannot select or join arbitrary rooms.
 
 ## Client-to-server events
 
@@ -57,7 +56,7 @@ Clients must not be allowed to join arbitrary rooms by supplying an ID. The serv
 2. Server verifies identity and current conversation membership.
 3. Server validates and persists the message transactionally.
 4. Server acknowledges the sender with the persisted message ID and timestamp.
-5. Server emits `message:new` to authorized conversation members.
+5. Server emits `message:new` to the authenticated user rooms of current active members.
 6. Delivery/read receipts are recorded separately and are idempotent.
 
 Persist-before-ack is required. Do not acknowledge a message as successfully sent before durable persistence succeeds.
@@ -75,15 +74,23 @@ Persist-before-ack is required. Do not acknowledge a message as successfully sen
 - Authenticate the socket connection.
 - Authorize every event independently; a previously joined room is not sufficient after membership revocation.
 - Derive the acting user from the verified session, never from a client-supplied `userId`.
-- Rate-limit typing and message events.
+- Rate-limit message sends (current baseline: 60 attempts per user per minute per API process); add typing-event limits if typing is introduced in Phase 6.
 - Do not log message bodies, access tokens or private payload content by default.
-- Remove socket subscriptions and room membership when access is revoked.
+- Message fan-out uses current active membership and authenticated user rooms; no persistent conversation-room subscription exists in Phase 5.
 
 ## Pending product semantics
 
 - Whether message edits/deletes exist.
 - Exact delivered/read definition and whether delivered receipts are persisted.
 - Presence privacy and last-seen visibility.
-- Group moderator/owner permissions.
+- Future moderator permissions beyond the Phase 5 owner/member model.
 - Typing indicator expiry and rate limits.
 - Whether notifications include non-chat events in the first release.
+
+## Phase 5 implemented messaging behavior
+
+The implemented client-to-server events are conversation:join and message:send. The former validates the current active membership and acknowledges an authorized conversation; no client-supplied room join is accepted. A message payload contains conversationId, clientMessageId and body, where both identifiers are UUIDs and the trimmed body is 1–5,000 characters. The sender identity is derived from the authenticated socket. The server revalidates the access token/session family against PostgreSQL for each chat event; handshake authentication alone is not treated as sufficient after token expiry or revocation.
+
+The server writes the message and updates the conversation timestamp inside a PostgreSQL transaction. It acknowledges only after commit, then emits message:new to each active participant's server-managed user:{userId} room. This user-room fan-out avoids delivering future messages to a member removed from a group while their socket remains connected. Clients load durable history through the REST API after connection/reconnection; Socket.IO delivery is not treated as a message queue or history store.
+
+The current process-local per-user send limiter allows 60 message-send attempts per 60-second window. This is a development baseline, not a distributed quota. RATE_LIMITED acknowledgements include retryAfterSeconds. Presence, typing, receipts, unread states and notifications remain Phase 6 work.

@@ -1,7 +1,8 @@
 # REST API Contract — Draft v1
 
-**Status:** Design contract only. Routes are not implemented unless present in the current API source.  
-**Base path:** `/api/v1` (proposed)
+**Status:** Provisional design contract. Phase 5 conversation routes below are implemented; other proposed feature routes remain design-only.
+
+**Base path:** `/api/v1` (implemented)
 
 ## Conventions
 
@@ -119,3 +120,17 @@ All paths below are proposed. Request/response fields will be formalized with sh
 - Pagination defaults and maximum page sizes.
 - Rate limits per route and provider.
 - Whether API paths and envelope are accepted as written.
+
+## Phase 5 implemented chat routes (provisional contract)
+
+All routes require a valid bearer access token.
+
+| Method | Path                                                   | Behavior                                                                                                                                                                                    |
+| ------ | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GET    | /api/v1/conversations                                  | Return up to 100 conversations for active memberships of the current user, with member summaries and the latest persisted message                                                           |
+| POST   | /api/v1/conversations                                  | Create/find a direct conversation with a direct kind and participantId UUID, or create a group with a group kind, title and participantIds UUID array; newly requested resources return 201 |
+| GET    | /api/v1/conversations/:id/messages?limit=50&cursor=... | Return messages in chronological page order, plus nextCursor and hasMore; limit 1–100                                                                                                       |
+| PATCH  | /api/v1/conversations/:id/members                      | Owner-only add, remove, or transfer_owner operation                                                                                                                                         |
+| POST   | /api/v1/conversations/:id/leave                        | Leave a group as a non-owner; direct conversations are persistent; an owner must transfer ownership first                                                                                   |
+
+Membership checks hide inaccessible conversations as 404. The actor is always taken from the authenticated session. The API uses the existing data/meta requestId success envelope and structured error envelope. Message sends do not have an HTTP fallback in this phase; Socket.IO is the send transport. No deletion, edit, read-receipt or presence endpoint is implemented.

@@ -134,3 +134,19 @@ Decisions are dated and classified as **Adopted**, **Provisional**, or **Pending
 **Rationale:** This is the smallest architectural extension of the Phase 3 React/Vite app and preserves the established memory-only access-token security model. A shared route/layout boundary gives both product modules one consistent shell without choosing a new frontend framework or creating speculative feature APIs.
 
 **Approval note:** The developer explicitly approved these Phase 4 defaults before implementation. This does not claim department or project-head approval of the overall Phase 1 scope.
+
+## ADR-017 — Implement persistent direct and group messaging
+
+**Status:** Provisional implementation baseline; formal Phase 1 project-head/department sign-off remains pending.
+
+**Date:** 1 December 2026
+
+**Decision:** Use PostgreSQL/Drizzle for durable conversations, active membership and immutable text messages. A direct conversation is unique per sorted pair of user UUIDs. A group creator is the owner; only the owner can add/remove members or transfer ownership; ordinary members can leave; an owner must transfer ownership before leaving. Direct conversations remain persistent for both participants. A conversation send is accepted only from an active member and is committed before the Socket.IO acknowledgement or broadcast. Use a UUID `clientMessageId` unique per sender for retries. REST owns conversation management and cursor-paginated history; Socket.IO owns message send and `message:new` delivery. History defaults to 50 rows and caps at 100. Phase 5 text is limited to 5,000 characters. Socket message sends are limited to 60 attempts per user per minute per API process.
+
+**Authorization and concurrency:** Resolve the actor from the authenticated API/socket identity, never a client-supplied sender ID. Every history/send/join/membership operation rechecks current membership. Socket.IO revalidates the opaque access token against the session table on each chat event, so expiry, rotation or revocation invalidates an already-open socket. Send and group membership operations lock the conversation first to serialize access changes and message persistence. Fan-out uses server-managed user rooms and only active recipient IDs, rather than allowing clients to join arbitrary conversation rooms.
+
+**Deferred:** No E2EE, media, edits, deletes, presence, typing, delivered/read receipts, unread counts or message notifications in Phase 5. The socket limiter is process-local and is not a distributed production quota. D-12 data retention/account deletion remains pending; no deletion route or automatic retention job is implemented.
+
+**Rationale:** This extends the existing Hono, PostgreSQL/Drizzle, authenticated Socket.IO and React/Vite architecture without a new service or client storage mechanism. Database uniqueness, transaction ordering and user-scoped fan-out provide explicit protections for concurrent creation, retries and membership revocation.
+
+**Verification:** Isolated PostgreSQL migration, 31 API/database tests, two independently authenticated Socket.IO clients, workspace type-check/build and live API readiness passed in `scripts/test-phase-5.sh`. Browser-driven chat UI E2E/screenshot evidence remains pending.

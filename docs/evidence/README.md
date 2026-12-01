@@ -47,3 +47,9 @@ The Phase 4 shell and authentication/profile routes are implemented. Rendered sc
 - **What it demonstrates:**
 - **Environment / commit:**
 - **Redactions applied:**
+
+| E-023 | Phase 5 isolated PostgreSQL, API and Socket.IO integration test log | 2026-12-01 | `phase-5-test-results.log` | 13 phase gates and 31 API/database tests passed; migrations, authorization, two-client delivery, pagination, idempotency, workspace builds and API readiness verified |
+| E-024 | Phase 5 additive chat schema migration | 2026-12-01 | `../../packages/db/drizzle/0002_bored_post.sql` | Adds direct/group conversation, active membership and persisted text-message schema with indexes and foreign keys |
+| E-025 | Phase 5 working decisions | 2026-12-01 | `../decision-log.md` (ADR-017) | Records provisional direct/group governance, message persistence, idempotency, pagination and transport defaults |
+
+Phase 5 includes REST/database/Socket.IO integration evidence and a production build of the chat UI. Browser-driven UI tests and rendered screenshots have not been captured. The test log identifies exactly what the automated checks prove and what remains unverified.

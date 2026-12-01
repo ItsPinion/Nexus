@@ -5,6 +5,7 @@ import { closeDatabase } from "@nexus/db";
 import { apiEnv } from "./env.js";
 import { app } from "./server.js";
 import { socketAuthMiddleware } from "./auth/middleware.js";
+import { registerChatSocketHandlers } from "./chat/socket.js";
 import { createShutdownHandler } from "./lifecycle.js";
 
 const httpServer = serve({ fetch: app.fetch, port: apiEnv.API_PORT }, (info) =>
@@ -20,6 +21,7 @@ const io = new Server(httpServer, {
 });
 
 io.use(socketAuthMiddleware);
+registerChatSocketHandlers(io);
 
 io.on("connection", (socket) => {
   const user = socket.data.user as { id: string; email: string };

@@ -1,0 +1,643 @@
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
+import { io, type Socket } from "socket.io-client";
+import { useAuth } from "../auth/AuthContext";
+import { ApiError, apiRequest } from "../api/client";
+import {
+  Alert,
+  Badge,
+  Button,
+  Dialog,
+  EmptyState,
+  PageHeader,
+  Panel,
+  TextField,
+} from "../components/ui";
+
+const API_URL = (
+  import.meta.env.VITE_API_URL || "http://localhost:3000"
+).replace(/\/$/, "");
+const PAGE_SIZE = 50;
+
+type Message = {
+  id: string;
+  conversationId: string;
+  body: string;
+  createdAt: string;
+  sender: { id: string; displayName: string };
+};
+type Member = { id: string; displayName: string; role: "owner" | "member" };
+type Conversation = {
+  id: string;
+  kind: "direct" | "group";
+  title: string | null;
+  createdAt: string;
+  updatedAt: string;
+  members: Member[];
+  lastMessage: Message | null;
+};
+type History = {
+  messages: Message[];
+  nextCursor: string | null;
+  hasMore: boolean;
+};
+type SocketAck =
+  | { ok: true; data: Message }
+  | { ok: false; error: { code: string; message: string } };
+
+function upsertMessage(current: Message[], next: Message): Message[] {
+  if (current.some((message) => message.id === next.id)) return current;
+  return [...current, next].sort(
+    (a, b) =>
+      a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id),
+  );
+}
+function getConversationName(
+  conversation: Conversation,
+  currentUserId?: string,
+) {
+  if (conversation.kind === "group")
+    return conversation.title || "Untitled group";
+  return (
+    conversation.members.find((member) => member.id !== currentUserId)
+      ?.displayName || "Direct conversation"
+  );
+}
+function getConversationInitial(
+  conversation: Conversation,
+  currentUserId?: string,
+) {
+  return getConversationName(conversation, currentUserId)
+    .slice(0, 1)
+    .toUpperCase();
+}
+
+export function ChatPage() {
+  const { user, accessToken, refreshAccessToken } = useAuth();
+  const [conversations, setConversations] = useState<Conversation[]>([]);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [nextCursor, setNextCursor] = useState<string | null>(null);
+  const [hasMore, setHasMore] = useState(false);
+  const [draft, setDraft] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [loadingOlder, setLoadingOlder] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [connection, setConnection] = useState<
+    "connecting" | "connected" | "disconnected"
+  >("connecting");
+  const [error, setError] = useState("");
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [conversationKind, setConversationKind] = useState<"direct" | "group">(
+    "direct",
+  );
+  const [participantInput, setParticipantInput] = useState("");
+  const [groupTitle, setGroupTitle] = useState("");
+  const [creating, setCreating] = useState(false);
+  const [createError, setCreateError] = useState("");
+  const socketRef = useRef<Socket | null>(null);
+  const selectedIdRef = useRef<string | null>(null);
+  selectedIdRef.current = selectedId;
+
+  const authenticatedRequest = useCallback(
+    async <T,>(path: string, options: RequestInit = {}) => {
+      if (!accessToken) throw new ApiError("Authentication is required.", 401);
+      try {
+        return await apiRequest<T>(path, options, accessToken);
+      } catch (cause) {
+        if (!(cause instanceof ApiError) || cause.status !== 401) throw cause;
+        const freshToken = await refreshAccessToken();
+        if (!freshToken) throw cause;
+        return apiRequest<T>(path, options, freshToken);
+      }
+    },
+    [accessToken, refreshAccessToken],
+  );
+
+  const loadConversations = useCallback(async () => {
+    try {
+      const result = await authenticatedRequest<{
+        conversations: Conversation[];
+      }>("/api/v1/conversations");
+      setConversations(result.conversations);
+      setSelectedId((current) =>
+        current && result.conversations.some((item) => item.id === current)
+          ? current
+          : (result.conversations[0]?.id ?? null),
+      );
+      setError("");
+    } catch (cause) {
+      setError(
+        cause instanceof Error
+          ? cause.message
+          : "Conversations could not be loaded.",
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, [authenticatedRequest]);
+
+  const loadHistory = useCallback(
+    async (conversationId: string, cursor?: string) => {
+      const query = new URLSearchParams({ limit: String(PAGE_SIZE) });
+      if (cursor) query.set("cursor", cursor);
+      const result = await authenticatedRequest<History>(
+        `/api/v1/conversations/${conversationId}/messages?${query.toString()}`,
+      );
+      if (cursor) setMessages((current) => [...result.messages, ...current]);
+      else setMessages(result.messages);
+      setNextCursor(result.nextCursor);
+      setHasMore(result.hasMore);
+    },
+    [authenticatedRequest],
+  );
+
+  useEffect(() => {
+    void loadConversations();
+  }, [loadConversations]);
+
+  useEffect(() => {
+    if (!accessToken) return;
+    const socket = io(API_URL, {
+      autoConnect: false,
+      auth: { accessToken },
+      reconnectionAttempts: 5,
+    });
+    socketRef.current = socket;
+
+    const onConnect = () => {
+      setConnection("connected");
+      void loadConversations();
+      const selected = selectedIdRef.current;
+      if (selected) {
+        socket.emit("conversation:join", { conversationId: selected });
+        void loadHistory(selected).catch((cause) =>
+          setError(
+            cause instanceof Error
+              ? cause.message
+              : "Message history could not be loaded.",
+          ),
+        );
+      }
+    };
+    const onDisconnect = () => setConnection("disconnected");
+    const onConnectError = async (cause: Error) => {
+      setConnection("disconnected");
+      if (cause.message !== "UNAUTHENTICATED") return;
+      const freshToken = await refreshAccessToken();
+      if (!freshToken) return;
+      socket.auth = { accessToken: freshToken };
+      socket.connect();
+    };
+    const onMessage = (message: Message) => {
+      setConversations((current) =>
+        current
+          .map((item) =>
+            item.id === message.conversationId
+              ? { ...item, updatedAt: message.createdAt, lastMessage: message }
+              : item,
+          )
+          .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)),
+      );
+      if (selectedIdRef.current === message.conversationId) {
+        setMessages((current) => upsertMessage(current, message));
+      }
+    };
+
+    socket.on("connect", onConnect);
+    socket.on("disconnect", onDisconnect);
+    socket.on("connect_error", onConnectError);
+    socket.on("message:new", onMessage);
+    socket.connect();
+
+    return () => {
+      socket.off("connect", onConnect);
+      socket.off("disconnect", onDisconnect);
+      socket.off("connect_error", onConnectError);
+      socket.off("message:new", onMessage);
+      socket.disconnect();
+      if (socketRef.current === socket) socketRef.current = null;
+    };
+  }, [accessToken, loadConversations, loadHistory, refreshAccessToken]);
+
+  useEffect(() => {
+    setMessages([]);
+    setNextCursor(null);
+    setHasMore(false);
+    if (!selectedId) return;
+    const socket = socketRef.current;
+    if (socket?.connected) {
+      socket.emit(
+        "conversation:join",
+        { conversationId: selectedId },
+        (response: SocketAck) => {
+          if (!response?.ok) {
+            setError(
+              response?.error?.message ||
+                "Conversation access could not be verified.",
+            );
+            if (response?.error?.code === "UNAUTHENTICATED") {
+              void refreshAccessToken();
+            }
+          }
+        },
+      );
+    }
+    void loadHistory(selectedId).catch((cause) => {
+      setError(
+        cause instanceof Error
+          ? cause.message
+          : "Message history could not be loaded.",
+      );
+    });
+  }, [selectedId, loadHistory, refreshAccessToken]);
+
+  async function handleCreateConversation(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setCreateError("");
+    const participantIds = [
+      ...new Set(
+        participantInput
+          .split(/[\s,]+/)
+          .map((item) => item.trim())
+          .filter(Boolean),
+      ),
+    ];
+    if (participantIds.length === 0) {
+      setCreateError("Enter at least one participant account ID.");
+      return;
+    }
+    if (conversationKind === "direct" && participantIds.length !== 1) {
+      setCreateError("A direct conversation accepts exactly one participant.");
+      return;
+    }
+    setCreating(true);
+    try {
+      const body =
+        conversationKind === "direct"
+          ? { kind: "direct" as const, participantId: participantIds[0] }
+          : {
+              kind: "group" as const,
+              title: groupTitle.trim(),
+              participantIds,
+            };
+      const result = await authenticatedRequest<{ conversation: Conversation }>(
+        "/api/v1/conversations",
+        {
+          method: "POST",
+          body: JSON.stringify(body),
+        },
+      );
+      setConversations((current) => [
+        result.conversation,
+        ...current.filter((item) => item.id !== result.conversation.id),
+      ]);
+      setSelectedId(result.conversation.id);
+      setDialogOpen(false);
+      setParticipantInput("");
+      setGroupTitle("");
+      setError("");
+    } catch (cause) {
+      setCreateError(
+        cause instanceof Error
+          ? cause.message
+          : "The conversation could not be created.",
+      );
+    } finally {
+      setCreating(false);
+    }
+  }
+
+  async function handleSend(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const body = draft.trim();
+    const socket = socketRef.current;
+    if (!body || !selectedId || !socket?.connected || sending) return;
+    setSending(true);
+    setError("");
+    try {
+      const ack = await new Promise<SocketAck>((resolve, reject) => {
+        const timeout = window.setTimeout(
+          () =>
+            reject(
+              new Error("The message send timed out. Reconnect and retry."),
+            ),
+          10000,
+        );
+        socket.emit(
+          "message:send",
+          {
+            conversationId: selectedId,
+            clientMessageId: crypto.randomUUID(),
+            body,
+          },
+          (response: SocketAck) => {
+            window.clearTimeout(timeout);
+            resolve(response);
+          },
+        );
+      });
+      if (!ack.ok) {
+        if (ack.error.code === "UNAUTHENTICATED") {
+          const refreshed = await refreshAccessToken();
+          if (!refreshed) {
+            throw new Error("Your session has expired. Sign in again.");
+          }
+          throw new Error(
+            "Your session was refreshed. Retry sending the message.",
+          );
+        }
+        throw new Error(ack.error.message);
+      }
+      setMessages((current) => upsertMessage(current, ack.data));
+      setDraft("");
+    } catch (cause) {
+      setError(
+        cause instanceof Error
+          ? cause.message
+          : "The message could not be sent.",
+      );
+    } finally {
+      setSending(false);
+    }
+  }
+
+  async function handleLoadOlder() {
+    if (!selectedId || !nextCursor || loadingOlder) return;
+    setLoadingOlder(true);
+    try {
+      await loadHistory(selectedId, nextCursor);
+    } catch (cause) {
+      setError(
+        cause instanceof Error
+          ? cause.message
+          : "Older messages could not be loaded.",
+      );
+    } finally {
+      setLoadingOlder(false);
+    }
+  }
+
+  const selected = conversations.find((item) => item.id === selectedId) ?? null;
+
+  return (
+    <>
+      <PageHeader
+        eyebrow="COLLABORATION"
+        title="Team chat"
+        description="Persistent direct and group conversations, backed by PostgreSQL and live Socket.IO delivery."
+        actions={
+          <Button
+            variant="primary"
+            onClick={() => {
+              setCreateError("");
+              setDialogOpen(true);
+            }}
+          >
+            New conversation
+          </Button>
+        }
+      />
+      {error && <Alert>{error}</Alert>}
+      <div className="chat-workspace">
+        <Panel className="chat-sidebar">
+          <div className="chat-sidebar-heading">
+            <div>
+              <p className="eyebrow">INBOX</p>
+              <h2>Conversations</h2>
+            </div>
+            <Badge tone={connection === "connected" ? "success" : "warning"}>
+              {connection === "connected"
+                ? "Live"
+                : connection === "connecting"
+                  ? "Connecting"
+                  : "Offline"}
+            </Badge>
+          </div>
+          <div className="chat-conversation-list">
+            {loading ? (
+              <p className="muted">Loading conversations…</p>
+            ) : conversations.length === 0 ? (
+              <div className="chat-list-empty">
+                No conversations yet. Start a direct or group chat.
+              </div>
+            ) : (
+              conversations.map((conversation) => (
+                <button
+                  className={`chat-conversation ${conversation.id === selectedId ? "active" : ""}`}
+                  key={conversation.id}
+                  type="button"
+                  onClick={() => setSelectedId(conversation.id)}
+                >
+                  <span className="chat-avatar">
+                    {getConversationInitial(conversation, user?.id)}
+                  </span>
+                  <span className="chat-conversation-copy">
+                    <strong>
+                      {getConversationName(conversation, user?.id)}
+                    </strong>
+                    <span>
+                      {conversation.lastMessage?.body ||
+                        (conversation.kind === "group"
+                          ? "Group conversation"
+                          : "No messages yet")}
+                    </span>
+                  </span>
+                  <span className="chat-conversation-meta">
+                    {conversation.kind === "group" ? "GROUP" : "DIRECT"}
+                  </span>
+                </button>
+              ))
+            )}
+          </div>
+        </Panel>
+
+        <Panel className="chat-thread-panel">
+          {selected ? (
+            <>
+              <header className="chat-thread-header">
+                <div className="chat-thread-identity">
+                  <span className="chat-avatar">
+                    {getConversationInitial(selected, user?.id)}
+                  </span>
+                  <div>
+                    <h2>{getConversationName(selected, user?.id)}</h2>
+                    <p>
+                      {selected.members.length}{" "}
+                      {selected.members.length === 1 ? "member" : "members"}
+                    </p>
+                  </div>
+                </div>
+                <Badge tone={selected.kind === "group" ? "accent" : "neutral"}>
+                  {selected.kind}
+                </Badge>
+              </header>
+              <div
+                className="chat-message-list"
+                aria-live="polite"
+                aria-relevant="additions"
+              >
+                {hasMore && (
+                  <div className="chat-load-older">
+                    <Button
+                      size="sm"
+                      onClick={handleLoadOlder}
+                      disabled={loadingOlder}
+                    >
+                      {loadingOlder ? "Loading…" : "Load older messages"}
+                    </Button>
+                  </div>
+                )}
+                {messages.length === 0 ? (
+                  <EmptyState
+                    icon="◌"
+                    title="Start the conversation"
+                    description="Messages are stored before they are acknowledged or delivered."
+                  />
+                ) : (
+                  messages.map((message) => {
+                    const own = message.sender.id === user?.id;
+                    return (
+                      <article
+                        className={`chat-message-row ${own ? "own" : ""}`}
+                        key={message.id}
+                      >
+                        {!own && (
+                          <span className="chat-message-avatar">
+                            {message.sender.displayName
+                              .slice(0, 1)
+                              .toUpperCase()}
+                          </span>
+                        )}
+                        <div className="chat-message-content">
+                          {!own && (
+                            <strong>{message.sender.displayName}</strong>
+                          )}
+                          <p>{message.body}</p>
+                          <time dateTime={message.createdAt}>
+                            {new Date(message.createdAt).toLocaleString()}
+                          </time>
+                        </div>
+                      </article>
+                    );
+                  })
+                )}
+              </div>
+              <form className="chat-composer" onSubmit={handleSend}>
+                <label className="sr-only" htmlFor="chat-message">
+                  Write a message
+                </label>
+                <textarea
+                  id="chat-message"
+                  value={draft}
+                  onChange={(event) => setDraft(event.target.value)}
+                  placeholder={
+                    connection === "connected"
+                      ? "Write a message…"
+                      : "Reconnect to send messages"
+                  }
+                  maxLength={5000}
+                  rows={2}
+                  disabled={connection !== "connected"}
+                />
+                <Button
+                  type="submit"
+                  variant="primary"
+                  disabled={
+                    !draft.trim() || sending || connection !== "connected"
+                  }
+                >
+                  {sending ? "Sending…" : "Send"}
+                </Button>
+              </form>
+            </>
+          ) : (
+            <EmptyState
+              icon="◌"
+              title="Select a conversation"
+              description="Choose a conversation from your inbox or create a new direct or group chat."
+            />
+          )}
+        </Panel>
+      </div>
+
+      <Dialog
+        open={dialogOpen}
+        title="New conversation"
+        description="Use participant account IDs from their Profile settings."
+        onClose={() => setDialogOpen(false)}
+      >
+        <form className="chat-create-form" onSubmit={handleCreateConversation}>
+          <div
+            className="chat-kind-toggle"
+            role="group"
+            aria-label="Conversation type"
+          >
+            <Button
+              type="button"
+              variant={conversationKind === "direct" ? "primary" : "secondary"}
+              onClick={() => setConversationKind("direct")}
+            >
+              Direct
+            </Button>
+            <Button
+              type="button"
+              variant={conversationKind === "group" ? "primary" : "secondary"}
+              onClick={() => setConversationKind("group")}
+            >
+              Group
+            </Button>
+          </div>
+          {conversationKind === "group" && (
+            <TextField
+              label="Group name"
+              value={groupTitle}
+              onChange={(event) => setGroupTitle(event.target.value)}
+              minLength={2}
+              maxLength={80}
+              required
+            />
+          )}
+          <TextField
+            label={
+              conversationKind === "direct"
+                ? "Participant account ID"
+                : "Participant account IDs"
+            }
+            value={participantInput}
+            onChange={(event) => setParticipantInput(event.target.value)}
+            placeholder={
+              conversationKind === "direct"
+                ? "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+                : "Paste IDs separated by commas"
+            }
+            required
+            hint={
+              conversationKind === "direct"
+                ? "Open Profile settings to copy the account ID."
+                : "Enter one or more IDs, separated by commas or spaces."
+            }
+          />
+          {createError && <Alert>{createError}</Alert>}
+          <div className="form-actions">
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => setDialogOpen(false)}
+            >
+              Cancel
+            </Button>
+            <Button type="submit" variant="primary" disabled={creating}>
+              {creating ? "Creating…" : "Create conversation"}
+            </Button>
+          </div>
+        </form>
+      </Dialog>
+    </>
+  );
+}
