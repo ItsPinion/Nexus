@@ -1,0 +1,95 @@
+ Volume nexus-phase11-e2e-27072-26263_nexus_pgdata Creating
+ Volume nexus-phase11-e2e-27072-26263_nexus_pgdata Creating
+ Network nexus-phase11-e2e-27072-26263_default Creating
+ Network nexus-phase11-e2e-27072-26263_default Creating
+ Volume nexus-phase11-e2e-27072-26263_nexus_pgdata Created
+ Volume nexus-phase11-e2e-27072-26263_nexus_pgdata Created
+ Network nexus-phase11-e2e-27072-26263_default Created
+ Network nexus-phase11-e2e-27072-26263_default Created
+ Container nexus-phase11-e2e-27072-26263-db-1 Creating
+ Container nexus-phase11-e2e-27072-26263-db-1 Created
+ Container nexus-phase11-e2e-27072-26263-db-1 Starting
+ Container nexus-phase11-e2e-27072-26263-db-1 Started
+ Container nexus-phase11-e2e-27072-26263-db-1 Waiting
+ Container nexus-phase11-e2e-27072-26263-db-1 Healthy
+
+> nexus@0.1.0 db:migrate /home/prottoy/Documents/Github/Nexus
+> corepack pnpm --filter @nexus/db db:migrate
+
+
+> @nexus/db@0.1.0 db:migrate /home/prottoy/Documents/Github/Nexus/packages/db
+> drizzle-kit migrate
+
+No config path provided, using default 'drizzle.config.ts'
+Reading config file '/home/prottoy/Documents/Github/Nexus/packages/db/drizzle.config.ts'
+Using 'postgres' driver for database querying
+[⣷] applying migrations...[2K[1G[⣯] applying migrations...[2K[1G[✓] migrations applied successfully!Running chromium journeys by spec file...
+
+Running 2 tests using 1 worker
+
+  ✓  1 [chromium] › e2e/auth.spec.ts:4:1 › registration, profile persistence, session restoration and logout (3.7s)
+  ✓  2 [chromium] › e2e/auth.spec.ts:48:1 › password recovery screens submit a request and complete a reset (1.6s)
+
+  2 passed (7.1s)
+Restarting isolated API between specs to reset only in-memory test rate-limit buckets...
+
+Running 1 test using 1 worker
+
+  ✓  1 [chromium] › e2e/chat.spec.ts:30:1 › direct and group chat persist messages and realtime read receipts (5.6s)
+
+  1 passed (6.2s)
+Restarting isolated API between specs to reset only in-memory test rate-limit buckets...
+
+Running 1 test using 1 worker
+
+  ✓  1 [chromium] › e2e/planner.spec.ts:4:1 › planner CRUD, mock account integration and analytics metrics (5.0s)
+
+  1 passed (5.8s)
+Restarting isolated API between specs to reset only in-memory test rate-limit buckets...
+
+Running 2 tests using 1 worker
+
+  ✓  1 [chromium] › e2e/security.spec.ts:27:1 › authorization boundaries prevent cross-user social-account access and reject untrusted origins (974ms)
+  ✓  2 [chromium] › e2e/security.spec.ts:93:1 › authenticated application routes remain usable without horizontal overflow at common widths (9.6s)
+
+  2 passed (11.3s)
+Restarting API between browser projects...
+Running firefox journeys by spec file...
+
+Running 2 tests using 1 worker
+
+  ✓  1 [firefox] › e2e/auth.spec.ts:4:1 › registration, profile persistence, session restoration and logout (4.7s)
+  ✓  2 [firefox] › e2e/auth.spec.ts:48:1 › password recovery screens submit a request and complete a reset (1.7s)
+
+  2 passed (7.6s)
+Restarting isolated API between specs to reset only in-memory test rate-limit buckets...
+
+Running 1 test using 1 worker
+
+  ✓  1 [firefox] › e2e/chat.spec.ts:30:1 › direct and group chat persist messages and realtime read receipts (6.5s)
+
+  1 passed (7.7s)
+Restarting isolated API between specs to reset only in-memory test rate-limit buckets...
+
+Running 1 test using 1 worker
+
+  ✓  1 [firefox] › e2e/planner.spec.ts:4:1 › planner CRUD, mock account integration and analytics metrics (5.0s)
+
+  1 passed (6.1s)
+Restarting isolated API between specs to reset only in-memory test rate-limit buckets...
+
+Running 2 tests using 1 worker
+
+  ✓  1 [firefox] › e2e/security.spec.ts:27:1 › authorization boundaries prevent cross-user social-account access and reject untrusted origins (1.8s)
+  ✓  2 [firefox] › e2e/security.spec.ts:93:1 › authenticated application routes remain usable without horizontal overflow at common widths (11.3s)
+
+  2 passed (14.3s)
+Successful screenshots: docs/evidence/screenshots/
+ Container nexus-phase11-e2e-27072-26263-db-1 Stopping
+ Container nexus-phase11-e2e-27072-26263-db-1 Stopped
+ Container nexus-phase11-e2e-27072-26263-db-1 Removing
+ Container nexus-phase11-e2e-27072-26263-db-1 Removed
+ Volume nexus-phase11-e2e-27072-26263_nexus_pgdata Removing
+ Network nexus-phase11-e2e-27072-26263_default Removing
+ Volume nexus-phase11-e2e-27072-26263_nexus_pgdata Removed
+ Network nexus-phase11-e2e-27072-26263_default Removed

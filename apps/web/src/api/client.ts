@@ -95,6 +95,16 @@ export const authApi = {
       method: "POST",
       body: JSON.stringify({ displayName, email, password }),
     }),
+  forgotPassword: (email: string) =>
+    apiRequest<{ message: string }>("/api/v1/auth/forgot-password", {
+      method: "POST",
+      body: JSON.stringify({ email }),
+    }),
+  resetPassword: (token: string, password: string) =>
+    apiRequest<{ passwordReset: boolean }>("/api/v1/auth/reset-password", {
+      method: "POST",
+      body: JSON.stringify({ token, password }),
+    }),
   refresh: () =>
     apiRequest<SessionPayload>("/api/v1/auth/refresh", { method: "POST" }),
   logout: () =>

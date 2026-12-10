@@ -21,12 +21,12 @@ export function OverviewPage() {
         <Panel className="overview-card overview-featured">
           <div className="card-topline">
             <span className="card-icon">▥</span>
-            <Badge>Coming in Phase 8</Badge>
+            <Badge>Mock metrics</Badge>
           </div>
           <h2>Analytics</h2>
           <p>
-            Bring your social performance into one place and turn activity into
-            useful insights.
+            Review audience and activity snapshots from connected demo accounts.
+            Metrics are fixture data, not live social statistics.
           </p>
           <Link className="text-link" to="/analytics">
             Open analytics <span aria-hidden="true">↗</span>
@@ -35,12 +35,12 @@ export function OverviewPage() {
         <Panel className="overview-card">
           <div className="card-topline">
             <span className="card-icon">▦</span>
-            <Badge>Coming in Phase 9</Badge>
+            <Badge>Draft planning</Badge>
           </div>
           <h2>Content planner</h2>
           <p>
-            Organize text-first ideas and prepare drafts before publishing
-            workflows are added.
+            Create and organize drafts, preview text and optional image links,
+            and plan dates without publishing.
           </p>
           <Link className="text-link" to="/planner">
             Open planner <span aria-hidden="true">↗</span>
@@ -49,12 +49,12 @@ export function OverviewPage() {
         <Panel className="overview-card">
           <div className="card-topline">
             <span className="card-icon">◌</span>
-            <Badge>Coming in Phase 5</Badge>
+            <Badge>Realtime chat</Badge>
           </div>
           <h2>Team chat</h2>
           <p>
-            A shared place for direct and group conversations, with persistence
-            and realtime delivery.
+            Persistent direct and group conversations with realtime message
+            delivery, presence and read receipts.
           </p>
           <Link className="text-link" to="/chat">
             Open chat <span aria-hidden="true">↗</span>
@@ -66,9 +66,9 @@ export function OverviewPage() {
           <p className="eyebrow">ACCOUNT STATUS</p>
           <h2>Your identity is active</h2>
           <p className="muted">
-            Authentication and profile management are available. The product
-            areas above are navigation placeholders until their implementation
-            phases.
+            Authentication, content planning, analytics and collaboration are
+            available from this workspace. Social metrics use deterministic demo
+            data; live provider operations remain disabled.
           </p>
         </div>
         <div className="summary-meta">
@@ -81,8 +81,9 @@ export function OverviewPage() {
       <div className="overview-note">
         <span className="note-mark">i</span>
         <p>
-          Only implemented capabilities are marked active. No analytics, drafts,
-          connected accounts, or conversations are being simulated.
+          Nexus-owned drafts and chat messages are persisted. Analytics uses
+          deterministic mock snapshots; live social APIs and publishing remain
+          disabled.
         </p>
       </div>
     </>

@@ -17,6 +17,11 @@ This directory is the project record for Nexus and the source material for the i
 - [Phase 0 verification script](../scripts/test-phase-0.sh) — automated clean-checkout, build, PostgreSQL migration, Hono health, and Socket.IO checks.
 - [Phase 1 design baseline](phase-1/README.md) — proposed scope, requirements, acceptance criteria, ER diagram, API/socket contracts, risks and open decisions.
 - [Phase 1 design validator](../scripts/test-phase-1.sh) — checks design artifact completeness and FR/NFR coverage; it does not execute runtime product features.
+- [Phase 11 security integration audit](phase-11/security-integration-audit.md) — existing security primitives, test discovery fix, integration gaps and provider gating.
+- [Phase 11 browser E2E test plan](phase-11/e2e-test-plan.md) — Chromium/Firefox user journeys, isolated test runner and screenshot evidence.
+- [Phase 11 live-integration readiness](phase-11/live-integration-readiness.md) — provider onboarding, security groundwork and live-integration decision gates.
+- [Phase 12 test matrix](phase-12/test-matrix.md) — cross-browser journeys, responsive matrix, load-smoke workload and current test boundaries.
+- [Phase 12 security review](phase-12/security-review.md) — authentication/authorization review, dependency audit findings and residual risks.
 - [Phase 3 authentication design](phase-3/authentication-design.md) — accepted implementation defaults, API inventory, session lifecycle, security boundaries and deferred account workflows.
 - [Phase 3 verification script](../scripts/test-phase-3.sh) — isolated PostgreSQL auth/session/profile and Socket.IO verification.
 - [Project charter](project-charter.md) — purpose, scope, objectives, constraints.

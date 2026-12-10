@@ -6,7 +6,13 @@ import type { AddressInfo } from "node:net";
 import { Server as SocketServer } from "socket.io";
 import { io as socketClient } from "socket.io-client";
 import { eq } from "drizzle-orm";
-import { closeDatabase, db, sessions, users } from "@nexus/db";
+import {
+  closeDatabase,
+  db,
+  passwordResetTokens,
+  sessions,
+  users,
+} from "@nexus/db";
 import { createApp } from "./server.js";
 import { socketAuthMiddleware } from "./auth/middleware.js";
 import { hashOpaqueToken } from "./auth/crypto.js";
@@ -347,6 +353,81 @@ test("logout revokes the current family and expires the refresh cookie", async (
     headers: { authorization: `Bearer ${body.data.accessToken}` },
   });
   assert.equal(access.status, 401);
+});
+
+test("password reset is enumeration-safe, single-use, expires old sessions, and updates credentials", async () => {
+  let deliveredUrl = "";
+  let resolveDelivery!: () => void;
+  const delivered = new Promise<void>((resolve) => {
+    resolveDelivery = resolve;
+  });
+  const app = createApp({
+    rateLimiter: new InMemoryRateLimiter(),
+    getClientIp: () => "203.0.113.45",
+    sendResetEmail: async (_email, url) => {
+      deliveredUrl = url;
+      resolveDelivery();
+    },
+  });
+  const { email } = await register(app);
+  const loggedIn = await login(app, email);
+  const oldAccess = (await json<{ data: { accessToken: string } }>(loggedIn))
+    .data.accessToken;
+
+  const requestReset = (address: string) =>
+    app.request("/api/v1/auth/forgot-password", {
+      method: "POST",
+      headers: defaultHeaders,
+      body: JSON.stringify({ email: address }),
+    });
+  const known = await requestReset(email);
+  const unknown = await requestReset("not-registered@example.test");
+  assert.equal(known.status, 200);
+  assert.equal(unknown.status, 200);
+  assert.deepEqual(
+    (await json<{ data: unknown }>(known)).data,
+    (await json<{ data: unknown }>(unknown)).data,
+  );
+  await delivered;
+  assert.ok(
+    deliveredUrl.startsWith("http://localhost:5173/reset-password?token="),
+  );
+  const token = new URL(deliveredUrl).searchParams.get("token");
+  assert.ok(token);
+  const [storedToken] = await db.select().from(passwordResetTokens);
+  assert.ok(storedToken?.tokenHash);
+  assert.notEqual(storedToken?.tokenHash, token);
+
+  const changed = await app.request("/api/v1/auth/reset-password", {
+    method: "POST",
+    headers: defaultHeaders,
+    body: JSON.stringify({
+      token,
+      password: "a much stronger replacement passphrase",
+    }),
+  });
+  assert.equal(changed.status, 200);
+  const replay = await app.request("/api/v1/auth/reset-password", {
+    method: "POST",
+    headers: defaultHeaders,
+    body: JSON.stringify({ token, password: "another replacement passphrase" }),
+  });
+  assert.equal(replay.status, 400);
+
+  const oldSession = await app.request("/api/v1/users/me", {
+    headers: { authorization: `Bearer ${oldAccess}` },
+  });
+  assert.equal(oldSession.status, 401);
+  assert.equal((await login(app, email)).status, 401);
+  const newLogin = await app.request("/api/v1/auth/login", {
+    method: "POST",
+    headers: defaultHeaders,
+    body: JSON.stringify({
+      email,
+      password: "a much stronger replacement passphrase",
+    }),
+  });
+  assert.equal(newLogin.status, 200);
 });
 
 test("cookie-backed authentication routes reject untrusted and missing origins", async () => {

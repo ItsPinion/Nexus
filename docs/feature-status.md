@@ -1,6 +1,6 @@
 # Feature and Implementation Status
 
-**Last verified:** 1 December 2026 (Phase 10 scheduling/publishing mock pipeline integration-tested)
+**Last verified:** 10 December 2026 (Phase 12 browser, load-smoke and dependency verification)
 **Verified Phase 0 repository commit:** `79fff6e5dadcb7f3672457d3477ba85bf1639b88`
 **Interpretation:** Implemented means code exists; verified means a check was run and passed. Planned product features are not complete.
 
@@ -10,7 +10,7 @@
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
 | GitHub repository        | Created and synchronized with local main                                                                                                    | Phase 0 confirmed origin/main equals the tested commit                                |
 | pnpm monorepo            | Implemented with web, API, DB, and shared workspaces                                                                                        | Frozen-lockfile installation passed from a clean GitHub clone                         |
-| React/Vite app           | Registration/sign-in, protected profile, React Router v7 routes, responsive shell, live chat UI and analytics/planner placeholders          | Phase 5: workspace type-check/build passed; chat component included                   |
+| React/Vite app           | Registration/sign-in, protected profile, React Router v7 routes, responsive shell, live chat, analytics and content-planner modules         | Phase 5: workspace type-check/build passed; chat component included                   |
 | Tailwind CSS integration | Implemented through the Vite plugin; shared UI primitives and responsive shell styles added                                                 | Phase 4 production build and responsive/accessibility invariant checks passed         |
 | Hono API                 | Auth/profile plus protected conversation creation/list, group membership and cursor-paginated message history                               | Phase 5 API/database integration suite passed                                         |
 | Socket.IO server         | Per-event session validation, authenticated user rooms, message fan-out, multi-socket presence, ephemeral typing, receipt and unread events | Phase 6 independent authenticated client tests passed                                 |
@@ -32,11 +32,11 @@
 | Registration and login          | Verified        | Validated account creation, Argon2id password hashing, generic credential failures, and frontend login/register forms        |
 | Refresh-token/session lifecycle | Verified        | 15-minute access tokens, seven-day rotating refresh sessions, hashed persistence, replay-family revocation and logout        |
 | User profile management         | Verified        | Authenticated /users/me read/update; only displayName is editable and self-scoped                                            |
-| Social account connection       | Planned         | OAuth/provider adapter not implemented                                                                                       |
-| Social metric ingestion         | Planned         | Mock provider and normalization still needed                                                                                 |
-| Analytics charts                | Planned         | Recharts dependency exists; dashboard charts not implemented                                                                 |
+| Social account connection       | Verified (mock) | Deterministic demo identities connect/disconnect; no live OAuth                                                              |
+| Social metric ingestion         | Verified (mock) | Deterministic fixture metrics; no live provider API calls                                                                    |
+| Analytics charts                | Verified (mock) | KPI aggregation, charts, metric details and refresh use fixture snapshots                                                    |
 | Post drafts                     | Verified        | Text CRUD with optional image URL, target validation, draft/planned state, calendar and ownership checks (Phase 9)           |
-| Post publishing                 | Planned         | Mock-provider workflow first; live platform/API access deferred                                                              |
+| Post publishing                 | Verified (mock) | Queue/worker uses mock publisher; live platform/API access deferred                                                          |
 | Post scheduling                 | Verified (mock) | PostgreSQL job queue, worker, locking, idempotency, retries, failure/manual retry, scheduler state and planner UI (Phase 10) |
 | One-to-one chat                 | Verified        | One persistent conversation per unique user pair; authenticated REST history and Socket.IO text messages                     |
 | Group chat                      | Verified        | Owner-managed membership, ownership transfer, member leave and active-member authorization                                   |
@@ -50,7 +50,7 @@
 
 ## Current limitations
 
-The repository now includes verified authentication, a responsive routed application shell, persistent direct/group chat, and an integration-tested collaboration baseline. Social provider integrations and live provider publishing, deployment, browser-driven UI E2E tests and rendered screenshots remain outstanding. Mock scheduling/publishing execution is implemented and integration-tested. Text draft/calendar workflow is implemented and integration-tested. Message edits/deletes, binary uploads/media storage and E2EE are excluded. Optional external image URL references are supported for posts and messages. Presence/typing are process-local and require shared infrastructure for multi-node deployment. Production TLS/at-rest encryption has not been verified (D-11); account deletion and retention remain pending (D-12). Email verification, password reset, email changes and admin management are deferred.
+The repository includes verified authentication and password recovery, a responsive routed application shell, persistent direct/group chat, collaboration, analytics, mock social accounts, content planning and mock publishing. Phase 11 and Phase 12 browser E2E cover authentication/session lifecycle, password recovery, chat, planner, mock account connection, analytics, cross-user authorization and responsive layouts. Live social-provider operations are out of scope for this release; provider-specific token security remains future integration work; production deployment remains open. Message edits/deletes, binary uploads/media storage and E2EE are excluded. Optional external image URL references are supported for posts and messages. Presence/typing are process-local and require shared infrastructure for multi-node deployment. Production TLS/at-rest encryption has not been verified (D-11); account deletion and retention remain pending (D-12). Email verification, email changes and admin management are deferred.
 
 Phase 0 and Phase 2 verify setup/backend foundations; Phase 3 verifies the implemented authentication behavior in an isolated test environment. These suites do not constitute a formal security audit, penetration test, load test, production deployment, or certification of production readiness. The initial rate limiter is in-memory and single-process.
 
@@ -75,7 +75,7 @@ Update this table whenever a feature changes state, and link relevant tests and 
 
 - **Status:** Complete for deterministic mock integration; live OAuth/provider access is not implemented or claimed.
 - **Delivered:** Provider fixture adapter, capability boundary, persistent account connect/disconnect workflow, normalized mock metrics, authenticated routes and account UI.
-- **Limitations:** No OAuth callback/state flow, real token storage, live provider SDK/API, real publishing, refresh token lifecycle, or screenshot/browser E2E.
+- **Limitations:** No OAuth callback/state flow, real token storage, live provider SDK/API, real publishing or refresh-token lifecycle. Phase 11 browser tests verify the deterministic mock account/metrics UI only.
 
 ## Phase 8 — Social analytics dashboard
 
@@ -96,14 +96,26 @@ Update this table whenever a feature changes state, and link relevant tests and 
 - **Status:** Complete and integration-tested (mock publisher).
 - **Delivered:** Persistent PostgreSQL publishing jobs and attempts, due-job worker, locking, idempotency, state transitions, retry/backoff, terminal failure, manual retry and mock execution.
 - **Evidence:** `docs/evidence/phase-10-test-results.log`.
-- **Limitations:** Real provider publishing remains deferred to Phase 11 and platform permissions. Browser E2E/screenshots remain outstanding.
+- **Limitations:** Real provider publishing remains deferred to Phase 11 and platform permissions. Planner CRUD and planned-date browser verification plus a planner screenshot are captured in Phase 11 evidence.
 
-## Phase 11 — Nexus-owned content and collaboration consolidation
+## Phase 11 — Integration consolidation
 
-- **Status:** In progress — Nexus-owned posts/messages with optional external image URLs are implemented; browser-driven E2E and screenshot evidence remain outstanding.
-- **Verified:** Content and chat persist in Nexus. URL references are optional; uploads and dedicated media storage are excluded.
-- **Live social provider integration:** Deferred and optional; the mock provider remains the only verified adapter.
+- **Status:** Complete — 8/8 browser E2E tests passed across Chromium and Firefox; password recovery verified; mock-only social integration scope recorded. Production email sender configuration is a deployment prerequisite, not an unfinished Phase 11 code task.
+- **Browser verification:** 8/8 Phase 11 Playwright tests passed across Chromium and Firefox using isolated PostgreSQL, including forgot-password and reset-password screens.
+- **API verification:** At Phase 11 closure, the database-backed suite passed 39/39 tests and the Phase 10 harness passed 22/22 gates; includes hashed/single-use reset token, expiry, enumeration safety, session revocation and new-password login.
+- **Delivered evidence:** Authentication/session lifecycle, password recovery, direct and group chat, realtime receipts, planner CRUD, mock social account/metrics, analytics refresh, and sanitized workspace/chat/planner/analytics screenshots.
+- **UI correction:** Overview cards now accurately describe implemented modules and mock-data limitations.
+- **Account recovery:** Expiring single-use password-reset tokens are stored as SHA-256 hashes; generic responses and IP/email rate limits mitigate enumeration and abuse; successful resets revoke existing sessions. Resend is used for production email, while local development logs the link.
+- **Security groundwork:** AES-256-GCM encryption and OAuth-state digest helpers are tested and included in the standard API suite. They remain unused until a live social provider is selected; no OAuth flow is required for the current mock-only release.
+- **Live social integration:** Explicitly out of scope for this release. Deterministic mock provider only; no live OAuth credentials, provider API calls or live publishing are implemented or claimed.
 
-### Phase 11 — Security groundwork
+## Phase 12 — Integration testing and quality hardening
 
-- Added tested AES-256-GCM secret encryption and OAuth-state digest verification primitives. These are not yet integrated into persistence, configuration, OAuth endpoints or live provider flows.
+- **Status:** In progress — browser/API regression suites, responsive matrix, dependency audit, local load smoke and basic accessibility checks are passing; longer-duration Socket.IO soak remains.
+- **Browser E2E:** 14/14 Playwright tests passed across Chromium and Firefox. Includes password recovery, registration/session lifecycle, chat, planner, mock analytics/social workflows, cross-user social-account isolation, Origin enforcement and keyboard focus sequence.
+- **Responsive:** 360, 390, 768, 1024 and 1440 CSS px verified across workspace, chat, planner, accounts and analytics in both browser engines; no horizontal overflow observed.
+- **API/realtime:** 40/40 API/database/provider/security tests and 22/22 Phase 10 verification gates passed after dependency updates; includes stale publishing-worker lease recovery.
+- **Load smoke:** 400 HTTP requests at concurrency 10 against isolated PostgreSQL-backed liveness/readiness endpoints; zero failures, p95 22.3 ms and 16.7 ms respectively in the latest run.
+- **Dependencies:** Initial production audit advisories for Drizzle ORM, `ws` and `@hono/node-server` were patched; final `pnpm audit --prod` reports no known vulnerabilities.
+- **Security review:** Engineering review and targeted secret-pattern scan recorded in `docs/phase-12/security-review.md`. Gitleaks was unavailable; no formal penetration test or independent security audit is claimed.
+- **Remaining:** Long-duration Socket.IO reconnect/soak, automated axe/screen-reader accessibility review and production-scale load remain open. Process-local rate limiting and presence/typing remain multi-instance deployment limitations.

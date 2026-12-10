@@ -19,24 +19,33 @@ Do not commit secrets, live access tokens, personal messages, private emails, or
 | E-021       | Phase 4 frontend application-shell verification               | 2026-12-01           | phase-4-test-results.log                                 | 28 checks passed; workspace type-check/build, auth route boundaries, UI invariants and seven production SPA routes verified        |
 | E-022       | Phase 4 frontend routing/session/UI decision                  | 2026-12-01           | ../decision-log.md (ADR-016)                             | Records approved React Router v7, in-memory auth context, existing Tailwind UI primitives and honest module placeholders           |
 
-The Phase 4 shell and authentication/profile routes are implemented. Rendered screenshots and browser-driven sign-in, registration, and profile evidence are still pending; the current Phase 4 log records build and production-route smoke checks rather than visual/browser testing.
+The Phase 4 shell and authentication/profile routes are implemented. Phase 11 later adds browser-driven registration, sign-in, profile persistence and logout checks plus a sanitized workspace screenshot; see E-036 and E-037.
+
+## Phase 11 browser evidence — 10 December 2026
+
+| Evidence ID | Item                                       | Date       | Location                   | What it proves                                                                                                                                                                                                                            |
+| ----------- | ------------------------------------------ | ---------- | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| E-036       | Phase 11 Playwright browser E2E result log | 2026-12-10 | phase-11-e2e-results.log   | 8/8 tests passed: authentication/session lifecycle, password recovery, direct/group chat with realtime read receipts, planner CRUD, mock social account and analytics refresh; 4 Chromium and 4 Firefox tests against isolated PostgreSQL |
+| E-037       | Phase 11 Chromium UI screenshots           | 2026-12-10 | screenshots/phase-11-*.png | Eight sanitized desktop/mobile workspace, chat, planner and analytics screenshots using synthetic accounts and content; 390x844 overflow checks passed                                                                                    |
+
+The Phase 11 browser runner uses a disposable Compose project, database volume and temporary API/Vite processes. It does not reset or reuse the normal Nexus development database. The 8/8 browser run archived its successful log and removed its own temporary infrastructure. Screenshots contain only synthetic test identities and content. E-036 includes the forgot-password and reset-password browser journey.
 
 ## Evidence to collect
 
-| Evidence ID | Item                                       | When to capture                  | Status                                                                       |
-| ----------- | ------------------------------------------ | -------------------------------- | ---------------------------------------------------------------------------- |
-| E-001       | Initial repository and project structure   | Foundation milestone             | Structure committed; screenshot pending                                      |
-| E-002       | Frontend workspace screenshot              | First runnable UI milestone      | Pending                                                                      |
-| E-003       | Hono health endpoint response              | API foundation                   | Verified in Phase 0 log; screenshot pending                                  |
-| E-004       | Database ER diagram and migration output   | Database schema milestone        | Initial migration verified; ER diagram pending                               |
-| E-005       | Authentication flow                        | Authentication milestone         | API, integration test log and screens implemented; screenshot pending        |
-| E-006       | One-to-one chat and realtime delivery      | Chat milestone                   | Pending                                                                      |
-| E-007       | Group chat, presence, and read receipts    | Chat milestone                   | Pending                                                                      |
-| E-008       | Analytics dashboard with known sample data | Analytics milestone              | Pending                                                                      |
-| E-009       | Content calendar and scheduling behavior   | Scheduling milestone             | Pending                                                                      |
-| E-010       | Social provider integration evidence       | When provider access is approved | Pending                                                                      |
-| E-011       | Test suite / final validation results      | Testing milestone                | Phase 0–4 verification logs recorded; browser-driven UI/E2E evidence pending |
-| E-012       | Final running application demonstration    | Final milestone                  | Pending                                                                      |
+| Evidence ID | Item                                       | When to capture                  | Status                                                                                               |
+| ----------- | ------------------------------------------ | -------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| E-001       | Initial repository and project structure   | Foundation milestone             | Structure committed; screenshot pending                                                              |
+| E-002       | Frontend workspace screenshot              | First runnable UI milestone      | Pending                                                                                              |
+| E-003       | Hono health endpoint response              | API foundation                   | Verified in Phase 0 log; screenshot pending                                                          |
+| E-004       | Database ER diagram and migration output   | Database schema milestone        | Initial migration verified; ER diagram pending                                                       |
+| E-005       | Authentication flow                        | Authentication milestone         | API and browser registration/profile/logout flow verified; workspace screenshot captured under E-037 |
+| E-006       | One-to-one chat and realtime delivery      | Chat milestone                   | Direct chat flow and message persistence verified in E-036                                           |
+| E-007       | Group chat, presence, and read receipts    | Chat milestone                   | Group chat and read receipts verified in E-036                                                       |
+| E-008       | Analytics dashboard with known sample data | Analytics milestone              | Mock analytics refresh and screenshot captured in E-036/E-037                                        |
+| E-009       | Content calendar and scheduling behavior   | Scheduling milestone             | Planner CRUD/date flow and screenshot captured in E-036/E-037; publishing queue UI remains open      |
+| E-010       | Social provider integration evidence       | When provider access is approved | Pending                                                                                              |
+| E-011       | Test suite / final validation results      | Testing milestone                | Phase 0–10 logs and Phase 11 browser E2E/screenshot evidence recorded                                |
+| E-012       | Final running application demonstration    | Final milestone                  | Pending                                                                                              |
 
 ## Evidence entry template
 
@@ -52,31 +61,43 @@ The Phase 4 shell and authentication/profile routes are implemented. Rendered sc
 | E-024 | Phase 5 additive chat schema migration | 2026-12-01 | `../../packages/db/drizzle/0002_bored_post.sql` | Adds direct/group conversation, active membership and persisted text-message schema with indexes and foreign keys |
 | E-025 | Phase 5 working decisions | 2026-12-01 | `../decision-log.md` (ADR-017) | Records provisional direct/group governance, message persistence, idempotency, pagination and transport defaults |
 
-Phase 5 includes REST/database/Socket.IO integration evidence and a production build of the chat UI. Browser-driven UI tests and rendered screenshots have not been captured. The test log identifies exactly what the automated checks prove and what remains unverified.
+Phase 5 includes REST/database/Socket.IO integration evidence and a production build of the chat UI. Phase 11 later adds browser-driven direct/group chat and receipt verification plus sanitized screenshots; see E-036 and E-037. The test log identifies exactly what the automated checks prove and what remains unverified.
 
 | E-026 | Phase 6 isolated PostgreSQL, collaboration and security integration test log | 2026-12-01 | `phase-6-test-results.log` | 13 phase gates and 31 API/database tests passed; presence, typing, receipts, unread counts, authorization, migrations, workspace builds and API readiness verified |
 | E-027 | Phase 6 chat security/collaboration model | 2026-12-01 | `../phase-6/security-model.md` | Defines delivered/read, presence/typing, unread-count, process-local and deployment-encryption boundaries |
 | E-028 | Phase 6 per-recipient message receipt migration | 2026-12-01 | `../../packages/db/drizzle/0003_odd_zeigeist.sql` | Adds unique message/recipient receipts, delivery/read timestamps and unread-query indexes |
 
-Phase 6 evidence verifies REST/database/Socket.IO collaboration with independent authenticated clients and a production build. It does not claim browser-driven UI E2E, screenshots, multi-node presence, production TLS/at-rest configuration, E2EE, load testing or a formal security audit.
+Phase 6 evidence verifies REST/database/Socket.IO collaboration with independent authenticated clients and a production build. Phase 11 adds browser UI E2E and screenshots; this does not claim multi-node presence, production TLS/at-rest configuration, E2EE, load testing or a formal security audit.
 
 | E-029 | Phase 7 mock social-provider integration verification | 2026-12-01 | `phase-7-test-results.log` | 13 gates and 34 API/database/provider fixture tests passed; fresh migration, type-check, builds and API readiness/shutdown verified |
 | E-030 | Phase 7 social account schema migration | 2026-12-01 | `../../packages/db/drizzle/0004_chubby_captain_universe.sql` | Persistent social account metadata schema and ownership indexes |
 
-Phase 7 evidence is mock-provider based. OAuth callback/state handling, live provider permissions, token storage/refresh, publishing, browser screenshots and browser E2E remain unverified.
+Phase 7 evidence is mock-provider based. Phase 11 verifies mock account connection and metrics in the browser; OAuth callback/state handling, live provider permissions, token storage/refresh and real publishing remain unverified.
 
 | E-031 | Phase 8 analytics dashboard verification | 2026-12-01 | phase-8-test-results.log | 23 gates and 34 API/database/provider fixture tests passed; fresh migration, type-check, builds and API readiness/shutdown verified |
 
-Phase 8 uses mock snapshots and no historical comparisons. Live provider data, browser E2E and screenshot evidence remain unverified.
+Phase 8 uses mock snapshots and no historical comparisons. Phase 11 verifies the mock analytics refresh flow and captures an analytics screenshot; live provider data remains unverified.
 
 | E-032 | Phase 9 content management/calendar verification | 2026-12-01 | `phase-9-test-results.log` | 19 gates and 34 existing API tests passed; draft CRUD, planned-state transitions, validation and ownership isolation integration flow passed |
 
-| E-033 | Phase 10 scheduling and mock publishing verification | 2026-12-01 | `phase-10-test-results.log` | 21 gates and 34 API tests passed; queue, worker, retries, failure, manual retry and idempotency flow passed |
+| E-033 | Phase 10 scheduling and mock publishing verification (rerun) | 2026-12-10 | phase-10-test-results.log | 22 gates and 40 API/database/provider/security tests passed; queue, worker recovery, retries, failure, manual retry, idempotency, token-vault and password-reset tests passed |
 
 | E-034 | Phase 11 live-provider readiness audit | 2026-12-01 | `../phase-11/live-integration-readiness.md` | Provider onboarding and security/access gates documented; no live integration claimed |
 
-- E-035: Phase 11 provider-neutral security primitives tests — `apps/api/src/social/security/token-vault.test.ts` (4 tests)
+- E-035: Phase 11 provider-neutral security primitives tests — apps/api/src/social/security/token-vault.test.ts (4 tests); now included in the standard API test command.
 
 ## External image URL change (1 December 2026)
 
-Schema and API validation were checked against fresh isolated PostgreSQL migrations through Phase 10. Phase 9's isolated suite was rerun and reported 19 passed, 0 failed. Phase 10's isolated suite was rerun and reported its 34 API/database tests passing, workspace typechecks/builds, and scheduling/content integration gates passing. See the archived Phase 9 and Phase 10 logs. No browser screenshots were captured.
+Schema and API validation were checked against fresh isolated PostgreSQL migrations through Phase 10. Phase 9's isolated suite reported 19 passed, 0 failed; the latest Phase 10 isolated rerun reported 40 API/database/provider/security tests passing across 22 gates. Phase 11 later captured browser screenshots and E2E evidence; see E-036 and E-037.
+
+## Phase 12 — Integration and quality hardening (2026-12-10)
+
+| Evidence ID | Item                                     | Date       | Location                         | What it proves                                                                                                                                                        |
+| ----------- | ---------------------------------------- | ---------- | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| E-038       | Phase 12 cross-browser E2E log           | 2026-12-10 | `phase-12-e2e-results.log`       | 14/14 tests passed: seven Chromium and seven Firefox; auth/password recovery, chat, planner/analytics, cross-user authorization, responsive and keyboard-focus checks |
+| E-039       | Phase 12 isolated load/reliability smoke | 2026-12-10 | `phase-12-load-results.log`      | Fresh PostgreSQL migrations; 400 health/readiness requests at concurrency 10; zero failures; p95 22.3 ms and 16.7 ms; graceful shutdown and isolated cleanup          |
+| E-040       | Phase 12 security review                 | 2026-12-10 | `../phase-12/security-review.md` | Authentication/session, ownership, Origin/CORS, validation, error handling, dependency and secret-handling review; keyboard-focus baseline and residual risks         |
+| E-041       | Phase 12 production dependency audit     | 2026-12-10 | `phase-12-dependency-audit.log`  | `pnpm audit --prod` reports no known vulnerabilities after dependency updates                                                                                         |
+| E-042       | Phase 12 test matrix                     | 2026-12-10 | `../phase-12/test-matrix.md`     | Browser/API/load coverage, thresholds, results and remaining test gaps                                                                                                |
+
+The Phase 12 E2E runner uses the same disposable PostgreSQL/browser infrastructure as Phase 11 but writes a separate Phase 12 log. It restarts the isolated API between spec files and browser projects to reset only process-local test rate-limit buckets. The regular registration/login rate limits remain enabled; the normal developer database is not used or reset. Responsive checks cover five viewport widths across five authenticated routes in both browser engines.

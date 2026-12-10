@@ -1,0 +1,404 @@
+NEXUS PHASE 10 — CONTENT MANAGEMENT AND CALENDAR
+Started: 2026-12-10T17:54:14+05:30
+PASS: Runtime and required CLI tools are available
+PASS: Worker implementation exists
+PASS: Publishing queue API exists
+PASS: Content planner UI exists
+PASS: Calendar view implemented
+PASS: Preview implemented
+PASS: Timezone-aware planner date control implemented
+PASS: External image URL option communicated
+PASS: External image URL schema and server validation exist
+PASS: Isolated Compose configuration validates
+ Volume nexus-phase10-20420-30005_nexus_pgdata Creating
+ Volume nexus-phase10-20420-30005_nexus_pgdata Creating
+ Network nexus-phase10-20420-30005_default Creating
+ Network nexus-phase10-20420-30005_default Creating
+ Volume nexus-phase10-20420-30005_nexus_pgdata Created
+ Volume nexus-phase10-20420-30005_nexus_pgdata Created
+ Network nexus-phase10-20420-30005_default Created
+ Network nexus-phase10-20420-30005_default Created
+ Container nexus-phase10-20420-30005-db-1 Creating
+ Container nexus-phase10-20420-30005-db-1 Created
+ Container nexus-phase10-20420-30005-db-1 Starting
+ Container nexus-phase10-20420-30005-db-1 Started
+ Container nexus-phase10-20420-30005-db-1 Waiting
+ Container nexus-phase10-20420-30005-db-1 Healthy
+PASS: Isolated PostgreSQL container is healthy
+
+> nexus@0.1.0 db:generate /home/prottoy/Documents/Github/Nexus
+> corepack pnpm --filter @nexus/db db:generate
+
+
+> @nexus/db@0.1.0 db:generate /home/prottoy/Documents/Github/Nexus/packages/db
+> drizzle-kit generate
+
+No config path provided, using default 'drizzle.config.ts'
+Reading config file '/home/prottoy/Documents/Github/Nexus/packages/db/drizzle.config.ts'
+11 tables
+conversation_members 6 columns 3 indexes 2 fks
+conversations 7 columns 2 indexes 1 fks
+message_receipts 6 columns 3 indexes 2 fks
+messages 7 columns 2 indexes 2 fks
+password_reset_tokens 6 columns 2 indexes 1 fks
+posts 11 columns 2 indexes 1 fks
+publishing_attempts 7 columns 2 indexes 1 fks
+publishing_jobs 14 columns 2 indexes 2 fks
+sessions 10 columns 4 indexes 1 fks
+social_accounts 11 columns 2 indexes 1 fks
+users 7 columns 0 indexes 0 fks
+
+No schema changes, nothing to migrate 😴
+PASS: Committed Drizzle migration matches the schema
+
+=== Apply all committed migrations to a fresh PostgreSQL database ===
+
+> nexus@0.1.0 db:migrate /home/prottoy/Documents/Github/Nexus
+> corepack pnpm --filter @nexus/db db:migrate
+
+
+> @nexus/db@0.1.0 db:migrate /home/prottoy/Documents/Github/Nexus/packages/db
+> drizzle-kit migrate
+
+No config path provided, using default 'drizzle.config.ts'
+Reading config file '/home/prottoy/Documents/Github/Nexus/packages/db/drizzle.config.ts'
+Using 'postgres' driver for database querying
+[⣷] applying migrations...[2K[1G[⣯] applying migrations...[2K[1G[⣟] applying migrations...[2K[1G[✓] migrations applied successfully!PASS: Apply all committed migrations to a fresh PostgreSQL database
+PASS: Fresh schema contains auth, chat, social accounts, posts and publishing queue tables
+PASS: Direct-pair uniqueness, active membership, receipts and unread indexes exist
+
+=== API/database, provider fixture and independent Socket.IO client integration tests ===
+
+> @nexus/api@0.1.0 test /home/prottoy/Documents/Github/Nexus/apps/api
+> tsx --test src/*.test.ts src/social/*.test.ts src/social/security/*.test.ts src/publishing/*.test.ts ../../packages/db/src/*.test.ts
+
+✔ database environment accepts PostgreSQL URLs (2.079494ms)
+✔ database environment rejects missing, malformed, or non-PostgreSQL URLs (2.08936ms)
+✔ database client can ping PostgreSQL and close its connection pool (75.132425ms)
+<-- POST /api/v1/auth/register
+--> POST /api/v1/auth/register [33m400[0m 7ms
+<-- POST /api/v1/auth/register
+--> POST /api/v1/auth/register [33m400[0m 1ms
+<-- POST /api/v1/auth/register
+--> POST /api/v1/auth/register [33m400[0m 2ms
+<-- POST /api/v1/auth/register
+--> POST /api/v1/auth/register [32m201[0m 111ms
+<-- POST /api/v1/auth/register
+--> POST /api/v1/auth/register [33m409[0m 59ms
+<-- POST /api/v1/auth/register
+✔ registration validates input, normalizes email, and never accepts a public admin role (211.903895ms)
+--> POST /api/v1/auth/register [32m201[0m 64ms
+<-- POST /api/v1/auth/login
+--> POST /api/v1/auth/login [33m401[0m 44ms
+<-- POST /api/v1/auth/login
+--> POST /api/v1/auth/login [33m401[0m 54ms
+<-- POST /api/v1/auth/login
+--> POST /api/v1/auth/login [32m200[0m 72ms
+<-- POST /api/v1/auth/register
+✔ invalid credentials use one generic error and a valid login creates a short-lived bearer session (242.705221ms)
+--> POST /api/v1/auth/register [32m201[0m 64ms
+<-- POST /api/v1/auth/register
+--> POST /api/v1/auth/register [32m201[0m 60ms
+<-- POST /api/v1/auth/login
+--> POST /api/v1/auth/login [32m200[0m 55ms
+<-- GET /api/v1/users/me
+--> GET /api/v1/users/me [33m401[0m 0ms
+<-- GET /api/v1/users/me
+--> GET /api/v1/users/me [32m200[0m 17ms
+<-- PATCH /api/v1/users/me
+--> PATCH /api/v1/users/me [32m200[0m 6ms
+<-- PATCH /api/v1/users/me
+--> PATCH /api/v1/users/me [33m403[0m 3ms
+<-- PATCH /api/v1/users/me
+--> PATCH /api/v1/users/me [33m400[0m 3ms
+<-- GET /api/v1/users/me
+--> GET /api/v1/users/me [33m401[0m 3ms
+<-- POST /api/v1/auth/register
+✔ authenticated profile is self-scoped and only displayName is editable (222.460592ms)
+--> POST /api/v1/auth/register [32m201[0m 52ms
+<-- POST /api/v1/auth/login
+--> POST /api/v1/auth/login [32m200[0m 48ms
+<-- POST /api/v1/auth/refresh
+--> POST /api/v1/auth/refresh [32m200[0m 13ms
+<-- GET /api/v1/users/me
+--> GET /api/v1/users/me [33m401[0m 3ms
+<-- GET /api/v1/users/me
+--> GET /api/v1/users/me [32m200[0m 3ms
+<-- POST /api/v1/auth/refresh
+--> POST /api/v1/auth/refresh [33m401[0m 6ms
+<-- GET /api/v1/users/me
+--> GET /api/v1/users/me [33m401[0m 3ms
+<-- POST /api/v1/auth/refresh
+--> POST /api/v1/auth/refresh [33m401[0m 4ms
+<-- POST /api/v1/auth/register
+✔ refresh rotation invalidates the old access token and replay revokes the entire token family (136.152017ms)
+--> POST /api/v1/auth/register [32m201[0m 45ms
+<-- POST /api/v1/auth/login
+--> POST /api/v1/auth/login [32m200[0m 54ms
+<-- GET /api/v1/users/me
+--> GET /api/v1/users/me [33m401[0m 3ms
+<-- POST /api/v1/auth/refresh
+--> POST /api/v1/auth/refresh [32m200[0m 16ms
+<-- POST /api/v1/auth/register
+✔ expired access tokens are rejected while a valid refresh can issue a new token (124.067791ms)
+--> POST /api/v1/auth/register [32m201[0m 30ms
+<-- POST /api/v1/auth/login
+--> POST /api/v1/auth/login [32m200[0m 42ms
+<-- POST /api/v1/auth/refresh
+--> POST /api/v1/auth/refresh [33m401[0m 6ms
+<-- GET /api/v1/users/me
+--> GET /api/v1/users/me [33m401[0m 4ms
+<-- POST /api/v1/auth/register
+✔ expired refresh tokens revoke their session family (89.315037ms)
+--> POST /api/v1/auth/register [32m201[0m 48ms
+<-- POST /api/v1/auth/login
+--> POST /api/v1/auth/login [32m200[0m 60ms
+<-- POST /api/v1/auth/logout
+--> POST /api/v1/auth/logout [32m200[0m 22ms
+<-- GET /api/v1/users/me
+--> GET /api/v1/users/me [33m401[0m 8ms
+<-- POST /api/v1/auth/register
+✔ logout revokes the current family and expires the refresh cookie (148.340669ms)
+--> POST /api/v1/auth/register [32m201[0m 74ms
+<-- POST /api/v1/auth/login
+--> POST /api/v1/auth/login [32m200[0m 58ms
+<-- POST /api/v1/auth/forgot-password
+--> POST /api/v1/auth/forgot-password [32m200[0m 2ms
+<-- POST /api/v1/auth/forgot-password
+--> POST /api/v1/auth/forgot-password [32m200[0m 1ms
+<-- POST /api/v1/auth/reset-password
+--> POST /api/v1/auth/reset-password [32m200[0m 88ms
+<-- POST /api/v1/auth/reset-password
+--> POST /api/v1/auth/reset-password [33m400[0m 55ms
+<-- GET /api/v1/users/me
+--> GET /api/v1/users/me [33m401[0m 4ms
+<-- POST /api/v1/auth/login
+--> POST /api/v1/auth/login [33m401[0m 52ms
+<-- POST /api/v1/auth/login
+--> POST /api/v1/auth/login [32m200[0m 47ms
+<-- POST /api/v1/auth/register
+--> POST /api/v1/auth/register [33m403[0m 1ms
+<-- POST /api/v1/auth/logout
+--> POST /api/v1/auth/logout [33m403[0m 1ms
+<-- POST /api/v1/auth/register
+--> POST /api/v1/auth/register [33m400[0m 1ms
+<-- POST /api/v1/auth/register
+--> POST /api/v1/auth/register [33m400[0m 1ms
+<-- POST /api/v1/auth/register
+--> POST /api/v1/auth/register [33m400[0m 1ms
+<-- POST /api/v1/auth/register
+--> POST /api/v1/auth/register [33m400[0m 0ms
+<-- POST /api/v1/auth/register
+--> POST /api/v1/auth/register [33m400[0m 1ms
+<-- POST /api/v1/auth/register
+--> POST /api/v1/auth/register [33m429[0m 1ms
+<-- POST /api/v1/auth/register
+✔ password reset is enumeration-safe, single-use, expires old sessions, and updates credentials (403.286306ms)
+✔ cookie-backed authentication routes reject untrusted and missing origins (4.085553ms)
+--> POST /api/v1/auth/register [32m201[0m 44ms
+<-- POST /api/v1/auth/login
+--> POST /api/v1/auth/login [33m401[0m 45ms
+<-- POST /api/v1/auth/login
+--> POST /api/v1/auth/login [33m401[0m 38ms
+<-- POST /api/v1/auth/login
+--> POST /api/v1/auth/login [33m401[0m 43ms
+<-- POST /api/v1/auth/login
+--> POST /api/v1/auth/login [33m401[0m 41ms
+<-- POST /api/v1/auth/login
+--> POST /api/v1/auth/login [33m401[0m 36ms
+<-- POST /api/v1/auth/login
+--> POST /api/v1/auth/login [33m401[0m 34ms
+<-- POST /api/v1/auth/login
+--> POST /api/v1/auth/login [33m401[0m 51ms
+<-- POST /api/v1/auth/login
+--> POST /api/v1/auth/login [33m401[0m 38ms
+<-- POST /api/v1/auth/login
+--> POST /api/v1/auth/login [33m401[0m 38ms
+<-- POST /api/v1/auth/login
+--> POST /api/v1/auth/login [33m401[0m 38ms
+<-- POST /api/v1/auth/login
+--> POST /api/v1/auth/login [33m429[0m 37ms
+<-- POST /api/v1/auth/register
+✔ registration and failed-login rate limits return 429 and Retry-After (499.287627ms)
+--> POST /api/v1/auth/register [32m201[0m 47ms
+<-- POST /api/v1/auth/login
+--> POST /api/v1/auth/login [32m200[0m 62ms
+✔ Socket.IO accepts the same valid bearer identity and rejects unauthenticated clients (218.606513ms)
+✔ rate limiter uses fixed windows and reports retry time (0.237877ms)
+<-- GET /api/v1/conversations
+--> GET /api/v1/conversations [33m401[0m 5ms
+<-- POST /api/v1/conversations
+--> POST /api/v1/conversations [32m201[0m 49ms
+<-- POST /api/v1/conversations
+--> POST /api/v1/conversations [32m201[0m 16ms
+<-- POST /api/v1/conversations
+--> POST /api/v1/conversations [32m201[0m 25ms
+<-- GET /api/v1/conversations/8144cc0f-cefa-4026-ba60-0dbe2fc7d8f9/messages
+--> GET /api/v1/conversations/8144cc0f-cefa-4026-ba60-0dbe2fc7d8f9/messages [33m404[0m 6ms
+<-- GET /api/v1/conversations
+--> GET /api/v1/conversations [32m200[0m 17ms
+<-- GET /api/v1/conversations
+--> GET /api/v1/conversations [32m200[0m 12ms
+<-- GET /api/v1/conversations
+--> GET /api/v1/conversations [32m200[0m 11ms
+<-- GET /api/v1/conversations
+--> GET /api/v1/conversations [32m200[0m 11ms
+<-- GET /api/v1/conversations/8144cc0f-cefa-4026-ba60-0dbe2fc7d8f9/messages?limit=2
+--> GET /api/v1/conversations/8144cc0f-cefa-4026-ba60-0dbe2fc7d8f9/messages?limit=2 [32m200[0m 16ms
+<-- GET /api/v1/conversations/8144cc0f-cefa-4026-ba60-0dbe2fc7d8f9/messages?limit=2&cursor=MjAyNi0xMi0xMFQxMjoyNDoyOC42NDFafjM0ZmIzYzQ3LTc3ZTgtNDg2OS1hNjI0LWE0ZTczZDA5MzBkNQ
+--> GET /api/v1/conversations/8144cc0f-cefa-4026-ba60-0dbe2fc7d8f9/messages?limit=2&cursor=MjAyNi0xMi0xMFQxMjoyNDoyOC42NDFafjM0ZmIzYzQ3LTc3ZTgtNDg2OS1hNjI0LWE0ZTczZDA5MzBkNQ [32m200[0m 20ms
+<-- GET /api/v1/conversations/8144cc0f-cefa-4026-ba60-0dbe2fc7d8f9/messages?cursor=bad
+--> GET /api/v1/conversations/8144cc0f-cefa-4026-ba60-0dbe2fc7d8f9/messages?cursor=bad [33m400[0m 12ms
+<-- PATCH /api/v1/conversations/8144cc0f-cefa-4026-ba60-0dbe2fc7d8f9/members
+--> PATCH /api/v1/conversations/8144cc0f-cefa-4026-ba60-0dbe2fc7d8f9/members [33m403[0m 17ms
+<-- PATCH /api/v1/conversations/8144cc0f-cefa-4026-ba60-0dbe2fc7d8f9/members
+--> PATCH /api/v1/conversations/8144cc0f-cefa-4026-ba60-0dbe2fc7d8f9/members [32m200[0m 32ms
+<-- GET /api/v1/conversations/8144cc0f-cefa-4026-ba60-0dbe2fc7d8f9/messages
+--> GET /api/v1/conversations/8144cc0f-cefa-4026-ba60-0dbe2fc7d8f9/messages [33m404[0m 8ms
+<-- POST /api/v1/conversations/8144cc0f-cefa-4026-ba60-0dbe2fc7d8f9/leave
+--> POST /api/v1/conversations/8144cc0f-cefa-4026-ba60-0dbe2fc7d8f9/leave [33m409[0m 7ms
+<-- PATCH /api/v1/conversations/8144cc0f-cefa-4026-ba60-0dbe2fc7d8f9/members
+--> PATCH /api/v1/conversations/8144cc0f-cefa-4026-ba60-0dbe2fc7d8f9/members [32m200[0m 46ms
+<-- POST /api/v1/conversations/8144cc0f-cefa-4026-ba60-0dbe2fc7d8f9/leave
+--> POST /api/v1/conversations/8144cc0f-cefa-4026-ba60-0dbe2fc7d8f9/leave [32m200[0m 12ms
+<-- PATCH /api/v1/conversations/8144cc0f-cefa-4026-ba60-0dbe2fc7d8f9/members
+--> PATCH /api/v1/conversations/8144cc0f-cefa-4026-ba60-0dbe2fc7d8f9/members [32m200[0m 18ms
+<-- GET /api/v1/conversations
+--> GET /api/v1/conversations [32m200[0m 6ms
+<-- GET /api/v1/conversations/6cf6e3b9-8bcb-4066-94ef-e1940582fbc3/messages
+--> GET /api/v1/conversations/6cf6e3b9-8bcb-4066-94ef-e1940582fbc3/messages [32m200[0m 9ms
+✔ Phases 5–6 chat messaging, presence, typing, receipts, unread state and authorization (5679.231858ms)
+✔ API environment accepts valid values and applies defaults (4.077632ms)
+✔ API environment rejects missing or non-PostgreSQL database URLs (3.741086ms)
+✔ API environment rejects invalid ports and CORS origins without echoing values (3.146171ms)
+<-- GET /missing
+--> GET /missing [33m404[0m 2ms
+Unhandled API error { requestId: 'd81c1797-0db3-481a-878a-8d52065c1b30', name: 'Error' }
+<-- GET /health
+--> GET /health [32m200[0m 3ms
+<-- GET /health/ready
+--> GET /health/ready [32m200[0m 1ms
+<-- GET /health/ready
+--> GET /health/ready [31m503[0m 2ms
+<-- GET /health/ready
+✔ request ID middleware adds a UUID header and success envelope (77.605205ms)
+✔ Zod validation returns a structured 400 error without echoing input (7.214724ms)
+✔ malformed JSON returns INVALID_JSON (3.474507ms)
+✔ unknown API routes use the documented 404 error envelope (8.899742ms)
+✔ unexpected server errors return generic 500 responses (2.8397ms)
+✔ liveness is independent of database availability (5.131067ms)
+✔ readiness returns 200 only when the database check succeeds (2.79235ms)
+✔ readiness returns a generic 503 when the database is unavailable (7.068865ms)
+--> GET /health/ready [32m200[0m 39ms
+✔ readiness checks the configured PostgreSQL database (41.987891ms)
+✔ graceful shutdown closes the server before the database and runs once (3.15782ms)
+Mock publish succeeded { jobId: '0b734c2d-a052-444c-bb80-d25dd910f14b', attempt: 1 }
+✔ publishing worker recovers a stale processing lease after an interrupted worker (239.629978ms)
+✔ shared success envelope schema accepts data and request metadata (10.946471ms)
+✔ shared success envelope schema rejects missing or invalid request IDs (2.937217ms)
+✔ shared error envelope schema requires code, message, details and request ID (6.402017ms)
+✔ mock provider identities are deterministic and safe (5.34528ms)
+✔ metrics fixtures are normalized and deterministic (1.685858ms)
+✔ mock capability claims accurately disable live actions (0.62267ms)
+✔ token vault encrypts and decrypts secrets (4.272421ms)
+✔ token vault uses distinct IVs and detects tampering (1.692793ms)
+✔ token vault rejects invalid keys and payload versions (0.483961ms)
+✔ OAuth state hashes are verifiable without storing the raw state (0.69685ms)
+ℹ tests 40
+ℹ suites 0
+ℹ pass 40
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8502.976682
+PASS: HTTP authorization, multi-device presence, typing expiry, persisted delivery/read receipts, unread counts, idempotency and multi-client socket delivery
+
+=== Workspace TypeScript checks ===
+
+> nexus@0.1.0 typecheck /home/prottoy/Documents/Github/Nexus
+> corepack pnpm -r typecheck
+
+Scope: 4 of 5 workspace projects
+apps/web typecheck$ tsc --noEmit
+packages/db typecheck$ tsc --noEmit
+packages/shared typecheck$ tsc --noEmit
+packages/shared typecheck: Done
+apps/web typecheck: Done
+packages/db typecheck: Done
+apps/api typecheck$ tsc --noEmit
+apps/api typecheck: Done
+PASS: Workspace TypeScript checks
+
+=== Workspace production builds ===
+
+> nexus@0.1.0 build /home/prottoy/Documents/Github/Nexus
+> corepack pnpm -r build
+
+Scope: 4 of 5 workspace projects
+apps/web build$ tsc -b && vite build
+apps/web build: vite v6.4.6 building for production...
+apps/web build: transforming...
+apps/web build: ✓ 499 modules transformed.
+apps/web build: rendering chunks...
+apps/web build: computing gzip size...
+apps/web build: dist/index.html                          0.62 kB │ gzip:   0.36 kB
+apps/web build: dist/assets/index-D-A22VHA.css          31.76 kB │ gzip:   7.67 kB
+apps/web build: dist/assets/index-VVEkFL3G.js          358.07 kB │ gzip: 111.96 kB
+apps/web build: dist/assets/AnalyticsPage-DT3-ZDzG.js  402.61 kB │ gzip: 110.81 kB
+apps/web build: ✓ built in 2.65s
+apps/web build: Done
+apps/api build$ tsc -p tsconfig.json
+apps/api build: Done
+PASS: Workspace production builds
+
+=== Start live API against isolated PostgreSQL ===
+PASS: Live API liveness endpoint works
+PASS: Live API database readiness works
+Mock publish succeeded { jobId: '897fb974-c53c-4855-a4c2-ec6819ccbd33', attempt: 1 }
+Mock publish failed {
+  jobId: 'c3513e52-f411-41cb-82a1-d14a9c2772f2',
+  attempt: 1,
+  retry: true,
+  error: 'MOCK_PROVIDER_TEMPORARY_FAILURE'
+}
+Mock publish failed {
+  jobId: 'c3513e52-f411-41cb-82a1-d14a9c2772f2',
+  attempt: 2,
+  retry: true,
+  error: 'MOCK_PROVIDER_TEMPORARY_FAILURE'
+}
+Mock publish failed {
+  jobId: 'c3513e52-f411-41cb-82a1-d14a9c2772f2',
+  attempt: 3,
+  retry: true,
+  error: 'MOCK_PROVIDER_TEMPORARY_FAILURE'
+}
+Mock publish failed {
+  jobId: 'c3513e52-f411-41cb-82a1-d14a9c2772f2',
+  attempt: 4,
+  retry: true,
+  error: 'MOCK_PROVIDER_TEMPORARY_FAILURE'
+}
+Mock publish failed {
+  jobId: 'c3513e52-f411-41cb-82a1-d14a9c2772f2',
+  attempt: 5,
+  retry: false,
+  error: 'MOCK_PROVIDER_TEMPORARY_FAILURE'
+}
+PASS: scheduling, unique job, mock success, duplicate-run prevention, 5 exponential retry attempts, terminal failure and manual retry extension
+PASS: draft CRUD, planned/draft transitions, account authorization, timezone/date validation and ownership isolation
+PASS: Content CRUD, workflow state, validation, publishing schedule, retry, failure and idempotency integration tests
+PASS: API and Socket.IO shut down cleanly
+Completed: 2026-12-10T17:54:47+05:30
+Isolated Compose project: nexus-phase10-20420-30005
+ Container nexus-phase10-20420-30005-db-1 Stopping
+ Container nexus-phase10-20420-30005-db-1 Stopped
+ Container nexus-phase10-20420-30005-db-1 Removing
+ Container nexus-phase10-20420-30005-db-1 Removed
+ Volume nexus-phase10-20420-30005_nexus_pgdata Removing
+ Network nexus-phase10-20420-30005_default Removing
+ Volume nexus-phase10-20420-30005_nexus_pgdata Removed
+ Network nexus-phase10-20420-30005_default Removed
+
+Phase 10 verification: 22 passed, 0 failed.

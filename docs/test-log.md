@@ -387,8 +387,56 @@ The UI was type-checked and production-built but not exercised through browser a
 ## Phase 10 — Scheduling and publishing workflow (2026-12-01)
 
 - Verification script: `scripts/test-phase-10.sh` (also `corepack pnpm test:phase10`).
-- Result: 21 gates passed, 0 failed; 34 existing API/database/provider tests passed, 0 failed.
+- Result (10 December 2026 rerun): 22 gates passed, 0 failed; 39 API/database/provider/security tests passed, 0 failed.
 - Fresh isolated PostgreSQL schema verified. Mock scheduled publishing flow verified success, worker repeat/idempotency protection, exponential retries (5 attempts), terminal failure and manual retry.
 - Workspace TypeScript checks and production builds, API liveness/readiness and graceful shutdown passed.
 - Evidence: `docs/evidence/phase-10-test-results.log`.
 - Browser E2E and screenshots remain outstanding.
+
+## Phase 11 — Integration consolidation browser E2E (2026-12-10)
+
+- Runner: `scripts/test-phase-11-e2e.sh`; command: `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/opt/brave.com/brave/brave ARCHIVE_PHASE11_E2E_LOG=1 corepack pnpm test:phase11:e2e`.
+- Result: **8/8 browser tests passed — 4 Chromium and 4 Firefox.**
+- Authentication journey verified registration, login, profile update persistence after reload, session restoration, logout and anonymous-route protection.
+- Password recovery journey verified the forgot-password and reset-password pages in both browsers; the API lifecycle is separately database-tested in the Phase 10 suite.
+- Chat journey verified direct/group conversation creation, optional image URL message, persisted messages, a second authenticated browser context and realtime read receipts.
+- Planner/integration journey verified create/edit/delete, planned date, mock social-account connection, metric retrieval and analytics refresh.
+- Fresh isolated PostgreSQL database and committed migrations; API readiness and Vite startup verified. API restarted between browser projects to reset only process-local registration rate-limit buckets. The normal development DB was not used or reset.
+- Chromium desktop/mobile checks verified no horizontal overflow at 390x844 on workspace, chat, planner and analytics; eight sanitized screenshots are archived.
+- Cleanup verified: only the runner's uniquely named Compose container, volume and network were removed.
+- Evidence: `docs/evidence/phase-11-e2e-results.log` and `docs/evidence/screenshots/phase-11-*.png`.
+- This suite does not verify live OAuth or live publishing; those are explicitly deferred by the current release scope decision.
+
+## Phase 11 — Security groundwork audit and password recovery (2026-12-10)
+
+- Audited the existing AES-256-GCM token helper and OAuth-state digest helper.
+- Found that the nested token-vault test file was not included by the API workspace test script. Added the security test glob to the standard API test command.
+- Standalone security tests: 4 passed, 0 failed.
+- Reran the Phase 10 isolated PostgreSQL harness after the test-discovery fix and password-reset integration test: 22 gates passed, 0 failed; 39 API/database/provider/security tests passed, 0 failed; fresh migrations, type-check, production build, API readiness, mock publishing retry/idempotency and cleanup passed.
+- Remaining integration gaps are documented in docs/phase-11/security-integration-audit.md: deployment-managed key configuration/rotation, AAD context binding, encrypted token persistence, one-time expiring OAuth state, PKCE/redirect policy and token lifecycle.
+- No token persistence or OAuth routes were added because the current provider-neutral mock-only decision explicitly excludes storing provider secrets before a live provider is selected.
+- Live social integrations: excluded from this release by the recorded mock-only scope decision; no provider-specific OAuth lifecycle is required for Phase 11 closure.
+
+## Phase 11 — Closure verification and password recovery (2026-12-10)
+
+- Browser runner: `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/opt/brave.com/brave/brave ARCHIVE_PHASE11_E2E_LOG=1 corepack pnpm test:phase11:e2e`.
+- Result: **8/8 Playwright tests passed**: 4 Chromium and 4 Firefox. Coverage includes registration/session lifecycle, forgot-password, reset-password, chat, planner and mock analytics/social-account integration.
+- API/database test suite: **39/39 passed**. Password-reset test validates equivalent known/unknown email responses, token hash storage, successful reset, replay rejection, old-session revocation and login with the new password.
+- Isolated Phase 10 verification: **22/22 gates passed**, including fresh migration/schema drift validation, workspace TypeScript checks, production builds, live API readiness and cleanup.
+- Mobile checks: workspace, chat, planner and analytics have no horizontal page overflow at 390x844. Eight sanitized desktop/mobile screenshots are archived.
+- Evidence: `docs/evidence/phase-11-e2e-results.log`, `docs/evidence/phase-10-test-results.log`, and `docs/evidence/screenshots/`.
+- Scope boundary: live OAuth and provider-token persistence are not part of the mock-only release. The live-provider scope decision is closed for this release.
+- Production email: Resend delivery is implemented but requires a production `RESEND_API_KEY` and verified-sender `MAIL_FROM`. Actual production email delivery remains untested and is recorded as a Phase 13 deployment prerequisite.
+- Phase 11 exit criteria are satisfied and the phase is closed. Production deployment and broader quality hardening remain in Phases 12–13.
+
+## Phase 12 — Integration testing and quality hardening (2026-12-10)
+
+- Browser runner: `corepack pnpm test:phase12:e2e` (Brave/Chromium and Firefox; disposable PostgreSQL).
+- Result: **14/14 Playwright tests passed** — seven Chromium and seven Firefox. Coverage includes registration/session lifecycle, password recovery, direct/group chat and receipts, planner CRUD, mock social accounts/analytics, cross-user social-account authorization, untrusted-Origin mutation rejection, anonymous-route protection, responsive layout and keyboard focus/labels.
+- Responsive matrix: 360, 390, 768, 1024 and 1440 CSS px across workspace, chat, planner, accounts and analytics in both browsers; no horizontal document overflow.
+- API/database regression suite: `ARCHIVE_PHASE10_RESULTS=1 corepack pnpm test:phase10`; **22/22 gates and 40/40 tests passed**, including stale publishing-worker lease recovery after simulated interruption. Fresh migrations, schema drift check, workspace type-check/build, API readiness, publishing retry/idempotency and cleanup passed.
+- Load/reliability smoke: `ARCHIVE_PHASE12_RESULTS=1 corepack pnpm test:phase12`; **7/7 runner gates passed**. 400 requests at concurrency 10 (200 `/health`, 200 `/health/ready`) returned zero failures. Latest p95: 22.3 ms liveness, 16.7 ms readiness; threshold 1,000 ms per endpoint. Isolated DB/network/volume and API were cleaned up.
+- Dependency audit: initial `pnpm audit --prod` identified two high and one moderate advisory. Updated `drizzle-orm`, `@hono/node-server` and transitive `ws`; final `corepack pnpm audit --prod` reports no known vulnerabilities. Evidence: `docs/evidence/phase-12-dependency-audit.log`.
+- Security review: `docs/phase-12/security-review.md`; includes auth/session, ownership, Origin/CORS, validation/error handling, dependency and secret-handling review. Gitleaks is unavailable; only a targeted regex scan was performed. No formal penetration test or independent security audit is claimed.
+- Workspace type-check, production build, Prettier checks and `git diff --check` passed after dependency changes. The E2E runner now restarts only the isolated API between spec files to prevent cross-spec exhaustion of the real in-memory registration rate limit; production limits were not weakened.
+- Remaining Phase 12 work: longer Socket.IO reconnect/soak testing, automated axe/screen-reader accessibility review, and production-scale/multi-node load testing. Worker recovery after an interrupted process and keyboard focus/label checks are now verified.

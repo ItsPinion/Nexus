@@ -10,3 +10,7 @@ coverage/
 .DS_Store
 .vscode/
 .idea/
+/playwright-report/
+/test-results/
+!docs/evidence/phase-11-e2e-results.log
+!docs/evidence/phase-10-test-results.log

@@ -99,7 +99,7 @@ Run these commands from the repository root.
 
 ## Environment configuration
 
-The API validates `DATABASE_URL`, `API_PORT`, and `WEB_ORIGIN` with Zod before serving requests. The DB package validates the PostgreSQL URL before creating its connection pool. Missing or invalid configuration produces a field-specific startup error without printing credentials.
+The API validates `DATABASE_URL`, `API_PORT`, and `WEB_ORIGIN` with Zod before serving requests. The DB package validates the PostgreSQL URL before creating its connection pool. Password reset email delivery uses Resend: set `RESEND_API_KEY` and a verified-sender `MAIL_FROM` value in the API environment before enabling password recovery in production. In local development without these values, the API logs the reset URL to its terminal. Never commit API keys or reset links. Production email delivery requires sender configuration and is a deployment prerequisite; it has not been verified against a production Resend account.
 
 Keep the API and DB `DATABASE_URL` values aligned. The DB package's `.env` is also the Compose environment source; Compose interpolates `POSTGRES_HOST_PORT` from it when using the documented `--env-file` command.
 
@@ -117,20 +117,24 @@ Run this only when you intentionally want to delete the local Nexus Compose data
 
 ## Useful commands
 
-| Command                     | Purpose                                                                           |
-| --------------------------- | --------------------------------------------------------------------------------- |
-| `corepack pnpm dev`         | Start web and API in development mode                                             |
-| `corepack pnpm typecheck`   | Type-check workspace packages                                                     |
-| `corepack pnpm build`       | Build workspace packages                                                          |
-| `corepack pnpm db:generate` | Generate Drizzle migrations from schema changes                                   |
-| `corepack pnpm db:migrate`  | Apply committed/pending database migrations                                       |
-| `corepack pnpm db:seed`     | Run the intentionally empty development seed strategy                             |
-| `corepack pnpm db:reset`    | Guarded destructive reset of the local database volume                            |
-| `corepack pnpm db:studio`   | Open Drizzle Studio                                                               |
-| `corepack pnpm test:phase0` | Run Phase 0 clean-checkout verification                                           |
-| `corepack pnpm test:phase1` | Validate Phase 1 requirements/design artifacts                                    |
-| `corepack pnpm test:phase2` | Run Phase 2 env, Compose, migration, DB, API, and lifecycle tests                 |
-| `corepack pnpm test:phase3` | Run Phase 3 auth/session/profile/Socket.IO integration tests and workspace checks |
+| Command                          | Purpose                                                                           |
+| -------------------------------- | --------------------------------------------------------------------------------- |
+| `corepack pnpm dev`              | Start web and API in development mode                                             |
+| `corepack pnpm typecheck`        | Type-check workspace packages                                                     |
+| `corepack pnpm build`            | Build workspace packages                                                          |
+| `corepack pnpm db:generate`      | Generate Drizzle migrations from schema changes                                   |
+| `corepack pnpm db:migrate`       | Apply committed/pending database migrations                                       |
+| `corepack pnpm db:seed`          | Run the intentionally empty development seed strategy                             |
+| `corepack pnpm db:reset`         | Guarded destructive reset of the local database volume                            |
+| `corepack pnpm db:studio`        | Open Drizzle Studio                                                               |
+| `corepack pnpm test:phase0`      | Run Phase 0 clean-checkout verification                                           |
+| `corepack pnpm test:phase1`      | Validate Phase 1 requirements/design artifacts                                    |
+| `corepack pnpm test:phase2`      | Run Phase 2 env, Compose, migration, DB, API, and lifecycle tests                 |
+| `corepack pnpm test:phase3`      | Run Phase 3 auth/session/profile/Socket.IO integration tests and workspace checks |
+| `corepack pnpm test:phase12`     | Run the isolated PostgreSQL-backed API load/reliability smoke test                |
+| `corepack pnpm test:phase12:e2e` | Run Chromium/Firefox browser E2E, authorization and responsive viewport checks    |
+
+The Phase 11 browser suite is also available as corepack pnpm test:phase11:e2e; its isolated database, Chromium/Firefox coverage and screenshot output are described below.
 
 The Phase 2 and Phase 3 test runners create uniquely named temporary Compose projects, database volumes/networks, and temporary API processes. They do not stop, reset, or reuse the normal `nexus` development database. Test output is temporary by default. To archive Phase 2 evidence, run:
 
@@ -153,6 +157,18 @@ ARCHIVE_PHASE1_RESULTS=1 corepack pnpm test:phase1
 
 The Phase 1 validator checks document coverage and consistency. It does not test runtime application behavior. Phase 3 implements Argon2id password hashing, opaque short-lived access tokens, rotating HttpOnly refresh cookies, self-profile authorization, exact-Origin checks, single-process IP rate limits, and Socket.IO access-token authentication. See [the Phase 3 design](docs/phase-3/authentication-design.md) for API routes, lifetimes, limits, and deferred account workflows.
 
+## Browser end-to-end testing
+
+The Playwright browser suite covers registration, login, session restoration, profile persistence, logout, password recovery, direct/group chat, realtime read receipts, planner CRUD, mock social-account connection, analytics refresh, cross-user authorization and responsive layout. `corepack pnpm test:phase12:e2e` runs seven tests in Chromium and seven in Firefox against a fresh isolated PostgreSQL database. The runner restarts only its isolated API between spec files and browser projects so the real in-memory registration rate limit remains enabled without unrelated specs exhausting its allowance. Only the runner's own database resources are removed.
+
+`corepack pnpm test:phase12` runs a separate isolated API/database load smoke: 400 liveness/readiness requests at concurrency 10 with a 1,000 ms p95 threshold per endpoint. It is a local regression baseline, not a production capacity benchmark.
+
+On this Linux development machine, run the suite with the installed Brave browser as Chromium:
+
+PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/opt/brave.com/brave/brave corepack pnpm test:phase12:e2e
+
+The Phase 12 runner archives its output to `docs/evidence/phase-12-e2e-results.log`. Successful Chromium desktop and 390x844 mobile screenshots are stored in `docs/evidence/screenshots/`; responsive assertions cover five widths across five authenticated routes. Install managed browser builds on another machine with Playwright's browser installer; CI should provision Chromium and Firefox before running the suite.
+
 ## Project documentation
 
 See [docs/README.md](docs/README.md) for the documentation index and [docs/plan.md](docs/plan.md) for the phase-by-phase execution roadmap. Requirements, architecture, technical decisions, development history, test results, report preparation notes, and evidence are maintained under `docs/`.
@@ -161,12 +177,11 @@ See [docs/README.md](docs/README.md) for the documentation index and [docs/plan.
 
 - PostgreSQL is the single application database.
 - No dedicated media/object-storage service is part of the architecture.
-- Social provider integration starts with mock data; real provider access depends on platform API permissions.
+- Social integration for this release is mock-only: mock accounts, metrics and publishing remain; live provider APIs, OAuth and live publishing are deferred until a platform and authorized access are selected.
 - Hono handles HTTP routes. Socket.IO is attached to the Node HTTP server separately for realtime events and uses the same access-token identity verifier.
 - Registration creates only normal user accounts; admin management is not exposed publicly.
-- Email verification, password reset, email changes, account deletion and distributed rate limiting are deferred.
+- Password reset is implemented with expiring single-use tokens, generic account-enumeration-safe responses, and session revocation. Production email delivery requires Resend configuration. Email verification, email changes, account deletion and distributed rate limiting remain deferred.
 - The authentication rate limiter is in-memory and single-process; production multi-replica deployment requires a shared limiter.
-- The application remains under phased development; only implemented and tested modules are represented as complete.
 
 ## License
 

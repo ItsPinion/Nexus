@@ -272,3 +272,54 @@ Delivered a lazy-loaded dashboard with combined audience, account count, mean re
 ## 1 December 2026 — Architecture direction clarified
 
 Nexus is confirmed as a platform with its own posts and messaging persisted in PostgreSQL. Optional external image URL references are supported, but image files are not hosted. Phase 11 is re-scoped from live social integration to core consolidation, end-to-end QA and report evidence. Live provider integrations are optional/deferred.
+
+## 2026-12-10 — Phase 11 browser E2E and UI evidence
+
+- Added Playwright 1.65.2 workspace dependency, Chromium and Firefox projects, three browser journeys, and a disposable PostgreSQL/API/Vite runner.
+- Browser verification passed 6/6 tests: authentication/session lifecycle; direct and group chat with image-link messages and realtime read receipts; planner CRUD and planned dates; mock social-account connection and analytics refresh.
+- Captured sanitized Chromium screenshots for the workspace, chat, planner and analytics in docs/evidence/screenshots/.
+- Corrected the Overview page's stale “Coming in Phase 5/8/9” badges and placeholder copy; module cards now describe the implemented features and mock-data limitations.
+- Archived the passing browser run in docs/evidence/phase-11-e2e-results.log. The isolated runner removed its own PostgreSQL container, volume and network; the normal Nexus database was not touched.
+- Workspace type-check and production build passed after the UI change.
+- Still open: integrate the provider-neutral encryption/OAuth-state groundwork into a secure persistence/state lifecycle, and record the decision on live social-provider scope. No live OAuth or publishing is claimed.
+
+## 2026-12-10 — Phase 11 security groundwork audit
+
+- Audited the AES-256-GCM token helper and OAuth-state digest/verification helper.
+- Found the nested token-vault tests were not included by the API workspace's standard test glob. Updated the API test script to include social/security tests.
+- Standalone security tests passed 4/4. The Phase 10 isolated PostgreSQL harness then passed 22 gates and 38 API/database/provider/security tests, including the four token-vault/OAuth-state tests.
+- No token schema or OAuth endpoints were added: the current mock-only boundary intentionally stores no provider secrets. Key configuration/rotation, AAD binding, encrypted persistence and one-time OAuth-state lifecycle depend on a selected live provider.
+- Added docs/phase-11/security-integration-audit.md with concrete integration gaps and acceptance criteria.
+- Recommended deferring live social integrations for the current release; explicit product-owner confirmation remains pending.
+
+## 2026-12-10 — Phase 11 responsive browser evidence
+
+- Added 390x844 mobile viewport checks to the Chromium browser journeys for workspace, chat, planner and analytics.
+- The checks initially exposed analytics Recharts tooltip content extending outside the chart and increasing document width to 611px at a 390px viewport.
+- Added overflow clipping to the analytics chart viewport; reran the full suite and verified all four areas have no horizontal document overflow at 390px.
+- Captured eight sanitized screenshots: desktop and mobile views of workspace, chat, planner and analytics.
+- Final extended Phase 11 browser run: 8/8 tests passed across Chromium and Firefox, including forgot-password and reset-password screens; isolated PostgreSQL container, volume and network cleaned up.
+
+## 2026-12-10 — Phase 11 closure and release boundary
+
+- Recorded the release scope as mock-only for social integrations: no live provider, OAuth, token refresh or live publishing is part of this release. Provider onboarding and the existing OAuth/token-vault primitives remain a future-phase concern, not a Phase 11 blocker.
+- Implemented and verified account password recovery: generic known/unknown-email responses; cryptographically random 32-byte tokens with only SHA-256 hashes persisted; 30-minute expiry; single-use redemption; per-IP and per-email throttling; Argon2id password update; and revocation of all existing sessions.
+- Added forgot-password and reset-password frontend routes. Browser coverage now passes in Chromium and Firefox.
+- Production email delivery uses Resend and requires `RESEND_API_KEY` plus a verified-sender `MAIL_FROM` configuration. Local development logs a reset link without credentials. Live production email delivery was not tested because deployment credentials/domain are not configured; this is listed as a deployment prerequisite.
+- Final evidence: Phase 11 browser suite 8/8; isolated Phase 10 harness 22/22 gates and 39/39 API/database/provider/security tests; workspace typecheck, production build, formatting and diff checks passed. No commit or push was made.
+
+## 2026-12-10 — Phase 12 integration and quality hardening baseline
+
+**Browser E2E and responsive coverage:** Added `e2e/security.spec.ts` with cross-user social-account isolation checks (list, metrics and disconnect), untrusted-Origin mutation rejection, anonymous route protection and keyboard focus/label checks. Added authenticated responsive coverage across 360, 390, 768, 1024 and 1440 CSS-pixel widths for workspace, chat, planner, accounts and analytics. The complete suite passed **14/14 tests** across Chromium and Firefox (seven tests per browser).
+
+**Test-runner correction:** The expanded suite initially exhausted the real five-per-hour registration allowance because several specs shared one API process. The runner now restarts only its disposable API between spec files and browser projects. It does not disable or weaken production rate limits, and it preserves the isolated PostgreSQL database across each browser journey. The final run passed.
+
+**Load/reliability smoke:** Added `scripts/test-phase-12.sh`, `scripts/phase12-load-smoke.mjs` and `corepack pnpm test:phase12`. The isolated runner creates a fresh PostgreSQL database, applies migrations, starts the API and sends 400 HTTP requests at concurrency 10 to liveness and database-backed readiness. The final post-dependency-update run passed 7/7 gates with zero request failures; p95 was 22.3 ms for `/health` and 16.7 ms for `/health/ready`. API shutdown and isolated Compose cleanup passed. This is a bounded local smoke test, not a production capacity test.
+
+**Security/dependency review:** `corepack pnpm audit --prod` initially reported two high and one moderate advisory. Updated `drizzle-orm` to 0.45.2+, `@hono/node-server` to 2.1.3+ and the transitive `ws` package to 8.23.0+ via pnpm override. The final production audit reports no known vulnerabilities. Reviewed authentication/session lifecycle, ownership scoping, Origin/CORS, validation, generic errors, logs, environment examples and secret patterns. Gitleaks was not installed, so the source scan was targeted regex only; this is not a comprehensive secret scan or formal security audit.
+
+**Regression verification after dependency updates:** Phase 10 isolated harness passed **22/22 gates and 40/40 API/database/provider/security tests**, including a new worker-recovery test that simulates an abandoned processing lease and verifies the restarted worker requeues and completes the persisted job. Workspace typecheck and production builds passed. The Phase 12 Playwright suite passed **14/14 tests** across Chromium and Firefox, including keyboard tab order, accessible labels and visible focus. `git diff --check` and Prettier checks passed for the modified source/documentation files.
+
+**Remaining Phase 12 work:** Longer-duration Socket.IO reconnect/soak tests remain open. Automated axe/screen-reader accessibility review and production-scale load are also not claimed. Production-scale capacity, multi-node presence/rate limiting, disaster recovery and formal penetration testing remain outside this verification pass.
+
+**Evidence:** `docs/evidence/phase-12-e2e-results.log`, `docs/evidence/phase-12-load-results.log`, `docs/evidence/phase-12-dependency-audit.log`, `docs/phase-12/test-matrix.md` and `docs/phase-12/security-review.md`.

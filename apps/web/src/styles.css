@@ -905,6 +905,38 @@ a {
 .auth-switch a:hover {
   color: #e1d8ff;
 }
+.auth-forgot-link {
+  margin: 13px 0 -8px;
+  text-align: right;
+  font-size: 10px;
+}
+.auth-forgot-link a {
+  color: var(--accent);
+  text-decoration: none;
+}
+.auth-forgot-link a:hover {
+  color: #e1d8ff;
+}
+.auth-recovery-layout {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  padding: 68px 0;
+}
+.auth-recovery-card {
+  width: min(100%, 440px);
+}
+.auth-recovery-title {
+  margin: 0;
+  font-size: 25px;
+  letter-spacing: -0.8px;
+}
+.auth-recovery-card > .muted {
+  margin: 10px 0 25px;
+}
+.auth-recovery-card .auth-switch {
+  margin-top: 22px;
+}
 .auth-footer {
   display: flex;
   justify-content: space-between;
@@ -1567,6 +1599,7 @@ td {
   width: 100%;
   height: 280px;
   min-width: 0;
+  overflow: hidden;
 }
 .analytics-chart-short {
   height: 240px;

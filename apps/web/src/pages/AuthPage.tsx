@@ -148,6 +148,11 @@ export function AuthPage({ mode }: { mode: "login" | "register" }) {
             required
           />
           {error && <Alert>{error}</Alert>}
+          {mode === "login" && (
+            <p className="auth-forgot-link">
+              <Link to="/forgot-password">Forgot password?</Link>
+            </p>
+          )}
           <Button
             variant="primary"
             className="auth-submit"

@@ -193,7 +193,15 @@ Phase 11 implementation is provider-specific and requires a selected platform, d
 
 ### ADR-023 — Provider-neutral OAuth/token security primitives
 
-- Added versioned AES-256-GCM token encryption and OAuth-state hashing/constant-time verification as isolated utilities before provider-specific wiring. The key remains caller-managed and integration is gated on platform selection, configuration and credential handling.
+**Status:** Adopted as reusable primitives; provider wiring deferred.
+
+**Date:** 10 December 2026
+
+**Decision:** Keep AES-256-GCM token-vault and OAuth-state digest helpers as isolated, tested utilities. Do not build OAuth callback/state persistence or token storage for the current release because no social provider is selected or authorized. Password recovery is a separate application-authentication workflow and does not use OAuth.
+
+**Rationale:** A mock-only social release does not need provider credentials or token lifecycle code. Implementing a speculative callback would create security-sensitive surface without a concrete provider contract.
+
+**Release scope decision:** The current release retains deterministic mock social accounts, mock metrics and mock publishing. Live social integrations, OAuth and live publishing are explicitly out of scope. Reconsider only in a future phase after provider selection, credentials, scopes and test-account authorization are obtained.
 
 ## ADR-011 — Nexus-owned content with optional external image URLs
 
@@ -206,3 +214,14 @@ Phase 11 implementation is provider-specific and requires a selected platform, d
 **Decision (1 December 2026):** Nexus owns and persists its post and message system. Posts and messages are text-first and may reference external images by URL. Provider integrations are separate optional adapters and are not prerequisites for creating, storing, planning, or messaging within Nexus. Live social-platform publishing remains deferred until the core product has browser E2E coverage and a provider is deliberately selected.
 
 **Rationale:** The application's primary value is its own unified workspace and collaboration system, not merely a wrapper around provider APIs.
+
+## ADR-024 — Defer live social integrations for the current release (recommendation)
+
+**Status:** Pending product-owner confirmation
+**Date:** 10 December 2026
+
+**Recommendation:** Keep the deterministic mock provider for the current release and do not implement live social-provider OAuth, metrics or publishing until a provider is selected and authorized test access is available.
+
+**Rationale:** No platform, developer app, authorized account, credentials, scopes or redirect requirements have been selected. A provider-specific integration implemented without these inputs would be speculative and would leave token expiry, refresh, revocation, key rotation, quotas and publishing semantics unverified. The Nexus-owned content, planning and collaboration workflows are independently usable and browser-verified.
+
+**Revisit when:** The product owner selects a provider and supplies developer-app approval, supported account types, an authorized test account, API scopes, exact redirect URI requirements, credential handling and acceptance criteria. The recommendation does not claim that live integrations are impossible; it defers them from this release.

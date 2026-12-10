@@ -3,7 +3,7 @@
 **Plan version:** 1.0  
 **Created:** 30 November 2026  
 **Project context:** Internship project; final project report will be submitted to the academic department.  
-**Current baseline:** Phases 4–6 frontend shell, persistent direct/group chat, and collaboration/security baseline are verified. Phase 1 formal stakeholder approval remains pending.
+**Current baseline:** Phases 0–11 are implemented and verified within their stated scope and mock/provider boundaries. Phase 1 formal stakeholder approval remains pending.
 
 This is the execution plan for the project. Follow phases in order unless a dependency clearly allows parallel work. Update the status, development log, test log, feature-status matrix, decision log, and evidence register as each phase progresses.
 
@@ -19,22 +19,22 @@ This is the execution plan for the project. Follow phases in order unless a depe
 
 ## Phase overview
 
-| Phase | Name                                                | Current status                                                                              | Main output                                                             |
-| ----- | --------------------------------------------------- | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| 0     | Project foundation and documentation                | Complete — 20/20 automated checks passed                                                    | Reproducible monorepo and project record                                |
-| 1     | Requirements and design finalization                | In progress — 152 design checks passed; formal approvals pending                            | Approved scope, acceptance criteria, architecture and data-flow designs |
-| 2     | Development environment and database foundation     | Complete — 20/20 verification gates and 19/19 automated tests passed                        | Working PostgreSQL environment, migrations and backend configuration    |
-| 3     | Authentication and user management                  | Complete — 20 verification gates and 30 automated tests passed                              | Secure registration, login, sessions, profiles and Socket.IO identity   |
-| 4     | Frontend application shell                          | Complete — 28/28 checks passed                                                              | Navigable, consistent application interface                             |
-| 5     | Core real-time chat                                 | Complete — 31/31 API/database integration tests; isolated migration and builds passed       | Persistent one-to-one and group messaging                               |
-| 6     | Chat collaboration and security                     | Complete — 13/13 gates and 31/31 automated tests passed                                     | Presence, typing, persisted receipts, unread state and security model   |
-| 7     | Social provider integration foundation              | Complete — 13 gates, 34 tests passed (mock provider)                                        | Provider abstraction, mock provider and account connection foundation   |
-| 8     | Social analytics dashboard                          | Complete — 23/23 gates, 34/34 tests passed                                                  | Normalized metrics, charts and analytics views                          |
-| 9     | Content management and calendar                     | Complete — posts with optional external image URLs                                          | Drafts, post records and calendar UI                                    |
-| 10    | Scheduling and publishing workflow                  | Complete — mock publishing queue verified                                                   | Reliable scheduled jobs and mock publishing flow                        |
-| 11    | Nexus-owned content and collaboration consolidation | In progress — image URL support and provider-neutral groundwork; live integrations deferred | Supported live account, metrics and publishing flows                    |
-| 12    | Integration testing and quality hardening           | Not started                                                                                 | Verified end-to-end behavior and security/reliability fixes             |
-| 13    | Deployment, handover and internship report          | Not started                                                                                 | Demonstrable release, technical handover and final department report    |
+| Phase | Name                                            | Current status                                                                                                                 | Main output                                                             |
+| ----- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------- |
+| 0     | Project foundation and documentation            | Complete — 20/20 automated checks passed                                                                                       | Reproducible monorepo and project record                                |
+| 1     | Requirements and design finalization            | In progress — 152 design checks passed; formal approvals pending                                                               | Approved scope, acceptance criteria, architecture and data-flow designs |
+| 2     | Development environment and database foundation | Complete — 20/20 verification gates and 19/19 automated tests passed                                                           | Working PostgreSQL environment, migrations and backend configuration    |
+| 3     | Authentication and user management              | Complete — 20 verification gates and 30 automated tests passed                                                                 | Secure registration, login, sessions, profiles and Socket.IO identity   |
+| 4     | Frontend application shell                      | Complete — 28/28 checks passed                                                                                                 | Navigable, consistent application interface                             |
+| 5     | Core real-time chat                             | Complete — 31/31 API/database integration tests; isolated migration and builds passed                                          | Persistent one-to-one and group messaging                               |
+| 6     | Chat collaboration and security                 | Complete — 13/13 gates and 31/31 automated tests passed                                                                        | Presence, typing, persisted receipts, unread state and security model   |
+| 7     | Social provider integration foundation          | Complete — 13 gates, 34 tests passed (mock provider)                                                                           | Provider abstraction, mock provider and account connection foundation   |
+| 8     | Social analytics dashboard                      | Complete — 23/23 gates, 34/34 tests passed                                                                                     | Normalized metrics, charts and analytics views                          |
+| 9     | Content management and calendar                 | Complete — posts with optional external image URLs                                                                             | Drafts, post records and calendar UI                                    |
+| 10    | Scheduling and publishing workflow              | Complete — mock publishing queue verified                                                                                      | Reliable scheduled jobs and mock publishing flow                        |
+| 11    | Integration consolidation                       | Complete — 8/8 browser tests passed across Chromium and Firefox; password recovery verified; mock-only provider scope recorded | Cross-module verification, release-scope decision and evidence archive  |
+| 12    | Integration testing and quality hardening       | In progress — 14/14 browser tests passed; 40 API tests passed; 400-request load smoke passed; dependency audit clean           | Cross-module verification, security review and reliability evidence     |
+| 13    | Deployment, handover and internship report      | Not started                                                                                                                    | Demonstrable release, technical handover and final department report    |
 
 ---
 
@@ -339,52 +339,68 @@ This is the execution plan for the project. Follow phases in order unless a depe
 
 **Report evidence:** `docs/phase-10/scheduling-design.md`, `docs/evidence/phase-10-test-results.log`, and worker/retry/idempotency integration assertions. Browser screenshots remain outstanding.
 
-## Phase 11 — Nexus-owned content and collaboration consolidation
+## Phase 11 — Integration consolidation
 
-**Goal:** Make Nexus itself the primary posting and messaging platform. Users author posts and messages in Nexus, which persist in Nexus PostgreSQL. Content is text-first with optional external image URLs; Nexus does not host image files. Social-provider publishing and account integrations are optional adapters, not prerequisites for the core product.
+**Goal:** Verify implemented Nexus modules together in real browsers, capture report-quality UI evidence, implement and verify password recovery, and record the social-provider release boundary.
 
-**Live provider integrations:** Deferred until the Nexus-owned core is stable and a platform is selected. This work is external dependency-gated and will not block product completion.
+**Status:** **Complete on 10 December 2026.** All Phase 11 exit criteria are met. Eight browser tests pass across Chromium and Firefox, password recovery is API/browser verified, screenshots and evidence are archived, provider-only security groundwork is scoped for a future provider phase, and the mock-only release decision is recorded.
 
 **Tasks:**
 
-- [x] Make Nexus-owned post and message records the source of truth, with optional external image URL references.
-- [x] Document and implement URL-only image handling without uploads or media storage.
-- [x] Keep publishing adapters separate from content authoring and messaging.
-- [x] Add provider-neutral encryption and OAuth state security primitives as groundwork.
-- [ ] Complete browser-driven end-to-end verification for post creation/editing, planner, chat image-link messages, and realtime receipt flow.
-- [ ] Add cross-module QA for persistence, ownership, user isolation, broken image links and responsive states.
-- [ ] Capture sanitized screenshots and reproducible evidence for report preparation.
-- [ ] Revisit provider-specific integration only after this consolidation is complete and a platform is selected.
+- [x] Complete browser-driven registration, login, session restoration, profile update, logout and anonymous-route checks.
+- [x] Complete direct and group chat browser journeys, including persisted messages, image-link messages, a second authenticated browser context and realtime read receipts.
+- [x] Complete planner create/edit/delete and planned-date workflow in real browsers.
+- [x] Verify mock social-account connection, metrics retrieval and analytics refresh in the browser.
+- [x] Run the journeys in Chromium and Firefox against a fresh isolated PostgreSQL database; preserve the normal development database.
+- [x] Capture sanitized desktop and 390x844 mobile screenshots for the workspace, chat, planner and analytics; assert no horizontal page overflow at the mobile viewport.
+- [x] Add a repeatable Phase 11 Playwright runner, test plan and archived test log.
+- [x] Correct the Overview page's stale placeholder labels and descriptions so they accurately represent implemented modules and mock-data limitations.
+- [x] Audit the token-encryption and OAuth-state helpers, document the integration gaps, and add the nested security tests to the standard API test suite.
+- [x] Implement password recovery with 30-minute, single-use, hashed reset tokens, generic account-enumeration-safe responses, per-IP/per-email rate limits and session revocation.
+- [x] Add the forgot-password and reset-password screens; configure Resend delivery for production and a local-development reset-link path.
+- [x] Verify the reset lifecycle with database-backed API integration tests; browser-screen coverage is included in the Playwright suite.
+- [x] Record the release decision to retain mock social accounts, metrics and publishing; defer live provider APIs, OAuth and live publishing.
+- [x] Bound the token-vault/OAuth-state helpers as reusable future-provider primitives; no provider-token persistence or OAuth lifecycle is required for this mock-only release.
+- [x] Document Resend production email configuration as a deployment prerequisite; local reset-link delivery and full API/browser recovery journeys are verified.
 
-**Deliverables:** Nexus-owned content model, optional external image references, integration-independent core flows, browser E2E evidence, and updated project report documentation.
+**Deliverables:** Cross-browser E2E suite, isolated test runner, screenshots, browser verification log, corrected Overview copy, security audit, password recovery, and a recorded mock-only provider release decision.
 
-**Exit criteria:** Core posting, planning and chat flows pass browser-driven tests against isolated services; database persistence, ownership, realtime behavior and broken-link states are verified. Live social operations are explicitly deferred.
+**Verification:** The Phase 11 runner completed 8/8 browser tests: 4 Chromium and 4 Firefox, including password-recovery request and reset screens. The Chromium journeys also passed 390x844 mobile viewport checks with no horizontal overflow across all four primary UI areas. The Phase 10 isolated harness passed 22 gates and 39 API/database/provider/security tests, including password reset enumeration safety, hashed token storage, single-use redemption, session revocation and new-password login. Fresh migrations, workspace type-check/build, API readiness and cleanup passed.
 
-**Report evidence:** Sanitized UI screenshots, browser test output, isolated DB test logs and updated design records.
+**Exit criteria:** **Satisfied on 10 December 2026.** Eight browser tests pass across Chromium and Firefox; password recovery API integration and browser screens are verified; screenshots and evidence logs are archived; security primitives are explicitly bounded as future-provider groundwork; and this release's mock-only social-provider scope is recorded. Production Resend credentials/sender verification are documented as deployment configuration prerequisites, not as a Phase 11 implementation task. No live social capabilities are claimed.
+
+**Report evidence:** docs/phase-11/e2e-test-plan.md, docs/phase-11/security-integration-audit.md, docs/evidence/phase-11-e2e-results.log, docs/evidence/phase-10-test-results.log, docs/evidence/screenshots/, and docs/phase-11/live-integration-readiness.md.
 
 ## Phase 12 — Integration testing and quality hardening
 
-**Goal:** Validate that the modules work together and correct high-impact defects before release.
+**Goal:** Validate the application across browser engines and responsive breakpoints, review security and authorization boundaries, and establish a repeatable reliability baseline before deployment.
+
+**Status:** In progress — 10 December 2026. The extended browser suite covers authentication, password recovery, chat, planner/analytics, cross-user social-account authorization, responsive layouts and basic keyboard accessibility. Dependency advisories were fixed. A local load smoke and worker-recovery test are recorded; the remaining work is longer-duration Socket.IO soak, full axe/screen-reader coverage and production-scale/multi-node performance testing.
 
 **Tasks:**
 
-- [ ] Add unit tests for validation, business logic, metric calculations, and state transitions.
-- [ ] Add API integration tests with an isolated test database.
-- [ ] Add Socket.IO tests for authentication, membership, delivery, reconnects, and receipts.
-- [ ] Add end-to-end tests for registration, chat, analytics, drafts, and scheduling.
-- [ ] Test user isolation and authorization boundaries.
-- [ ] Test failure conditions: database unavailable, provider errors, expired tokens, and worker restart.
-- [ ] Review dependency vulnerabilities and secret handling.
-- [ ] Review logs for sensitive data leakage.
-- [ ] Perform basic accessibility and responsive checks.
-- [ ] Measure relevant performance only after defining a workload and success threshold.
-- [ ] Resolve critical/high-priority defects and document known limitations.
+- [x] Reuse and extend unit/integration coverage for validation, authentication, business logic, metric calculations, chat authorization, content transitions and publishing state/retry transitions.
+- [x] Run API/database integration tests against fresh isolated PostgreSQL migrations; 40 tests pass, including database readiness, auth/session lifecycle, provider fixtures, chat, publishing retries and interrupted-worker recovery.
+- [x] Verify Socket.IO authentication, membership authorization, delivery/read receipts, multi-device behavior and reconnect/session-revocation behavior through the API integration suite.
+- [x] Extend browser E2E for registration, password recovery, chat, planner/drafts, analytics and mock social-account workflows across Chromium and Firefox.
+- [x] Add browser-level cross-user authorization checks for social-account listing, metrics access, disconnect, untrusted Origin mutations and anonymous route protection.
+- [x] Test responsive layout at 360, 390, 768, 1024 and 1440 CSS pixels across workspace, chat, planner, accounts and analytics in Chromium and Firefox; no horizontal document overflow was observed.
+- [x] Review dependency advisories and update affected packages. The final production dependency audit reports no known vulnerabilities.
+- [x] Review authentication/authorization, validation, Origin checks, generic error handling, token lifecycle, secret examples and application logging; findings and residual risks are documented in `docs/phase-12/security-review.md`.
+- [x] Define a repeatable load-smoke workload and threshold; run 400 liveness/readiness requests at concurrency 10 against an isolated PostgreSQL-backed API with zero failures and p95 below 23 ms in this local run.
+- [ ] Complete longer-duration Socket.IO reconnect/soak tests under sustained connections.
+- [x] Verify stale publishing-job lease recovery after an interrupted worker/process restart.
+- [x] Add Playwright keyboard-navigation checks for login form labels, tab order and visible focus; a full axe/screen-reader audit remains outside this pass.
+- [x] Fix the E2E harness rate-limit interference by restarting only the isolated test API between spec files; production rate limits remain unchanged.
+- [x] Document current limitations and avoid claiming production-scale capacity, a formal penetration test or security certification.
 
-**Deliverables:** Test suite, test report, defect log, security review notes, and release candidate.
+**Deliverables:** Expanded cross-browser suite, responsive matrix, isolated load-smoke runner, dependency audit result, security review, test evidence and known-limitations register.
 
-**Exit criteria:** Critical user journeys pass documented tests, no unresolved critical defects remain, and limitations are recorded. Do not describe this as a formal security audit unless one was actually performed.
+**Current verification:** `corepack pnpm test:phase10` passed 22/22 gates and 40/40 API/database/provider/security tests after adding interrupted-worker lease recovery coverage. `corepack pnpm test:phase12` passed 7/7 load-runner gates and 400 HTTP requests with zero failures; latest p95 was 22.3 ms for `/health` and 16.7 ms for `/health/ready`. The extended Playwright suite passed 14/14 browser tests (seven Chromium, seven Firefox); responsive checks cover five widths across five authenticated routes per browser, and keyboard navigation/focus checks pass in both browsers. `corepack pnpm audit --prod` reported no known vulnerabilities after patching three advisories. Workspace type-check and production builds passed.
 
-**Report evidence:** Test-case matrix, test output, defect resolution history, and final validation screenshots.
+**Exit criteria:** Critical user journeys pass across supported browser engines; user/resource isolation is verified; dependency audit has no known unresolved production advisories; load/reliability results and thresholds are recorded; critical/high defects are fixed or explicitly accepted with rationale; and known limitations are documented. This is engineering quality verification, not a formal penetration test or production-scale capacity certification.
+
+**Report evidence:** `docs/evidence/phase-12-e2e-results.log`, `docs/evidence/phase-12-load-results.log`, `docs/evidence/phase-12-dependency-audit.log`, `docs/phase-12/test-matrix.md`, `docs/phase-12/security-review.md`, `docs/phase-11/security-integration-audit.md`, and `docs/evidence/screenshots/`.
 
 ## Phase 13 — Deployment, handover and internship report
 
@@ -440,4 +456,4 @@ This is the execution plan for the project. Follow phases in order unless a depe
 
 ## Current next step
 
-**Phases 6–8 are complete.** Phase 1 remains in progress pending department/project-head approvals and remaining design inputs; implementation defaults remain provisional developer working decisions, not external stakeholder sign-off. Phase 9 — Content management and calendar — is complete. Phase 10 — Scheduling and publishing workflow — is complete. Phase 11 — Live social platform integrations — is in progress (readiness audit completed; live integration gated on provider selection and authorized access). Phase 7 uses deterministic mock providers; live OAuth and platform access remain unconfirmed. Keep D-11 deployment verification and D-12 retention visible.
+**Phases 6–8 are complete.** Phase 1 remains in progress pending department/project-head approvals and remaining design inputs; implementation defaults remain provisional developer working decisions, not external stakeholder sign-off. Phase 9 — Content management and calendar — is complete. Phase 10 — Scheduling and publishing workflow — is complete. Phase 11 — Integration consolidation — is complete (8/8 browser E2E checks passed across Chromium and Firefox; password recovery verified; screenshots captured; mock-only social-provider release scope recorded). Phase 7 uses deterministic mock providers; live OAuth and platform access are deferred for this release and are not needed for password recovery. Keep D-11 deployment verification and D-12 retention visible.

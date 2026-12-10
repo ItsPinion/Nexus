@@ -23,6 +23,7 @@ type AppOptions = {
   databaseCheck?: () => Promise<void>;
   rateLimiter?: InMemoryRateLimiter;
   getClientIp?: (context: ApiContext) => string;
+  sendResetEmail?: (email: string, resetUrl: string) => Promise<void>;
 };
 
 function resolveClientIp(context: ApiContext): string {
@@ -80,7 +81,14 @@ export function createApp(options: AppOptions = {}) {
     }
   });
 
-  app.route("/api/v1/auth", createAuthRoutes({ rateLimiter, getClientIp }));
+  app.route(
+    "/api/v1/auth",
+    createAuthRoutes({
+      rateLimiter,
+      getClientIp,
+      sendResetEmail: options.sendResetEmail,
+    }),
+  );
   app.route("/api/v1/users", createProfileRoutes());
   app.route("/api/v1/conversations", createConversationRoutes());
   app.route("/api/v1/social", createSocialRoutes());

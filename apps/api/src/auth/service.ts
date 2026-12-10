@@ -1,6 +1,6 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import { and, eq, gt, isNull } from "drizzle-orm";
-import { db, sessions, users } from "@nexus/db";
+import { db, passwordResetTokens, sessions, users } from "@nexus/db";
 import {
   ACCESS_TOKEN_TTL_MS,
   REFRESH_TOKEN_TTL_MS,
@@ -260,4 +260,83 @@ export async function revokeRefreshSession(token: string): Promise<void> {
     .where(
       and(eq(sessions.familyId, session.familyId), isNull(sessions.revokedAt)),
     );
+}
+
+export const PASSWORD_RESET_TTL_MS = 30 * 60 * 1000;
+
+export async function createPasswordResetToken(
+  email: string,
+): Promise<string | null> {
+  const [user] = await db
+    .select({ id: users.id })
+    .from(users)
+    .where(eq(users.email, email))
+    .limit(1);
+  if (!user) return null;
+
+  const token = createOpaqueToken();
+  const now = new Date();
+  await db.transaction(async (tx) => {
+    await tx
+      .delete(passwordResetTokens)
+      .where(eq(passwordResetTokens.userId, user.id));
+    await tx.insert(passwordResetTokens).values({
+      userId: user.id,
+      tokenHash: hashOpaqueToken(token),
+      expiresAt: new Date(now.getTime() + PASSWORD_RESET_TTL_MS),
+    });
+  });
+  return token;
+}
+
+export async function resetPasswordWithToken(
+  token: string,
+  password: string,
+): Promise<boolean> {
+  if (!token || token.length > 256) return false;
+  const passwordHash = await hashPassword(password);
+  const now = new Date();
+  return db.transaction(async (tx) => {
+    const [record] = await tx
+      .select()
+      .from(passwordResetTokens)
+      .where(
+        and(
+          eq(passwordResetTokens.tokenHash, hashOpaqueToken(token)),
+          gt(passwordResetTokens.expiresAt, now),
+          isNull(passwordResetTokens.usedAt),
+        ),
+      )
+      .for("update")
+      .limit(1);
+    if (!record) return false;
+
+    const [consumed] = await tx
+      .update(passwordResetTokens)
+      .set({ usedAt: now })
+      .where(
+        and(
+          eq(passwordResetTokens.id, record.id),
+          isNull(passwordResetTokens.usedAt),
+          gt(passwordResetTokens.expiresAt, now),
+        ),
+      )
+      .returning({ id: passwordResetTokens.id });
+    if (!consumed) return false;
+
+    await tx
+      .update(users)
+      .set({ passwordHash, updatedAt: now })
+      .where(eq(users.id, record.userId));
+    await tx
+      .update(sessions)
+      .set({ revokedAt: now })
+      .where(
+        and(eq(sessions.userId, record.userId), isNull(sessions.revokedAt)),
+      );
+    await tx
+      .delete(passwordResetTokens)
+      .where(eq(passwordResetTokens.userId, record.userId));
+    return true;
+  });
 }

@@ -27,10 +27,19 @@
     "test:phase7": "bash scripts/test-phase-7.sh",
     "test:phase8": "bash scripts/test-phase-8.sh",
     "test:phase9": "bash scripts/test-phase-9.sh",
-    "test:phase10": "bash scripts/test-phase-10.sh"
+    "test:phase10": "bash scripts/test-phase-10.sh",
+    "test:phase11:e2e": "bash scripts/test-phase-11-e2e.sh",
+    "test:phase12": "bash scripts/test-phase-12.sh",
+    "test:phase12:e2e": "bash scripts/test-phase-12-e2e.sh"
   },
   "devDependencies": {
+    "@playwright/test": "^1.58.0",
     "prettier": "^3.6.0",
     "typescript": "^5.9.0"
+  },
+  "pnpm": {
+    "overrides": {
+      "ws": "^8.23.0"
+    }
   }
 }
