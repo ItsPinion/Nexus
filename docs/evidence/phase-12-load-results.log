@@ -1,0 +1,71 @@
+PASS: Node.js and required test tools available
+ Network nexus-phase12-10856-10360_default Creating
+ Volume nexus-phase12-10856-10360_nexus_pgdata Creating
+ Volume nexus-phase12-10856-10360_nexus_pgdata Creating
+ Network nexus-phase12-10856-10360_default Creating
+ Volume nexus-phase12-10856-10360_nexus_pgdata Created
+ Volume nexus-phase12-10856-10360_nexus_pgdata Created
+ Network nexus-phase12-10856-10360_default Created
+ Network nexus-phase12-10856-10360_default Created
+ Container nexus-phase12-10856-10360-db-1 Creating
+ Container nexus-phase12-10856-10360-db-1 Created
+ Container nexus-phase12-10856-10360-db-1 Starting
+ Container nexus-phase12-10856-10360-db-1 Started
+ Container nexus-phase12-10856-10360-db-1 Waiting
+ Container nexus-phase12-10856-10360-db-1 Healthy
+PASS: Isolated PostgreSQL is healthy
+
+> nexus@0.1.0 db:generate /home/prottoy/Documents/Github/Nexus
+> corepack pnpm --filter @nexus/db db:generate
+
+
+> @nexus/db@0.1.0 db:generate /home/prottoy/Documents/Github/Nexus/packages/db
+> drizzle-kit generate
+
+No config path provided, using default 'drizzle.config.ts'
+Reading config file '/home/prottoy/Documents/Github/Nexus/packages/db/drizzle.config.ts'
+11 tables
+conversation_members 6 columns 3 indexes 2 fks
+conversations 7 columns 2 indexes 1 fks
+message_receipts 6 columns 3 indexes 2 fks
+messages 7 columns 2 indexes 2 fks
+password_reset_tokens 6 columns 2 indexes 1 fks
+posts 11 columns 2 indexes 1 fks
+publishing_attempts 7 columns 2 indexes 1 fks
+publishing_jobs 14 columns 2 indexes 2 fks
+sessions 10 columns 4 indexes 1 fks
+social_accounts 11 columns 2 indexes 1 fks
+users 7 columns 0 indexes 0 fks
+
+No schema changes, nothing to migrate 😴
+PASS: Database schema matches committed migrations
+
+> nexus@0.1.0 db:migrate /home/prottoy/Documents/Github/Nexus
+> corepack pnpm --filter @nexus/db db:migrate
+
+
+> @nexus/db@0.1.0 db:migrate /home/prottoy/Documents/Github/Nexus/packages/db
+> drizzle-kit migrate
+
+No config path provided, using default 'drizzle.config.ts'
+Reading config file '/home/prottoy/Documents/Github/Nexus/packages/db/drizzle.config.ts'
+Using 'postgres' driver for database querying
+[⣷] applying migrations...[2K[1G[⣯] applying migrations...[2K[1G[✓] migrations applied successfully!PASS: Fresh isolated database migrations applied
+PASS: Live API liveness/readiness startup verified
+{"path":"/health","requests":200,"successes":200,"failures":0,"p50Ms":5.6,"p95Ms":17.1,"maxMs":42.9}
+{"path":"/health/ready","requests":200,"successes":200,"failures":0,"p50Ms":6.7,"p95Ms":26.3,"maxMs":54.9}
+PASS: 400 HTTP requests at concurrency 10; zero failures; p95 <= 1000ms per endpoint.
+PASS: Concurrent HTTP load/reliability smoke test
+PASS: API graceful shutdown verified
+Completed: 2026-12-10T18:21:47+05:30
+Isolated Compose project: nexus-phase12-10856-10360
+ Container nexus-phase12-10856-10360-db-1 Stopping
+ Container nexus-phase12-10856-10360-db-1 Stopped
+ Container nexus-phase12-10856-10360-db-1 Removing
+ Container nexus-phase12-10856-10360-db-1 Removed
+ Network nexus-phase12-10856-10360_default Removing
+ Volume nexus-phase12-10856-10360_nexus_pgdata Removing
+ Volume nexus-phase12-10856-10360_nexus_pgdata Removed
+ Network nexus-phase12-10856-10360_default Removed
+
+Phase 12 load verification: 7 passed, 0 failed.

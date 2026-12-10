@@ -1,6 +1,6 @@
 # Feature and Implementation Status
 
-**Last verified:** 10 December 2026 (Phase 12 browser, load-smoke and dependency verification)
+**Last verified:** 10 December 2026 (Phase 12 cross-browser, axe, reconnect/soak, Gitleaks, load-smoke and dependency verification)
 **Verified Phase 0 repository commit:** `79fff6e5dadcb7f3672457d3477ba85bf1639b88`
 **Interpretation:** Implemented means code exists; verified means a check was run and passed. Planned product features are not complete.
 
@@ -111,11 +111,11 @@ Update this table whenever a feature changes state, and link relevant tests and 
 
 ## Phase 12 — Integration testing and quality hardening
 
-- **Status:** In progress — browser/API regression suites, responsive matrix, dependency audit, local load smoke and basic accessibility checks are passing; longer-duration Socket.IO soak remains.
-- **Browser E2E:** 14/14 Playwright tests passed across Chromium and Firefox. Includes password recovery, registration/session lifecycle, chat, planner, mock analytics/social workflows, cross-user social-account isolation, Origin enforcement and keyboard focus sequence.
+- **Status:** Complete for the defined local integration/quality gate — 18/18 browser tests, 40/40 API tests, reconnect/soak, axe, Gitleaks, dependency audit and local load smoke pass. Production-scale and manual screen-reader checks remain separate release gates.
+- **Browser E2E:** 18/18 Playwright tests passed across Chromium and Firefox (nine each). Includes password recovery, registration/session lifecycle, chat, planner, mock analytics/social workflows, cross-user social-account isolation, Origin enforcement, responsive and keyboard checks, and axe scans across eight routes.
 - **Responsive:** 360, 390, 768, 1024 and 1440 CSS px verified across workspace, chat, planner, accounts and analytics in both browser engines; no horizontal overflow observed.
 - **API/realtime:** 40/40 API/database/provider/security tests and 22/22 Phase 10 verification gates passed after dependency updates; includes stale publishing-worker lease recovery.
-- **Load smoke:** 400 HTTP requests at concurrency 10 against isolated PostgreSQL-backed liveness/readiness endpoints; zero failures, p95 22.3 ms and 16.7 ms respectively in the latest run.
+- **Load smoke:** 400 HTTP requests at concurrency 10 against isolated PostgreSQL-backed liveness/readiness endpoints; zero failures, p95 17.1 ms and 26.3 ms respectively in the latest run.
 - **Dependencies:** Initial production audit advisories for Drizzle ORM, `ws` and `@hono/node-server` were patched; final `pnpm audit --prod` reports no known vulnerabilities.
-- **Security review:** Engineering review and targeted secret-pattern scan recorded in `docs/phase-12/security-review.md`. Gitleaks was unavailable; no formal penetration test or independent security audit is claimed.
-- **Remaining:** Long-duration Socket.IO reconnect/soak, automated axe/screen-reader accessibility review and production-scale load remain open. Process-local rate limiting and presence/typing remain multi-instance deployment limitations.
+- **Security review:** Engineering review and full-history Gitleaks scan recorded in `docs/phase-12/security-review.md`; no leaks found in the working tree or 24 available commits. A GitHub Actions scan is configured for push/PR. No formal penetration test or independent security audit is claimed.
+- **Accepted residual risks:** The verified Socket.IO soak is 30 reconnect cycles plus 30 seconds connected, not multi-hour or multi-node. Manual screen-reader review, production-scale/multi-node load, disaster recovery and formal penetration testing remain outside this phase. Process-local rate limiting and presence/typing require shared infrastructure before multi-replica deployment.

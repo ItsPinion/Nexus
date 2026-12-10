@@ -33,7 +33,7 @@ This is the execution plan for the project. Follow phases in order unless a depe
 | 9     | Content management and calendar                 | Complete — posts with optional external image URLs                                                                             | Drafts, post records and calendar UI                                    |
 | 10    | Scheduling and publishing workflow              | Complete — mock publishing queue verified                                                                                      | Reliable scheduled jobs and mock publishing flow                        |
 | 11    | Integration consolidation                       | Complete — 8/8 browser tests passed across Chromium and Firefox; password recovery verified; mock-only provider scope recorded | Cross-module verification, release-scope decision and evidence archive  |
-| 12    | Integration testing and quality hardening       | In progress — 14/14 browser tests passed; 40 API tests passed; 400-request load smoke passed; dependency audit clean           | Cross-module verification, security review and reliability evidence     |
+| 12    | Integration testing and quality hardening       | Complete — 18/18 browser tests; 40 API tests; reconnect/soak, axe, Gitleaks and local load checks passed                       | Cross-module verification, security review and reliability evidence     |
 | 13    | Deployment, handover and internship report      | Not started                                                                                                                    | Demonstrable release, technical handover and final department report    |
 
 ---
@@ -375,7 +375,7 @@ This is the execution plan for the project. Follow phases in order unless a depe
 
 **Goal:** Validate the application across browser engines and responsive breakpoints, review security and authorization boundaries, and establish a repeatable reliability baseline before deployment.
 
-**Status:** In progress — 10 December 2026. The extended browser suite covers authentication, password recovery, chat, planner/analytics, cross-user social-account authorization, responsive layouts and basic keyboard accessibility. Dependency advisories were fixed. A local load smoke and worker-recovery test are recorded; the remaining work is longer-duration Socket.IO soak, full axe/screen-reader coverage and production-scale/multi-node performance testing.
+**Status:** Complete for the defined local integration/quality gate — 10 December 2026. Cross-browser E2E, responsive, authorization, 30-cycle Socket.IO reconnect plus 30-second connection soak, axe accessibility scans, dependency audit, full-history Gitleaks scan, worker recovery and bounded local load smoke all pass. Production-scale/multi-node capacity, manual screen-reader evaluation, formal penetration testing and production deployment controls are explicitly carried as separate Phase 13/release risks; they are not represented as completed here.
 
 **Tasks:**
 
@@ -387,18 +387,19 @@ This is the execution plan for the project. Follow phases in order unless a depe
 - [x] Test responsive layout at 360, 390, 768, 1024 and 1440 CSS pixels across workspace, chat, planner, accounts and analytics in Chromium and Firefox; no horizontal document overflow was observed.
 - [x] Review dependency advisories and update affected packages. The final production dependency audit reports no known vulnerabilities.
 - [x] Review authentication/authorization, validation, Origin checks, generic error handling, token lifecycle, secret examples and application logging; findings and residual risks are documented in `docs/phase-12/security-review.md`.
-- [x] Define a repeatable load-smoke workload and threshold; run 400 liveness/readiness requests at concurrency 10 against an isolated PostgreSQL-backed API with zero failures and p95 below 23 ms in this local run.
-- [ ] Complete longer-duration Socket.IO reconnect/soak tests under sustained connections.
+- [x] Define a repeatable load-smoke workload and threshold; run 400 liveness/readiness requests at concurrency 10 against an isolated PostgreSQL-backed API with zero failures and p95 below the 1,000 ms per-endpoint threshold in this local run.
+- [x] Exercise 30 authenticated Socket.IO disconnect/reconnect cycles, followed by a 30-second connected-session soak with periodic authorized conversation checks.
 - [x] Verify stale publishing-job lease recovery after an interrupted worker/process restart.
-- [x] Add Playwright keyboard-navigation checks for login form labels, tab order and visible focus; a full axe/screen-reader audit remains outside this pass.
+- [x] Add Playwright keyboard-navigation checks and axe scans for authenticated workspace, chat, planner, accounts, analytics, profile settings, login and password recovery; no serious/critical axe violations remain in either browser. Manual screen-reader evaluation remains a human release check.
 - [x] Fix the E2E harness rate-limit interference by restarting only the isolated test API between spec files; production rate limits remain unchanged.
-- [x] Document current limitations and avoid claiming production-scale capacity, a formal penetration test or security certification.
+- [x] Run Gitleaks against the working tree and all 24 available Git commits; no leaks found. Add a GitHub Actions secret-scan workflow for future pushes and pull requests.
+- [x] Document residual limitations and avoid claiming production-scale capacity, a formal penetration test or security certification.
 
 **Deliverables:** Expanded cross-browser suite, responsive matrix, isolated load-smoke runner, dependency audit result, security review, test evidence and known-limitations register.
 
-**Current verification:** `corepack pnpm test:phase10` passed 22/22 gates and 40/40 API/database/provider/security tests after adding interrupted-worker lease recovery coverage. `corepack pnpm test:phase12` passed 7/7 load-runner gates and 400 HTTP requests with zero failures; latest p95 was 22.3 ms for `/health` and 16.7 ms for `/health/ready`. The extended Playwright suite passed 14/14 browser tests (seven Chromium, seven Firefox); responsive checks cover five widths across five authenticated routes per browser, and keyboard navigation/focus checks pass in both browsers. `corepack pnpm audit --prod` reported no known vulnerabilities after patching three advisories. Workspace type-check and production builds passed.
+**Current verification:** `corepack pnpm test:phase10` passed 22/22 gates and 40/40 API/database/provider/security tests. The chat integration test now performs 30 reconnect cycles and a 30-second authenticated connection soak. `corepack pnpm test:phase12` passed 7/7 load-runner gates and 400 HTTP requests with zero failures; latest p95 was 17.1 ms for `/health` and 26.3 ms for `/health/ready` (both below the 1,000 ms threshold). Playwright passed 18/18 tests (nine Chromium, nine Firefox), including axe scans on eight routes and responsive checks at five widths across five authenticated routes. `pnpm audit --prod` reports no known vulnerabilities. Gitleaks reports no leaks across the working tree and 24 available commits. Workspace type-check, production build and formatting checks pass.
 
-**Exit criteria:** Critical user journeys pass across supported browser engines; user/resource isolation is verified; dependency audit has no known unresolved production advisories; load/reliability results and thresholds are recorded; critical/high defects are fixed or explicitly accepted with rationale; and known limitations are documented. This is engineering quality verification, not a formal penetration test or production-scale capacity certification.
+**Exit criteria:** Satisfied for the defined local integration/quality gate. Critical user journeys pass across Chromium and Firefox; resource isolation is verified; production dependency audit is clean; Gitleaks is clean; axe reports no serious/critical violations on the scanned routes; reconnect/soak and bounded load results are recorded; and remaining risks are explicitly documented. This does not certify production-scale capacity, multi-node behavior, manual screen-reader usability, formal penetration testing or deployment security. Those remain separate release gates.
 
 **Report evidence:** `docs/evidence/phase-12-e2e-results.log`, `docs/evidence/phase-12-load-results.log`, `docs/evidence/phase-12-dependency-audit.log`, `docs/phase-12/test-matrix.md`, `docs/phase-12/security-review.md`, `docs/phase-11/security-integration-audit.md`, and `docs/evidence/screenshots/`.
 

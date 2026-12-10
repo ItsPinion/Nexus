@@ -1,0 +1,113 @@
+ Network nexus-phase11-e2e-12019-23537_default Creating
+ Network nexus-phase11-e2e-12019-23537_default Creating
+ Volume nexus-phase11-e2e-12019-23537_nexus_pgdata Creating
+ Volume nexus-phase11-e2e-12019-23537_nexus_pgdata Creating
+ Volume nexus-phase11-e2e-12019-23537_nexus_pgdata Created
+ Volume nexus-phase11-e2e-12019-23537_nexus_pgdata Created
+ Network nexus-phase11-e2e-12019-23537_default Created
+ Network nexus-phase11-e2e-12019-23537_default Created
+ Container nexus-phase11-e2e-12019-23537-db-1 Creating
+ Container nexus-phase11-e2e-12019-23537-db-1 Created
+ Container nexus-phase11-e2e-12019-23537-db-1 Starting
+ Container nexus-phase11-e2e-12019-23537-db-1 Started
+ Container nexus-phase11-e2e-12019-23537-db-1 Waiting
+ Container nexus-phase11-e2e-12019-23537-db-1 Healthy
+
+> nexus@0.1.0 db:migrate /home/prottoy/Documents/Github/Nexus
+> corepack pnpm --filter @nexus/db db:migrate
+
+
+> @nexus/db@0.1.0 db:migrate /home/prottoy/Documents/Github/Nexus/packages/db
+> drizzle-kit migrate
+
+No config path provided, using default 'drizzle.config.ts'
+Reading config file '/home/prottoy/Documents/Github/Nexus/packages/db/drizzle.config.ts'
+Using 'postgres' driver for database querying
+[⣷] applying migrations...[2K[1G[⣯] applying migrations...[2K[1G[✓] migrations applied successfully!Running chromium journeys by spec file...
+
+Running 2 tests using 1 worker
+
+  ✓  1 [chromium] › e2e/accessibility.spec.ts:5:1 › authenticated application routes have no serious or critical axe violations (9.4s)
+  ✓  2 [chromium] › e2e/accessibility.spec.ts:37:1 › login and password recovery screens have no serious or critical axe violations (1.8s)
+
+  2 passed (12.3s)
+Restarting isolated API between specs to reset only in-memory test rate-limit buckets...
+
+Running 2 tests using 1 worker
+
+  ✓  1 [chromium] › e2e/auth.spec.ts:4:1 › registration, profile persistence, session restoration and logout (3.6s)
+  ✓  2 [chromium] › e2e/auth.spec.ts:48:1 › password recovery screens submit a request and complete a reset (1.7s)
+
+  2 passed (6.1s)
+Restarting isolated API between specs to reset only in-memory test rate-limit buckets...
+
+Running 1 test using 1 worker
+
+  ✓  1 [chromium] › e2e/chat.spec.ts:30:1 › direct and group chat persist messages and realtime read receipts (5.8s)
+
+  1 passed (6.5s)
+Restarting isolated API between specs to reset only in-memory test rate-limit buckets...
+
+Running 1 test using 1 worker
+
+  ✓  1 [chromium] › e2e/planner.spec.ts:4:1 › planner CRUD, mock account integration and analytics metrics (4.9s)
+
+  1 passed (5.6s)
+Restarting isolated API between specs to reset only in-memory test rate-limit buckets...
+
+Running 3 tests using 1 worker
+
+  ✓  1 [chromium] › e2e/security.spec.ts:27:1 › authorization boundaries prevent cross-user social-account access and reject untrusted origins (1.1s)
+  ✓  2 [chromium] › e2e/security.spec.ts:93:1 › authenticated application routes remain usable without horizontal overflow at common widths (9.8s)
+  ✓  3 [chromium] › e2e/security.spec.ts:123:1 › login controls have accessible labels and a visible keyboard focus sequence (721ms)
+
+  3 passed (12.4s)
+Restarting API between browser projects...
+Running firefox journeys by spec file...
+
+Running 2 tests using 1 worker
+
+  ✓  1 [firefox] › e2e/accessibility.spec.ts:5:1 › authenticated application routes have no serious or critical axe violations (9.7s)
+  ✓  2 [firefox] › e2e/accessibility.spec.ts:37:1 › login and password recovery screens have no serious or critical axe violations (2.6s)
+
+  2 passed (13.6s)
+Restarting isolated API between specs to reset only in-memory test rate-limit buckets...
+
+Running 2 tests using 1 worker
+
+  ✓  1 [firefox] › e2e/auth.spec.ts:4:1 › registration, profile persistence, session restoration and logout (4.2s)
+  ✓  2 [firefox] › e2e/auth.spec.ts:48:1 › password recovery screens submit a request and complete a reset (2.4s)
+
+  2 passed (8.0s)
+Restarting isolated API between specs to reset only in-memory test rate-limit buckets...
+
+Running 1 test using 1 worker
+
+  ✓  1 [firefox] › e2e/chat.spec.ts:30:1 › direct and group chat persist messages and realtime read receipts (7.9s)
+
+  1 passed (9.0s)
+Restarting isolated API between specs to reset only in-memory test rate-limit buckets...
+
+Running 1 test using 1 worker
+
+  ✓  1 [firefox] › e2e/planner.spec.ts:4:1 › planner CRUD, mock account integration and analytics metrics (5.4s)
+
+  1 passed (6.6s)
+Restarting isolated API between specs to reset only in-memory test rate-limit buckets...
+
+Running 3 tests using 1 worker
+
+  ✓  1 [firefox] › e2e/security.spec.ts:27:1 › authorization boundaries prevent cross-user social-account access and reject untrusted origins (2.1s)
+  ✓  2 [firefox] › e2e/security.spec.ts:93:1 › authenticated application routes remain usable without horizontal overflow at common widths (13.0s)
+  ✓  3 [firefox] › e2e/security.spec.ts:123:1 › login controls have accessible labels and a visible keyboard focus sequence (825ms)
+
+  3 passed (17.2s)
+Successful screenshots: docs/evidence/screenshots/
+ Container nexus-phase11-e2e-12019-23537-db-1 Stopping
+ Container nexus-phase11-e2e-12019-23537-db-1 Stopped
+ Container nexus-phase11-e2e-12019-23537-db-1 Removing
+ Container nexus-phase11-e2e-12019-23537-db-1 Removed
+ Network nexus-phase11-e2e-12019-23537_default Removing
+ Volume nexus-phase11-e2e-12019-23537_nexus_pgdata Removing
+ Volume nexus-phase11-e2e-12019-23537_nexus_pgdata Removed
+ Network nexus-phase11-e2e-12019-23537_default Removed

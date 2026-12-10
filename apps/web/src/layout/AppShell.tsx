@@ -26,7 +26,7 @@ const titles: Record<string, string> = {
 
 function LinkBrand() {
   return (
-    <Link to="/" className="brand" aria-label="Nexus overview">
+    <Link to="/" className="brand">
       <span className="brand-mark">N</span>
       <span>Nexus</span>
     </Link>

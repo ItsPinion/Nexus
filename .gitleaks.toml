@@ -1,0 +1,6 @@
+[allowlist]
+description = "Known non-secret values used only by deterministic browser tests."
+regexes = [
+  '''NexusE2E-Test-Passphrase-2026''',
+  '''0123456789abcdef0123456789abcdef''',
+]

@@ -745,6 +745,49 @@ test("Phases 5–6 chat messaging, presence, typing, receipts, unread state and 
     assert.equal(revokedSessionSend.error.code, "UNAUTHENTICATED");
     await ownerSocketDisconnected;
     assert.equal(ownerSocket.connected, false);
+
+    // Exercise repeated transport loss/recovery with the same authenticated
+    // client, then verify the recovered socket can still use chat handlers.
+    for (let cycle = 1; cycle <= 30; cycle += 1) {
+      memberSocket.disconnect();
+      await new Promise<void>((resolve) => setTimeout(resolve, 75));
+      const reconnected = new Promise<void>((resolve, reject) => {
+        const timeout = setTimeout(
+          () => reject(new Error(`Socket reconnect cycle ${cycle} timed out`)),
+          5000,
+        );
+        memberSocket.once("connect", () => {
+          clearTimeout(timeout);
+          resolve();
+        });
+        memberSocket.once("connect_error", (error) => {
+          clearTimeout(timeout);
+          reject(error);
+        });
+      });
+      memberSocket.connect();
+      await reconnected;
+      const rejoin = await emitAck(memberSocket, "conversation:join", {
+        conversationId: directId,
+      });
+      assert.equal(rejoin.ok, true, `rejoin failed in cycle ${cycle}`);
+    }
+    assert.equal(memberSocket.connected, true);
+
+    // Hold a recovered authenticated connection for 30 seconds while sending
+    // periodic application-level membership checks over the live transport.
+    for (let interval = 1; interval <= 15; interval += 1) {
+      await new Promise<void>((resolve) => setTimeout(resolve, 2000));
+      assert.equal(memberSocket.connected, true);
+      const keepAlive = await emitAck(memberSocket, "conversation:join", {
+        conversationId: directId,
+      });
+      assert.equal(
+        keepAlive.ok,
+        true,
+        `soak check failed at interval ${interval}`,
+      );
+    }
   } finally {
     for (const socket of sockets) socket.disconnect();
     await new Promise<void>((resolve) => ioServer.close(() => resolve()));

@@ -351,7 +351,7 @@ a {
 }
 .sidebar-label {
   margin: 0 0 12px 10px;
-  color: #656574;
+  color: #92929f;
   font:
     500 9px/1.4 "DM Mono",
     ui-monospace,
@@ -462,7 +462,7 @@ a {
 }
 .sidebar-user-copy span {
   overflow: hidden;
-  color: #777785;
+  color: #92929f;
   font-size: 9px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -640,7 +640,7 @@ a {
   align-items: flex-start;
   gap: 10px;
   margin-top: 17px;
-  color: #777785;
+  color: #92929f;
 }
 .overview-note p {
   margin: 1px 0 0;
@@ -786,7 +786,7 @@ a {
   border-bottom: 1px solid var(--border);
 }
 .auth-top-caption {
-  color: #71717e;
+  color: #92929f;
   font:
     500 9px "DM Mono",
     ui-monospace,
@@ -943,7 +943,7 @@ a {
   gap: 20px;
   border-top: 1px solid var(--border);
   padding: 20px 0 23px;
-  color: #686875;
+  color: #92929f;
   font:
     500 8px "DM Mono",
     ui-monospace,

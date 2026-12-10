@@ -308,7 +308,7 @@ Nexus is confirmed as a platform with its own posts and messaging persisted in P
 - Production email delivery uses Resend and requires `RESEND_API_KEY` plus a verified-sender `MAIL_FROM` configuration. Local development logs a reset link without credentials. Live production email delivery was not tested because deployment credentials/domain are not configured; this is listed as a deployment prerequisite.
 - Final evidence: Phase 11 browser suite 8/8; isolated Phase 10 harness 22/22 gates and 39/39 API/database/provider/security tests; workspace typecheck, production build, formatting and diff checks passed. No commit or push was made.
 
-## 2026-12-10 — Phase 12 integration and quality hardening baseline
+## 2026-12-10 — Phase 12 initial integration and quality hardening baseline
 
 **Browser E2E and responsive coverage:** Added `e2e/security.spec.ts` with cross-user social-account isolation checks (list, metrics and disconnect), untrusted-Origin mutation rejection, anonymous route protection and keyboard focus/label checks. Added authenticated responsive coverage across 360, 390, 768, 1024 and 1440 CSS-pixel widths for workspace, chat, planner, accounts and analytics. The complete suite passed **14/14 tests** across Chromium and Firefox (seven tests per browser).
 
@@ -323,3 +323,11 @@ Nexus is confirmed as a platform with its own posts and messaging persisted in P
 **Remaining Phase 12 work:** Longer-duration Socket.IO reconnect/soak tests remain open. Automated axe/screen-reader accessibility review and production-scale load are also not claimed. Production-scale capacity, multi-node presence/rate limiting, disaster recovery and formal penetration testing remain outside this verification pass.
 
 **Evidence:** `docs/evidence/phase-12-e2e-results.log`, `docs/evidence/phase-12-load-results.log`, `docs/evidence/phase-12-dependency-audit.log`, `docs/phase-12/test-matrix.md` and `docs/phase-12/security-review.md`.
+
+## 2026-12-10 — Phase 12 completion hardening
+
+- Added a 30-cycle authenticated Socket.IO disconnect/reconnect test using the same client, with successful conversation rejoin after every cycle, followed by a 30-second live connection soak with periodic authorized membership acknowledgements.
+- Added `@axe-core/playwright` and axe scans for workspace, chat, planner, accounts, analytics, profile settings, login and password recovery. Initial scans exposed insufficient contrast and a mismatched brand accessible name; corrected the affected CSS colors and removed the redundant aria-label. Both Chromium and Firefox scans now report zero serious/critical violations.
+- Added `.gitleaks.toml` with narrow allowlist entries for the fixed dummy browser-test password and fake reset token. Gitleaks scanned the working tree and all 24 available Git commits; no leaks found. Added `.github/workflows/secret-scan.yml` for future push/PR scans. Hosted CI has not run until push.
+- Final browser suite: 18/18 tests passed (nine Chromium, nine Firefox). API/database suite: 40/40 tests passed. Existing 22/22 Phase 10 gates and 400-request Phase 12 local load smoke remain green.
+- Residual release gates: manual screen-reader evaluation, production-scale/multi-node load, multi-instance rate limiting/presence, production deployment controls, formal penetration testing and disaster recovery. Phase 12 is closed for its defined local integration/quality scope without claiming those external validations.

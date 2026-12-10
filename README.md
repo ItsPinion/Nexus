@@ -159,7 +159,7 @@ The Phase 1 validator checks document coverage and consistency. It does not test
 
 ## Browser end-to-end testing
 
-The Playwright browser suite covers registration, login, session restoration, profile persistence, logout, password recovery, direct/group chat, realtime read receipts, planner CRUD, mock social-account connection, analytics refresh, cross-user authorization and responsive layout. `corepack pnpm test:phase12:e2e` runs seven tests in Chromium and seven in Firefox against a fresh isolated PostgreSQL database. The runner restarts only its isolated API between spec files and browser projects so the real in-memory registration rate limit remains enabled without unrelated specs exhausting its allowance. Only the runner's own database resources are removed.
+The Playwright browser suite covers registration, login, session restoration, profile persistence, logout, password recovery, direct/group chat, realtime read receipts, planner CRUD, mock social-account connection, analytics refresh, cross-user authorization, responsive layout, keyboard behavior and axe accessibility scans. `corepack pnpm test:phase12:e2e` runs nine tests in Chromium and nine in Firefox against a fresh isolated PostgreSQL database. The runner restarts only its isolated API between spec files and browser projects so the real in-memory registration rate limit remains enabled without unrelated specs exhausting its allowance. Only the runner's own database resources are removed.
 
 `corepack pnpm test:phase12` runs a separate isolated API/database load smoke: 400 liveness/readiness requests at concurrency 10 with a 1,000 ms p95 threshold per endpoint. It is a local regression baseline, not a production capacity benchmark.
 
@@ -167,7 +167,7 @@ On this Linux development machine, run the suite with the installed Brave browse
 
 PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/opt/brave.com/brave/brave corepack pnpm test:phase12:e2e
 
-The Phase 12 runner archives its output to `docs/evidence/phase-12-e2e-results.log`. Successful Chromium desktop and 390x844 mobile screenshots are stored in `docs/evidence/screenshots/`; responsive assertions cover five widths across five authenticated routes. Install managed browser builds on another machine with Playwright's browser installer; CI should provision Chromium and Firefox before running the suite.
+The Phase 12 runner archives its output to `docs/evidence/phase-12-e2e-results.log`. Successful Chromium desktop and 390x844 mobile screenshots are stored in `docs/evidence/screenshots/`; responsive assertions cover five widths across five authenticated routes. Axe scans cover eight routes with no serious/critical violations in Chromium and Firefox. Socket.IO integration coverage includes 30 reconnect cycles and a 30-second authenticated soak. Gitleaks scans the working tree and available Git history; `.github/workflows/secret-scan.yml` repeats the scan on push and pull requests. Install managed browser builds on another machine with Playwright's browser installer; CI should provision Chromium and Firefox before running the suite.
 
 ## Project documentation
 

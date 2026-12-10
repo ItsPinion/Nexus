@@ -1,0 +1,7 @@
+Phase 12 Gitleaks verification
+Date: 2026-12-10
+Scanner: zricethezav/gitleaks:latest (Docker)
+Configuration: .gitleaks.toml
+Working tree scan: scanned approximately 170.84 MB; no leaks found.
+Git history scan: 24 commits scanned, approximately 1.49 MB; no leaks found.
+The allowlist contains only exact deterministic browser-test fixture values; no file paths or broad rule IDs are allowlisted.
