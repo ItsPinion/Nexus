@@ -82,19 +82,25 @@ export function createApp(options: AppOptions = {}) {
     }
   });
 
-  app.route(
-    "/api/v1/auth",
+  const versionedApi = new Hono<{ Variables: ApiVariables }>();
+  versionedApi.route(
+    "/auth",
     createAuthRoutes({
       rateLimiter,
       getClientIp,
       sendResetEmail: options.sendResetEmail,
     }),
   );
-  app.route("/api/v1/users", createProfileRoutes());
-  app.route("/api/v1/conversations", createConversationRoutes());
-  app.route("/api/v1/social", createSocialRoutes());
-  app.route("/api/v1/content", createContentRoutes());
-  app.route("/api/v1/publishing", createPublishingRoutes());
+  versionedApi.route("/users", createProfileRoutes());
+  versionedApi.route("/conversations", createConversationRoutes());
+  versionedApi.route("/social", createSocialRoutes());
+  versionedApi.route("/content", createContentRoutes());
+  versionedApi.route("/publishing", createPublishingRoutes());
+
+  // Vercel reserves /api/* for files in the api directory (Socket.IO).
+  // Keep /api/v1 for local development and route it to /v1 in production.
+  app.route("/api/v1", versionedApi);
+  app.route("/v1", versionedApi);
   app.route(
     "/internal",
     createWorkerRoutes({ secret: process.env.WORKER_SECRET }),
