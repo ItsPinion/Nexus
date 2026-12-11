@@ -68,4 +68,4 @@ Before enabling real users:
 - Live Nexus API test with apps/api/.env.neon: /health returned HTTP 200; /health/ready returned HTTP 200 with database status ok.
 - The runtime and direct connection strings are stored only in apps/api/.env.neon and packages/db/.env.neon, ignored by Git and chmod 600. They are not embedded in this guide.
 
-The hosted database is connected and ready for the Nexus API and the Socket.IO Postgres adapter. Vercel HTTP, Socket.IO and scheduled-worker entrypoints are now implemented and the two Vercel projects are configured; first deployment, secret configuration, backup/restore rehearsal and deployed E2E checks remain separate Phase 13 work.
+The hosted database is connected and ready for the Nexus API and Socket.IO Postgres adapter. Both Vercel projects are deployed and live-verified. Remaining Phase 13 work is limited to configuring scheduled-worker and Resend credentials, completing authenticated browser E2E, and rehearsing backup/restore and rollback.
