@@ -164,7 +164,7 @@ Use /health (not /health/ready) for frequent liveness probes so they do not cont
 - **Backup policy and rollback rehearsal remain open.** Define a durable backup/retention strategy, rehearse recovery from the selected operational backup, record observed recovery time, and validate the Vercel rollback procedure. The successful isolated snapshot test is not by itself a complete disaster-recovery plan; the current Neon plan has a short history window.
 - **Final release evidence remains open.** Capture production demo evidence and finish the internship report after the authenticated browser and worker/email checks are complete.
 
-The GitHub `main` branch is up to date at `9ace531`; the two pre-existing untracked local files `a` and `test.py` were intentionally left untouched. GitHub's Secret Scan workflow for the final commit completed successfully.
+The GitHub `main` branch is up to date at `df5ddc6`; the two pre-existing untracked local files `a` and `test.py` were intentionally left untouched. GitHub's Secret Scan workflow for the final commit completed successfully.
 
 ## Release gates
 
