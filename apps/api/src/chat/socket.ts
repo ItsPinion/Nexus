@@ -66,7 +66,6 @@ type TypingEntry = {
 const userRoom = (userId: string) => `user:${userId}`;
 const messageRateLimiter = new InMemoryRateLimiter();
 const typingRateLimiter = new InMemoryRateLimiter();
-const socketsByUser = new Map<string, Set<string>>();
 const typingByConversation = new Map<string, Map<string, TypingEntry>>();
 const TYPING_TTL_MS = 3_500;
 
@@ -125,23 +124,20 @@ async function emitPresenceSnapshot(
   userId: string,
 ) {
   const peerIds = await listPresencePeerIds(userId);
-  socket.emit("presence:sync", {
-    users: peerIds.map((peerId) => ({
+  const users = await Promise.all(
+    peerIds.map(async (peerId) => ({
       userId: peerId,
-      online: (socketsByUser.get(peerId)?.size ?? 0) > 0,
+      online: (await io.in(userRoom(peerId)).allSockets()).size > 0,
     })),
-  });
+  );
+  socket.emit("presence:sync", { users });
   return peerIds;
 }
 
 async function setUserOnline(io: Server, socket: Socket, userId: string) {
-  let sockets = socketsByUser.get(userId);
-  const wasOffline = !sockets || sockets.size === 0;
-  if (!sockets) {
-    sockets = new Set<string>();
-    socketsByUser.set(userId, sockets);
-  }
-  sockets.add(socket.id);
+  // The Postgres adapter makes room membership visible across function instances.
+  await socket.join(userRoom(userId));
+  const wasOffline = (await io.in(userRoom(userId)).allSockets()).size <= 1;
   const peers = await emitPresenceSnapshot(io, socket, userId);
   if (wasOffline) {
     for (const peerId of peers) {
@@ -153,12 +149,9 @@ async function setUserOnline(io: Server, socket: Socket, userId: string) {
   }
 }
 
-async function setUserOffline(io: Server, userId: string, socketId: string) {
-  const sockets = socketsByUser.get(userId);
-  if (!sockets) return;
-  sockets.delete(socketId);
-  if (sockets.size > 0) return;
-  socketsByUser.delete(userId);
+async function setUserOffline(io: Server, userId: string) {
+  // The adapter removes the disconnecting socket from its room before this runs.
+  if ((await io.in(userRoom(userId)).allSockets()).size > 0) return;
   const peers = await listPresencePeerIds(userId);
   for (const peerId of peers) {
     io.to(userRoom(peerId)).emit("presence:changed", {
@@ -222,7 +215,6 @@ function emitReceipt(io: Server, receipt: Receipt) {
 export function registerChatSocketHandlers(io: Server) {
   io.on("connection", (socket: Socket) => {
     const user = socket.data.user as { id: string };
-    void socket.join(userRoom(user.id));
     void setUserOnline(io, socket, user.id).catch(() => undefined);
 
     socket.on("conversation:join", async (payload: unknown, ack?: Ack) => {
@@ -246,15 +238,16 @@ export function registerChatSocketHandlers(io: Server) {
           );
           return;
         }
-        const peerIds = await listPresencePeerIds(activeUser.id);
-        socket.emit("presence:sync", {
-          users: peerIds
-            .filter((peerId) => peerId !== activeUser.id)
-            .map((peerId) => ({
-              userId: peerId,
-              online: (socketsByUser.get(peerId)?.size ?? 0) > 0,
-            })),
-        });
+        const peerIds = (await listPresencePeerIds(activeUser.id)).filter(
+          (peerId) => peerId !== activeUser.id,
+        );
+        const users = await Promise.all(
+          peerIds.map(async (peerId) => ({
+            userId: peerId,
+            online: (await io.in(userRoom(peerId)).allSockets()).size > 0,
+          })),
+        );
+        socket.emit("presence:sync", { users });
         ack?.({
           ok: true,
           data: { conversationId: parsed.data.conversationId },
@@ -473,7 +466,7 @@ export function registerChatSocketHandlers(io: Server) {
 
     socket.on("disconnect", () => {
       void clearSocketTyping(io, socket.id).catch(() => undefined);
-      void setUserOffline(io, user.id, socket.id).catch(() => undefined);
+      void setUserOffline(io, user.id).catch(() => undefined);
     });
   });
 }

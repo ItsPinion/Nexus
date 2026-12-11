@@ -1,0 +1,71 @@
+# Neon setup for Nexus
+
+This repository already uses Drizzle ORM and PostgreSQL. These steps connect the existing schema to Neon without changing the application data model.
+
+## 1. Create the Neon project
+
+1. Sign in at https://console.neon.tech/.
+2. Create a project named nexus.
+3. Choose a PostgreSQL version supported by the deployment target. PostgreSQL 17 matches the local integration-test database used for current verification.
+4. Choose a region close to the eventual API runtime.
+5. Use the default primary branch for the first environment. Preview/test branches can be added later.
+
+## 2. Copy two connection strings
+
+In the Neon Console, open the project's Connect dialog and copy both forms:
+
+- **Pooled connection:** the hostname contains -pooler. This is the application runtime connection.
+- **Direct connection:** the hostname does not contain -pooler. This is used for Drizzle Kit migrations.
+
+Do not paste either connection string into chat, source code, screenshots, issue trackers or documentation.
+
+## 3. Configure local environment files
+
+The environment files are ignored by Git. Keep the local Docker Compose setup unchanged unless intentionally switching local development to Neon.
+
+For local API integration against Neon, set the pooled string in apps/api/.env:
+
+    DATABASE_URL=postgresql://...-pooler.../neondb?sslmode=require
+
+For Drizzle Kit, set both values in packages/db/.env:
+
+    DATABASE_URL=postgresql://...-pooler.../neondb?sslmode=require
+    MIGRATION_DATABASE_URL=postgresql://.../neondb?sslmode=require
+
+Keep the existing POSTGRES_* settings in packages/db/.env if you still use local Docker Compose. Never commit either .env file.
+
+For production, put only DATABASE_URL in the API and worker secret configuration. Supply MIGRATION_DATABASE_URL only to the trusted release/migration environment. Neither URL belongs in Vercel's static frontend environment.
+
+## 4. Apply the existing Drizzle migrations
+
+Review the migration files first. Then run:
+
+    corepack pnpm db:migrate
+
+The Drizzle config uses MIGRATION_DATABASE_URL when present. Do not run db:reset or destructive seed scripts against the Neon production database.
+
+After migration, verify the API's /health/ready endpoint against Neon and run database-backed integration checks against a separate test branch/database rather than production data.
+
+## 5. Production release checks
+
+Before enabling real users:
+
+- Confirm the API and worker use the pooled runtime URL.
+- Confirm the migration pipeline uses the direct URL.
+- Keep connection pool sizes conservative and monitor Neon compute/connection usage.
+- Enable an appropriate backup/restore plan and test restoration into a separate Neon database/branch.
+- Confirm production secrets are not exposed in frontend bundles, build logs or Git history.
+
+## Provisioned state — 10 December 2026
+
+- Neon project nexus, ID patient-grass-21857425, region aws-ap-southeast-1 (Singapore), PostgreSQL 17.
+- Default branch main, ID br-bold-frog-biyuuy6h.
+- Database nexus.
+- Runtime database role nexus_app, scoped to read/write access on the public schema.
+- Migration/owner role nexus_owner.
+- All 11 committed Drizzle migrations applied successfully, including 0010_socket_io_attachments.
+- Neon reports 12 application tables and the Drizzle migration journal.
+- Live Nexus API test with apps/api/.env.neon: /health returned HTTP 200; /health/ready returned HTTP 200 with database status ok.
+- The runtime and direct connection strings are stored only in apps/api/.env.neon and packages/db/.env.neon, ignored by Git and chmod 600. They are not embedded in this guide.
+
+The hosted database is connected and ready for the Nexus API and the Socket.IO Postgres adapter. Vercel HTTP, Socket.IO and scheduled-worker entrypoints are now implemented and the two Vercel projects are configured; first deployment, secret configuration, backup/restore rehearsal and deployed E2E checks remain separate Phase 13 work.

@@ -11,6 +11,7 @@ import { createConversationRoutes } from "./chat/routes.js";
 import { createSocialRoutes } from "./social/routes.js";
 import { createContentRoutes } from "./content/routes.js";
 import { createPublishingRoutes } from "./publishing/routes.js";
+import { createWorkerRoutes } from "./publishing/worker-route.js";
 import {
   errorResponse,
   handleApiError,
@@ -94,6 +95,10 @@ export function createApp(options: AppOptions = {}) {
   app.route("/api/v1/social", createSocialRoutes());
   app.route("/api/v1/content", createContentRoutes());
   app.route("/api/v1/publishing", createPublishingRoutes());
+  app.route(
+    "/internal",
+    createWorkerRoutes({ secret: process.env.WORKER_SECRET }),
+  );
 
   app.notFound((c) => errorResponse(c, 404, "NOT_FOUND", "Not found."));
   app.onError((error, c) => handleApiError(error, c));

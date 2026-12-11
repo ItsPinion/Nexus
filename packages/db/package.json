@@ -19,8 +19,10 @@
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
+    "@types/pg": "^8.23.1",
     "dotenv": "^18.0.10",
     "drizzle-kit": "^0.31.0",
+    "pg": "^8.23.1",
     "typescript": "^5.9.0"
   }
 }

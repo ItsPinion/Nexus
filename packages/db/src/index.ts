@@ -11,7 +11,11 @@ export function createDatabase(connectionString: string): {
   close: () => Promise<void>;
 } {
   const client: Sql = postgres(connectionString, {
-    max: 10,
+    // Neon pooled URLs use PgBouncer transaction pooling. Disable named
+    // prepared statements to keep the client compatible with that mode.
+    prepare: false,
+    // Keep each API/worker process conservative on the Neon connection budget.
+    max: 5,
     idle_timeout: 20,
     connect_timeout: 10,
   });

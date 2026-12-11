@@ -448,3 +448,51 @@ The UI was type-checked and production-built but not exercised through browser a
 - `corepack pnpm test:phase12`: 7/7 local load-runner gates and 400 HTTP requests passed with zero failures (existing bounded local smoke baseline).
 - `pnpm audit --prod`: no known production dependency vulnerabilities. Gitleaks: no leaks in working tree or all 24 available commits.
 - Workspace typecheck, production build, Prettier and whitespace checks passed after final edits. Production-scale capacity, manual screen-reader evaluation and formal penetration testing are not claimed.
+
+## Phase 13 — Frontend deployment preparation (2026-12-10)
+
+- Vercel project metadata verified for nexus-web: linked Git source ItsPinion/Nexus, Vite framework, Node.js 22.x, Preview SSO enabled, no deployments or custom domains.
+- Vercel project environment-variable inventory checked without decrypting values: **0 variables configured**; production API URL and all runtime secrets remain pending.
+- Local frontend production build: corepack pnpm --filter @nexus/web build — passed (TypeScript build and Vite production bundling, 499 modules).
+- Added Vercel SPA rewrite for React Router direct route navigation and refresh.
+- git diff --check passed. Prettier check passed after formatting the deployment and tracking documentation.
+- Not run: deployed smoke/E2E, API/WebSocket production test, database migration/recovery test, production email delivery, backup restore, or rollback. No deployment was created.
+
+## Phase 13 — API container and worker packaging (2026-12-10)
+
+- API workspace type-check: `corepack pnpm --filter @nexus/api typecheck` — passed.
+- Canonical isolated integration harness: `ARCHIVE_PHASE10_RESULTS=1 corepack pnpm test:phase10` — **22/22 gates and 40/40 API/database tests passed**; fresh PostgreSQL migration, API readiness, publishing success/retry/idempotency, stale-worker recovery and clean shutdown passed.
+- API image: `docker build -t nexus-api:phase13 .` — passed using Node.js 22 and only the API workspace/dependency graph.
+- API container smoke: with `PUBLISHING_WORKER_ENABLED=false`, `/health` returned HTTP 200. This liveness-only smoke used a placeholder PostgreSQL URL.
+- One-shot worker smoke: applied all migrations to a disposable PostgreSQL 17 container, ran `pnpm start:worker` inside the image, received `processed: 0`, and exited successfully. The temporary database was removed.
+- No Azure resources, production DB, production secrets, registry push or deployment were created.
+
+## 2026-12-10 — Phase 13 Neon + Drizzle configuration checks
+
+- Database environment tests: 5/5 passed, covering PostgreSQL URL validation, pooled runtime plus direct migration URLs, rejection of an invalid migration URL, and blank migration URL fallback.
+- Drizzle Kit schema check: passed; 11 tables inspected and no schema changes or uncommitted migrations were generated.
+- Fresh isolated PostgreSQL migration run: all committed migrations applied successfully.
+- Full Phase 10 integration harness rerun after the database client changes: 22/22 gates passed; 43/43 API/database/provider/security tests passed.
+- Workspace TypeScript checks passed; web/API production builds passed; isolated API liveness and database readiness checks passed.
+- Prettier checks passed for the edited TypeScript and Markdown files. Diff whitespace was cleaned after the harness archived its raw terminal output.
+- No Neon database was contacted. These checks validate the local PostgreSQL compatibility path and Neon connection configuration, not a live Neon project.
+
+## 2026-12-10 — Live Neon database verification
+
+- Neon project nexus provisioned in Singapore on PostgreSQL 17; default branch main, database nexus.
+- Drizzle Kit applied all 10 committed migrations over the direct migration connection — exit code 0.
+- Neon catalog lists 11 public application tables plus drizzle.__drizzle_migrations.
+- Read-only SQL using the scoped nexus_app runtime role confirmed current_database() = nexus, current_user = nexus_app, and 11 public application tables.
+- Local Nexus API launched with DOTENV_CONFIG_PATH=.env.neon; /health returned HTTP 200 and /health/ready returned HTTP 200 with database: ok.
+- Connection credentials are stored only in ignored local .env.neon files with mode 0600; values are intentionally excluded from the log.
+- This verifies Neon connectivity and schema setup. It does not verify the production API host, frontend deployment, public-domain cookie behavior, worker scheduling or backup restoration.
+
+## 2026-12-11 — Phase 13 local deployment-path verification
+
+- `corepack pnpm typecheck`: passed across web, API (including apps/api/server.ts and apps/api/api/socket-io.ts), database and shared packages.
+- Targeted API tests: **6/6 passed** — API environment defaults/validation and publishing-worker endpoint missing-secret, invalid-token and authorized-batch behavior.
+- `corepack pnpm --filter @nexus/web build`: passed; Vite transformed 499 modules and emitted the production bundle.
+- Prettier initially flagged two new TypeScript files; both were formatted. The SQL migration was intentionally excluded from the Prettier check because no SQL parser is configured in this repository.
+- `git diff --check`: passed.
+- The first attempt to migrate a fresh database failed because migration 0010 assumed the Neon-only `nexus_app` role existed. The migration now conditionally grants adapter-table permissions when that role exists. Reran `corepack pnpm test:phase10`: **22/22 gates and 46/46 API/database/provider/security tests passed** against a fresh isolated PostgreSQL database. This included all 11 migrations, chat reconnect/presence/typing/receipt tests, publishing success/retry/idempotency, API liveness/readiness and graceful shutdown. The harness removed its temporary container, volume and network.
+- Neon production schema is separate and already has all 11 committed migrations applied. No destructive database reset was run.

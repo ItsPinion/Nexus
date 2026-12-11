@@ -14,6 +14,13 @@ const apiEnvSchema = z.object({
   }),
   API_PORT: z.coerce.number().int().min(1).max(65_535).default(3000),
   WEB_ORIGIN: z.string().url().default("http://localhost:5173"),
+  DATABASE_URL_DIRECT: z
+    .string()
+    .url()
+    .refine(isPostgresUrl, {
+      message: "must use the postgres or postgresql protocol",
+    })
+    .optional(),
 });
 
 export type ApiEnv = z.infer<typeof apiEnvSchema>;
@@ -25,6 +32,7 @@ export function parseApiEnv(
     DATABASE_URL: env.DATABASE_URL,
     API_PORT: env.API_PORT,
     WEB_ORIGIN: env.WEB_ORIGIN,
+    DATABASE_URL_DIRECT: env.DATABASE_URL_DIRECT,
   });
 
   if (!result.success) {

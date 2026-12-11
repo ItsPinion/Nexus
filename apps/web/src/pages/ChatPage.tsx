@@ -20,7 +20,12 @@ import {
 } from "../components/ui";
 
 const API_URL = (
-  import.meta.env.VITE_API_URL || "http://localhost:3000"
+  import.meta.env.VITE_API_URL ??
+  (import.meta.env.DEV ? "http://localhost:3000" : "")
+).replace(/\/$/, "");
+const SOCKET_URL = (
+  import.meta.env.VITE_SOCKET_URL ??
+  (import.meta.env.DEV ? "http://localhost:3000" : window.location.origin)
 ).replace(/\/$/, "");
 const PAGE_SIZE = 50;
 
@@ -199,10 +204,15 @@ export function ChatPage() {
 
   useEffect(() => {
     if (!accessToken) return;
-    const socket = io(API_URL, {
+    const socket = io(SOCKET_URL, {
       autoConnect: false,
       auth: { accessToken },
-      reconnectionAttempts: 5,
+      path: "/api/socket-io/socket.io",
+      // Vercel WebSocket sessions have a bounded lifetime; reconnect to any
+      // available function instance and reload persisted state on connect.
+      transports: ["websocket"],
+      reconnection: true,
+      reconnectionAttempts: Infinity,
     });
     socketRef.current = socket;
 

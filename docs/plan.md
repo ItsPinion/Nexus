@@ -34,7 +34,7 @@ This is the execution plan for the project. Follow phases in order unless a depe
 | 10    | Scheduling and publishing workflow              | Complete — mock publishing queue verified                                                                                      | Reliable scheduled jobs and mock publishing flow                        |
 | 11    | Integration consolidation                       | Complete — 8/8 browser tests passed across Chromium and Firefox; password recovery verified; mock-only provider scope recorded | Cross-module verification, release-scope decision and evidence archive  |
 | 12    | Integration testing and quality hardening       | Complete — 18/18 browser tests; 40 API tests; reconnect/soak, axe, Gitleaks and local load checks passed                       | Cross-module verification, security review and reliability evidence     |
-| 13    | Deployment, handover and internship report      | Not started                                                                                                                    | Demonstrable release, technical handover and final department report    |
+| 13    | Deployment, handover and internship report      | In progress — Vercel frontend configured; API container and worker smoke-tested locally; cloud resources pending               | Demonstrable release, technical handover and final department report    |
 
 ---
 
@@ -407,9 +407,17 @@ This is the execution plan for the project. Follow phases in order unless a depe
 
 **Goal:** Package the completed work, demonstrate it, and prepare an accurate academic submission.
 
+**Status (10 December 2026):** Started. The Vercel frontend project is configured; the API Docker image and one-shot publisher worker pass local checks. The Neon project is provisioned in Singapore, the 10 existing Drizzle migrations are applied, the runtime and direct migration URLs are stored in ignored local secret files, and the API readiness endpoint has passed against Neon. API/worker compute hosting remains a separate decision; Azure is only one candidate, not a database prerequisite. No cloud deployment has been created. Local main is two commits ahead of GitHub origin/main, and Phase 13 changes are not pushed. See [deployment architecture and current status](phase-13/deployment-architecture.md).
+
 **Tasks:**
 
-- [ ] Select deployment targets based on cost, availability, and internship requirements.
+- [x] Select Neon PostgreSQL with Drizzle ORM as the hosted database direction; keep API/worker compute hosting as a separate decision.
+- [x] Create and configure the Vercel Hobby frontend project (nexus-web) with the apps/web root, Vite framework, Node.js 22.x, monorepo source access and SPA fallback routing.
+- [x] Add an API container image and one-shot publishing-worker entry point; build the Docker image, smoke-test API liveness, and run the worker against a disposable PostgreSQL database.
+- [x] Prepare Drizzle runtime/migration configuration for Neon pooled and direct connection URLs; add environment validation and tests.
+- [x] Create the Neon project and securely configure local pooled runtime and direct migration connection strings; apply all 10 Drizzle migrations and verify the live API database readiness.
+- [ ] Select and provision the API and scheduled-worker compute host; activate Azure only if Azure Container Apps is selected.
+- [ ] Claim a custom domain if required by the selected frontend/API authentication topology.
 - [ ] Configure production environment variables and secrets securely.
 - [ ] Deploy frontend, API, database, and worker components as applicable.
 - [ ] Configure HTTPS, allowed origins, database backups, and operational logging.
@@ -457,4 +465,4 @@ This is the execution plan for the project. Follow phases in order unless a depe
 
 ## Current next step
 
-**Phases 6–8 are complete.** Phase 1 remains in progress pending department/project-head approvals and remaining design inputs; implementation defaults remain provisional developer working decisions, not external stakeholder sign-off. Phase 9 — Content management and calendar — is complete. Phase 10 — Scheduling and publishing workflow — is complete. Phase 11 — Integration consolidation — is complete (8/8 browser E2E checks passed across Chromium and Firefox; password recovery verified; screenshots captured; mock-only social-provider release scope recorded). Phase 7 uses deterministic mock providers; live OAuth and platform access are deferred for this release and are not needed for password recovery. Keep D-11 deployment verification and D-12 retention visible.
+**Phases 6–8 are complete.** Phase 13 has started with a configured Vercel frontend project, a locally built API container and a separate one-shot publishing worker. Neon + Drizzle runtime/migration configuration is prepared, but the Neon project, database credentials, backend host and any custom domain remain unprovisioned. Azure account activation is only needed if Azure is selected to host the API/worker. Phase 1 remains in progress pending department/project-head approvals and remaining design inputs; implementation defaults remain provisional developer working decisions, not external stakeholder sign-off. Phase 9 — Content management and calendar — is complete. Phase 10 — Scheduling and publishing workflow — is complete. Phase 11 — Integration consolidation — is complete (8/8 browser E2E checks passed across Chromium and Firefox; password recovery verified; screenshots captured; mock-only social-provider release scope recorded). Phase 7 uses deterministic mock providers; live OAuth and platform access are deferred for this release and are not needed for password recovery. Keep D-11 deployment verification and D-12 retention visible.

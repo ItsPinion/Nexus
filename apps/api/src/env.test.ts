@@ -6,6 +6,8 @@ const validEnv = {
   DATABASE_URL: "postgresql://nexus:test-password@127.0.0.1:55439/nexus",
   API_PORT: "3100",
   WEB_ORIGIN: "http://localhost:5173",
+  DATABASE_URL_DIRECT:
+    "postgresql://nexus:direct-test-password@127.0.0.1:5432/nexus",
 };
 
 test("API environment accepts valid values and applies defaults", () => {
@@ -13,10 +15,12 @@ test("API environment accepts valid values and applies defaults", () => {
   assert.equal(parsed.API_PORT, 3100);
   assert.equal(parsed.WEB_ORIGIN, "http://localhost:5173");
   assert.equal(parsed.DATABASE_URL, validEnv.DATABASE_URL);
+  assert.equal(parsed.DATABASE_URL_DIRECT, validEnv.DATABASE_URL_DIRECT);
 
   const defaults = parseApiEnv({ DATABASE_URL: validEnv.DATABASE_URL });
   assert.equal(defaults.API_PORT, 3000);
   assert.equal(defaults.WEB_ORIGIN, "http://localhost:5173");
+  assert.equal(defaults.DATABASE_URL_DIRECT, undefined);
 });
 
 test("API environment rejects missing or non-PostgreSQL database URLs", () => {

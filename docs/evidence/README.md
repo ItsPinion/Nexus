@@ -104,3 +104,21 @@ Schema and API validation were checked against fresh isolated PostgreSQL migrati
 | E-045       | Phase 12 Socket.IO reconnect soak        | 2026-12-10 | `../apps/api/src/chat.test.ts`   | Thirty reconnect/rejoin cycles plus 30-second authenticated live-connection soak                                                                                  |
 
 The Phase 12 E2E runner uses the same disposable PostgreSQL/browser infrastructure as Phase 11 but writes a separate Phase 12 log. It restarts the isolated API between spec files and browser projects to reset only process-local test rate-limit buckets. The regular registration/login rate limits remain enabled; the normal developer database is not used or reset. Responsive checks cover five viewport widths across five authenticated routes in both browser engines.
+
+## Phase 13 — Deployment preparation
+
+- docs/phase-13/deployment-architecture.md records the Vercel project setup, local frontend build result, Git synchronization gate, API/worker architecture constraints, production configuration checklist and database recovery prerequisites.
+- The Vercel project exists but has no deployment yet. No production environment variables, database, API host, backups or restore evidence are claimed.
+
+## Phase 13 — Deployment preparation
+
+- `docs/phase-13/deployment-architecture.md` records the Vercel project, provisional Azure/Neon topology, local API image build and liveness smoke, account blockers, cookie/domain constraints and recovery prerequisites.
+- Local test evidence is in `docs/test-log.md`. No production database, environment secrets, backups, deployments or cloud-resource validation are claimed.
+
+## Phase 13 — Neon database evidence
+
+- Neon project metadata: nexus (patient-grass-21857425), Singapore, PostgreSQL 17.
+- Drizzle Kit migration command completed successfully; 10 migrations recorded.
+- Neon catalog lists 11 application tables plus the Drizzle journal.
+- Runtime-role SQL query and live API /health + /health/ready checks passed.
+- See docs/phase-13/neon-setup.md and docs/test-log.md for the verification record. Secret connection strings are intentionally not archived.

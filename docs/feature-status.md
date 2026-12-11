@@ -119,3 +119,11 @@ Update this table whenever a feature changes state, and link relevant tests and 
 - **Dependencies:** Initial production audit advisories for Drizzle ORM, `ws` and `@hono/node-server` were patched; final `pnpm audit --prod` reports no known vulnerabilities.
 - **Security review:** Engineering review and full-history Gitleaks scan recorded in `docs/phase-12/security-review.md`; no leaks found in the working tree or 24 available commits. A GitHub Actions scan is configured for push/PR. No formal penetration test or independent security audit is claimed.
 - **Accepted residual risks:** The verified Socket.IO soak is 30 reconnect cycles plus 30 seconds connected, not multi-hour or multi-node. Manual screen-reader review, production-scale/multi-node load, disaster recovery and formal penetration testing remain outside this phase. Process-local rate limiting and presence/typing require shared infrastructure before multi-replica deployment.
+
+## Phase 13 — Deployment and handover
+
+- **Status:** In progress — Vercel frontend project is configured; API image and one-shot publisher worker pass local checks; Neon + Drizzle connection configuration is prepared, but cloud resources remain unprovisioned.
+- **Verified:** Vercel project settings; local frontend build; API type-check; Phase 10 harness (22/22 gates, 40/40 tests); Docker image build; API container `/health` HTTP 200 with the worker timer disabled.
+- **Database:** Neon PostgreSQL with Drizzle ORM is provisioned (nexus, Singapore, PostgreSQL 17); 10 Drizzle migrations applied; 11 application tables verified; restricted runtime role tested; API /health/ready returns HTTP 200.
+- **Compute:** API/worker host remains undecided. Azure Container Apps is an option, not a database prerequisite.
+- **Pending:** Backend compute host, production runtime secret configuration, custom sibling subdomains if required, Resend sender, database backup/restore proof, deployment smoke/E2E, and technical/report handover.

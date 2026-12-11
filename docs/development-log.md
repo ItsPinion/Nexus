@@ -331,3 +331,56 @@ Nexus is confirmed as a platform with its own posts and messaging persisted in P
 - Added `.gitleaks.toml` with narrow allowlist entries for the fixed dummy browser-test password and fake reset token. Gitleaks scanned the working tree and all 24 available Git commits; no leaks found. Added `.github/workflows/secret-scan.yml` for future push/PR scans. Hosted CI has not run until push.
 - Final browser suite: 18/18 tests passed (nine Chromium, nine Firefox). API/database suite: 40/40 tests passed. Existing 22/22 Phase 10 gates and 400-request Phase 12 local load smoke remain green.
 - Residual release gates: manual screen-reader evaluation, production-scale/multi-node load, multi-instance rate limiting/presence, production deployment controls, formal penetration testing and disaster recovery. Phase 12 is closed for its defined local integration/quality scope without claiming those external validations.
+
+## 2026-12-10 — Phase 13 deployment preparation started
+
+- Connected the ItsPinion/Nexus Git repository to a new Vercel Hobby project named nexus-web under the existing itspinion's projects team.
+- Configured the project for the apps/web Vite workspace, Node.js 22.x and monorepo source access. Preview deployments retain SSO protection; production is configured for public access.
+- Added apps/web/vercel.json so React Router client-side routes resolve to the SPA entry point on direct navigation and refresh.
+- Local frontend production build passed with corepack pnpm --filter @nexus/web build.
+- No deployment was created: GitHub main is two commits behind the local Phase 12-complete branch, and VITE_API_URL cannot be configured until the API origin is selected.
+- Inspected the current backend runtime: Hono and Socket.IO share one Node HTTP server; the publishing worker currently polls every 10 seconds in-process. Presence, typing and rate-limit state remain process-local. The API/worker target is therefore still an explicit architecture decision.
+- Recorded the deployment topology, current Git gate, environment-variable checklist, cookie/Origin considerations and database backup/restore prerequisites in docs/phase-13/deployment-architecture.md.
+- Existing untracked files a and test.py were left untouched. No Git commit or push was made.
+
+## 2026-12-10 — Phase 13 API packaging and worker separation
+
+- Added a Docker image for the API workspace and its workspace dependencies, plus a matching `.dockerignore`.
+- Added `start` and `start:worker` package scripts and a one-shot publishing worker entry point. `PUBLISHING_WORKER_ENABLED=false` disables the existing 10-second in-process loop on the API host while preserving the default loop for local development.
+- Built `nexus-api:phase13` locally and smoke-tested the container liveness endpoint (HTTP 200) with the scheduled worker disabled.
+- Applied migrations to a separate disposable PostgreSQL 17 container, ran the image's one-shot `pnpm start:worker` command, verified a clean `processed: 0` result, and removed the temporary database.
+- API type-check passed. The canonical isolated Phase 10 harness passed 22/22 gates and 40/40 API/database tests after these changes; disposable PostgreSQL resources were cleaned up.
+- Selected a provisional Azure Container Apps + Neon deployment path based on Azure for Students credit and the existing persistent API architecture. Azure CLI is not installed and no Azure Student subscription is signed in on this workstation, so no cloud resource has been created.
+- Updated the Phase 13 plan and architecture, test, feature, decision and evidence records. Existing untracked files `a` and `test.py` remain untouched. No commit or push was made.
+
+## 2026-12-10 — Phase 13: Neon + Drizzle database setup prepared
+
+- Confirmed the application already uses Drizzle ORM, Drizzle Kit, PostgreSQL schema definitions and committed SQL migrations in packages/db; no ORM rewrite or new database abstraction was needed.
+- Selected Neon PostgreSQL for hosted persistence and separated the pooled runtime URL (DATABASE_URL) from the direct migration URL (MIGRATION_DATABASE_URL).
+- Updated the postgres.js Drizzle client for a conservative per-process pool and disabled named prepared statements for compatibility with Neon transaction pooling.
+- Updated Drizzle Kit to use the direct migration URL when supplied while preserving the localhost fallback for existing local development.
+- Added environment validation tests and documented the secure Neon provisioning sequence.
+- Clarified that Neon is independent of API/worker compute hosting. Azure is no longer a database prerequisite; the API host remains a separate architecture decision.
+- No Neon account/project was created, no credentials were added, no production migration was applied, and no deployment or push was performed.
+
+## 2026-12-10 — Neon project provisioned and Drizzle schema deployed
+
+- Created the dedicated Neon project nexus in AWS Singapore (aws-ap-southeast-1) with PostgreSQL 17, a main branch and nexus database.
+- Added a least-privilege nexus_app read/write role for the public application schema; retained nexus_owner for schema migrations.
+- Stored the pooled runtime URL and direct owner migration URL in ignored local .env.neon files with mode 0600. No connection string or password is recorded in source control or documentation.
+- Applied all 10 committed Drizzle migrations through Drizzle Kit using the direct connection.
+- Neon catalog verification found 11 application tables and the migration journal; a read query using nexus_app succeeded.
+- Started the API using the Neon runtime env file. /health and /health/ready both returned HTTP 200; database readiness was confirmed.
+- API/worker production hosting and public Vercel deployment remain separate and are not claimed complete.
+
+## 2026-12-11 — Phase 13 Vercel deployment architecture implemented
+
+- Verified both connected Vercel projects and their assigned domains: nexus-web at https://nexus-web-green.vercel.app and nexus-api at https://nexus-api-vert.vercel.app. Configured the Vite and Hono framework presets, Node.js 22.x and the apps/web / apps/api monorepo roots with workspace-source access.
+- Configured the web project's same-origin /api rewrite to the backend; VITE_SOCKET_URL points to the backend only in production. The API's DATABASE_URL, DATABASE_URL_DIRECT and WEB_ORIGIN variables are production-only, so preview deployments do not inherit production database credentials.
+- Added a Vercel Hono entrypoint, a dedicated Socket.IO Vercel Function, Postgres adapter configuration using the direct Neon URL, and migration 0010_socket_io_attachments. Added cross-instance room-based presence lookup and a reconnecting WebSocket client that reloads state after each connection.
+- Kept local development compatible by setting the same Socket.IO path in the local Node server. No separate Azure/container host is required for the current Vercel Functions architecture.
+- Added POST /internal/publishing with timing-safe Bearer secret validation, bounded batch processing and focused unit tests. Added a GitHub Actions workflow that triggers the endpoint every five minutes and supports manual dispatch. The Vercel WORKER_SECRET and GitHub NEXUS_WORKER_SECRET are not configured yet.
+- Added focused tests for API environment validation and worker endpoint authorization: 6 passed, 0 failed. Full workspace type-check passed, including the new server.ts and api/socket-io.ts entrypoints. Frontend TypeScript/Vite production build passed (499 modules). git diff --check passed.
+- Neon has 11 committed Drizzle migrations applied, including the Socket.IO adapter attachment table. Vercel production variables already contain the pooled runtime URL, direct adapter URL and exact frontend origin; values are not copied into this log.
+- The first isolated migration attempt exposed a portability defect: migration 0010 granted permissions to the Neon-only nexus_app role unconditionally. Made those grants conditional on that role existing. The fresh-database Phase 10 harness then passed **22/22 gates and 46/46 tests**, including the full API/database suite, 30 chat reconnect cycles, 30-second soak, publishing retries, API liveness/readiness and graceful shutdown. Its temporary container, volume and network were removed.
+- No Vercel deployment, Git push or commit was created. Remaining gates: configure the worker and Resend secrets, review and push the changes, deploy, and run browser E2E against the actual domains. Process-local rate-limit and typing-expiry state remain limitations for a high-scale multi-instance service.

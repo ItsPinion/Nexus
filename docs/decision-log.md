@@ -225,3 +225,46 @@ Phase 11 implementation is provider-specific and requires a selected platform, d
 **Rationale:** No platform, developer app, authorized account, credentials, scopes or redirect requirements have been selected. A provider-specific integration implemented without these inputs would be speculative and would leave token expiry, refresh, revocation, key rotation, quotas and publishing semantics unverified. The Nexus-owned content, planning and collaboration workflows are independently usable and browser-verified.
 
 **Revisit when:** The product owner selects a provider and supplies developer-app approval, supported account types, an authorized test account, API scopes, exact redirect URI requirements, credential handling and acceptance criteria. The recommendation does not claim that live integrations are impossible; it defers them from this release.
+
+### ADR-025 — Vercel for the Nexus frontend; backend topology remains open
+
+**Status:** Adopted for frontend only; API/worker/database hosting pending
+**Date:** 10 December 2026
+
+**Decision:** Use the existing Vercel Hobby team for the Vite frontend. The nexus-web project is linked to ItsPinion/Nexus, uses apps/web as its root directory, has monorepo source access enabled, runs Node.js 22.x for builds, and uses an SPA rewrite for React Router. Do not create a deployment until the GitHub production branch includes the latest verified Phase 12 commits and the production API origin is configured.
+
+**Backend constraint:** The current Node process owns Hono HTTP routes, Socket.IO, a 10-second publishing worker timer, and process-local presence/typing/rate-limit state. Vercel WebSocket support is available, but a Vercel Functions migration still requires a deliberate realtime/shared-state and worker execution design. The current process is not to be treated as a drop-in serverless deployment.
+
+**Rationale:** The frontend is a static Vite SPA and fits Vercel directly. Keeping the backend topology undecided avoids breaking persistent publishing jobs, chat presence or rate limits in pursuit of a single-provider deployment.
+
+**Revisit when:** A persistent API/worker provider is selected, or a tested Vercel Functions architecture is designed with the required shared state, worker trigger, reconnect behavior and database connection management.
+
+### ADR-026 — Initial student-budget deployment proposal
+
+**Status:** Superseded by ADR-027 for database selection; API/worker hosting remains a separate open decision
+**Date:** 10 December 2026
+
+**Decision:** The initial proposal combined Vercel Hobby, Azure Container Apps, Neon PostgreSQL and a .tech domain. Its Azure-specific compute topology is retained as one candidate only; Neon does not depend on Azure.
+
+**Implementation retained:** The API supports PUBLISHING_WORKER_ENABLED=false; pnpm start:worker runs a one-shot batch; and the Docker image has passed local build and smoke checks.
+
+**Reason for supersession:** Database provider/ORM configuration can be completed independently of API and worker hosting. Do not activate Azure solely to provision or operate the PostgreSQL database.
+
+**Revisit when:** A backend host is selected and its cost, WebSocket behavior, state coordination and scheduled-worker support are verified.
+
+### ADR-027 — Use Neon PostgreSQL with Drizzle ORM
+
+**Status:** Adopted and provisioned; live database connectivity verified
+**Date:** 10 December 2026
+
+**Decision:** Use Neon PostgreSQL as the hosted application database and retain Drizzle ORM as the only schema/query/migration layer. The existing packages/db schema and migration history remain canonical. Runtime services connect through Neon’s pooled endpoint using the existing postgres.js Drizzle driver with named prepared statements disabled and a conservative per-process pool. Drizzle Kit migrations use a separate direct (non-pooled) endpoint via MIGRATION_DATABASE_URL; when unset, local development falls back to DATABASE_URL.
+
+**Rationale:** The application already uses PostgreSQL-specific schema features, Drizzle queries, transactions and generated SQL migrations. Neon is compatible with PostgreSQL and Drizzle’s Postgres.js driver, so changing database vendors does not require rewriting the data model or application queries. Separate pooled runtime and direct migration URLs keep application connections efficient while reserving schema changes for a direct migration connection.
+
+**Security and operations:** Keep database URLs server-side only. The pooled runtime URL belongs in the API/worker environment; the direct migration URL belongs only in the migration environment. Neither value may use a VITE_ prefix or be committed. Run reviewed, additive Drizzle migrations before deploying code that depends on them. Never run db:reset or destructive seed scripts against production.
+
+**Provisioning record (10 December 2026):** Created project nexus (patient-grass-21857425) in aws-ap-southeast-1, PostgreSQL 17, default branch main, database nexus. Added nexus_app read/write role scoped to public; owner role nexus_owner is reserved for migrations. All ten Drizzle migrations applied. Local API readiness returned HTTP 200 using the pooled runtime URL. The pooled and direct URLs are kept in ignored mode-0600 files and are not stored in Git or documentation.
+
+**Hosting boundary:** Neon replaces the hosted PostgreSQL requirement; it does not host the Hono/Socket.IO API or scheduled publisher. Select and validate those compute targets independently. Azure Container Apps is optional, not a prerequisite for Neon.
+
+**Revisit when:** Neon usage exceeds its selected plan, the backend runtime requires a different connection driver, or the chosen hosting platform imposes a serverless-specific database access model.
