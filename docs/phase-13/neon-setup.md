@@ -15,7 +15,7 @@ This repository already uses Drizzle ORM and PostgreSQL. These steps connect the
 In the Neon Console, open the project's Connect dialog and copy both forms:
 
 - **Pooled connection:** the hostname contains -pooler. This is the application runtime connection.
-- **Direct connection:** the hostname does not contain -pooler. This is used for Drizzle Kit migrations.
+- **Direct connection:** the hostname does not contain -pooler. Use the restricted nexus_app role on this endpoint for Socket.IO LISTEN/NOTIFY; use the separate nexus_owner role for Drizzle Kit migrations.
 
 Do not paste either connection string into chat, source code, screenshots, issue trackers or documentation.
 
@@ -34,7 +34,7 @@ For Drizzle Kit, set both values in packages/db/.env:
 
 Keep the existing POSTGRES_* settings in packages/db/.env if you still use local Docker Compose. Never commit either .env file.
 
-For production, put only DATABASE_URL in the API and worker secret configuration. Supply MIGRATION_DATABASE_URL only to the trusted release/migration environment. Neither URL belongs in Vercel's static frontend environment.
+For production, put DATABASE_URL (pooled nexus_app) and DATABASE_URL_DIRECT (direct nexus_app, for Socket.IO) in the API environment. Supply MIGRATION_DATABASE_URL (direct nexus_owner) only to the trusted release/migration environment. None of these URLs belongs in Vercel's static frontend environment.
 
 ## 4. Apply the existing Drizzle migrations
 

@@ -49,10 +49,11 @@ The repository already uses Drizzle for all PostgreSQL schema definitions and ap
 
 ### Connection strategy
 
-| Purpose             | Environment variable   | Connection type                                         | Used by                   |
-| ------------------- | ---------------------- | ------------------------------------------------------- | ------------------------- |
-| Application runtime | DATABASE_URL           | Neon pooled endpoint; hostname contains -pooler         | API and publishing worker |
-| Schema migrations   | MIGRATION_DATABASE_URL | Neon direct endpoint; hostname does not contain -pooler | Drizzle Kit only          |
+| Purpose             | Environment variable   | Connection type                                                           | Used by                            |
+| ------------------- | ---------------------- | ------------------------------------------------------------------------- | ---------------------------------- |
+| Application runtime | DATABASE_URL           | Neon pooled endpoint; hostname contains -pooler; nexus_app role           | API HTTP requests                  |
+| Socket.IO adapter   | DATABASE_URL_DIRECT    | Neon direct endpoint; hostname does not contain -pooler; nexus_app role   | LISTEN/NOTIFY and adapter payloads |
+| Schema migrations   | MIGRATION_DATABASE_URL | Neon direct endpoint; hostname does not contain -pooler; nexus_owner role | Drizzle Kit only                   |
 
 - Runtime uses the existing postgres.js driver with Drizzle's postgres-js adapter.
 - Runtime disables named prepared statements (prepare: false) for compatibility with transaction-mode pooling.
@@ -84,7 +85,7 @@ Drizzle documents Postgres.js as a supported driver for serverful Node.js applic
 - **History retention:** 6 hours on this plan.
 - **Migrations:** all 11 committed Drizzle migrations applied successfully, including 0010_socket_io_attachments.
 - **Schema:** 12 application tables plus drizzle.__drizzle_migrations.
-- **Local secrets:** apps/api/.env.neon and packages/db/.env.neon, both ignored by Git and created with mode 0600. The API file uses the pooled runtime URL and nexus_app; the DB migration file uses the direct owner URL. Connection strings are intentionally not recorded in documentation.
+- **Local secrets:** apps/api/.env.neon and packages/db/.env.neon, both ignored by Git and created with mode 0600. The API file uses pooled and direct endpoint URLs for nexus_app; the DB migration file uses the direct nexus_owner URL for Drizzle migrations. Connection strings are intentionally not recorded in documentation.
 
 The API was started locally with DOTENV_CONFIG_PATH=.env.neon and both /health and /health/ready returned HTTP 200; readiness confirmed database connectivity through the runtime role. The additional Socket.IO attachment migration was subsequently applied to Neon.
 
@@ -123,7 +124,8 @@ The current verified Vercel domains are sufficient for the first deployment. A c
 
 ### API and publishing worker
 
-- DATABASE_URL: Neon pooled PostgreSQL connection string.
+- DATABASE_URL: Neon pooled PostgreSQL connection string using nexus_app.
+- DATABASE_URL_DIRECT: Neon direct PostgreSQL connection string using nexus_app (not nexus_owner), reserved for Socket.IO LISTEN/NOTIFY.
 - API_PORT=3000: container target port if using the existing image.
 - WEB_ORIGIN: exact frontend origin.
 - PUBLISHING_WORKER_ENABLED=false: disable the in-process timer on the API host when using a separate scheduled worker.
@@ -132,7 +134,7 @@ The current verified Vercel domains are sufficient for the first deployment. A c
 
 ### Drizzle migration environment
 
-- MIGRATION_DATABASE_URL: Neon direct (non-pooled) PostgreSQL connection string.
+- MIGRATION_DATABASE_URL: Neon direct (non-pooled) PostgreSQL connection string using nexus_owner.
 - Run corepack pnpm db:migrate as a one-off release step after reviewing pending migration files and before deploying code that depends on them.
 - Keep the direct URL out of the frontend and ordinary API runtime unless operationally required.
 
