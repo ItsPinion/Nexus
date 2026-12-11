@@ -496,3 +496,10 @@ The UI was type-checked and production-built but not exercised through browser a
 - `git diff --check`: passed.
 - The first attempt to migrate a fresh database failed because migration 0010 assumed the Neon-only `nexus_app` role existed. The migration now conditionally grants adapter-table permissions when that role exists. Reran `corepack pnpm test:phase10`: **22/22 gates and 46/46 API/database/provider/security tests passed** against a fresh isolated PostgreSQL database. This included all 11 migrations, chat reconnect/presence/typing/receipt tests, publishing success/retry/idempotency, API liveness/readiness and graceful shutdown. The harness removed its temporary container, volume and network.
 - Neon production schema is separate and already has all 11 committed migrations applied. No destructive database reset was run.
+
+## 2026-12-11 — Vercel pnpm native dependency configuration
+
+- Vercel build logs showed pnpm 10 skipped argon2/esbuild install scripts. Added them to root package.json pnpm.onlyBuiltDependencies as recommended by the build output.
+- Ran `corepack pnpm rebuild argon2 esbuild`: passed.
+- Ran an argon2 hash/verify smoke test from apps/api: passed.
+- Workspace type-check: passed after the package-manager configuration change.
