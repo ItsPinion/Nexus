@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "corepack pnpm --parallel --filter @nexus/web --filter @nexus/api dev",
     "build": "corepack pnpm -r build",
-    "typecheck": "corepack pnpm -r typecheck",
+    "typecheck": "corepack pnpm --filter @nexus/shared build && corepack pnpm --filter @nexus/db build && corepack pnpm -r typecheck",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "db:generate": "corepack pnpm --filter @nexus/db db:generate",

@@ -1,0 +1,11 @@
+{
+  "functions": {
+    "src/server.ts": {
+      "includeFiles": "../../packages/{db,shared}/{package.json,dist/**/*}"
+    },
+    "api/socket-io.ts": {
+      "includeFiles": "../../packages/{db,shared}/{package.json,dist/**/*}",
+      "maxDuration": 300
+    }
+  }
+}

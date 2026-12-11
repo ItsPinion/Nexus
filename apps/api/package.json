@@ -4,12 +4,13 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "tsx watch src/index.ts",
-    "build": "tsc -p tsconfig.json",
+    "dev": "corepack pnpm run build:workspace && tsx watch src/index.ts",
+    "build": "corepack pnpm run build:workspace && tsc -p tsconfig.json",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test src/*.test.ts src/social/*.test.ts src/social/security/*.test.ts src/publishing/*.test.ts ../../packages/db/src/*.test.ts",
-    "start": "tsx src/index.ts",
-    "start:worker": "tsx src/publishing/worker-entry.ts"
+    "test": "corepack pnpm run build:workspace && tsx --test src/*.test.ts src/social/*.test.ts src/social/security/*.test.ts src/publishing/*.test.ts ../../packages/db/src/*.test.ts",
+    "start": "corepack pnpm run build:workspace && tsx src/index.ts",
+    "start:worker": "corepack pnpm run build:workspace && tsx src/publishing/worker-entry.ts",
+    "build:workspace": "corepack pnpm --filter @nexus/shared build && corepack pnpm --filter @nexus/db build"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.3",

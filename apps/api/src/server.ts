@@ -107,3 +107,5 @@ export function createApp(options: AppOptions = {}) {
 }
 
 export const app = createApp();
+
+export default app;
