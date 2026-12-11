@@ -21,7 +21,7 @@
 - Root directory: apps/api, with monorepo source files outside the root enabled.
 - Framework: Hono; Node.js 22.x.
 - Verified domain: https://nexus-api-vert.vercel.app.
-- server.ts exports the Hono app for HTTP routes. api/socket-io.ts exports a separate Socket.IO HTTP server at /api/socket-io/socket.io.
+- server.ts exports the Hono app for HTTP routes. api/socket-io.ts exports a separate Socket.IO HTTP server at /api/socket-io.
 - Existing production/preview/development environment variables: DATABASE_URL (Neon pooled runtime endpoint), DATABASE_URL_DIRECT (Neon direct endpoint for LISTEN/NOTIFY), WEB_ORIGIN (the exact frontend domain).
 - WORKER_SECRET and Resend mail credentials are not configured yet. No deployment exists.
 
@@ -98,7 +98,7 @@ Neon provides PostgreSQL; it does not run the Hono/Socket.IO API or scheduled pu
 The Vercel deployment separates three execution paths inside the existing API project:
 
 1. Hono HTTP routes are exported from apps/api/server.ts.
-2. Socket.IO is exported as a dedicated Node.js function from apps/api/api/socket-io.ts. The client uses the exact /api/socket-io/socket.io path and WebSocket transport. Hobby functions have a 300-second maximum invocation duration, so the client reconnects indefinitely and reloads conversations and selected history after every connection.
+2. Socket.IO is exported as a dedicated Node.js function from apps/api/api/socket-io.ts. The client uses the exact /api/socket-io path and WebSocket transport. Hobby functions have a 300-second maximum invocation duration, so the client reconnects indefinitely and reloads conversations and selected history after every connection.
 3. Scheduled publishing is triggered by .github/workflows/nexus-publishing-worker.yml every five minutes. The workflow calls the authenticated POST /internal/publishing endpoint and can also be run manually. It requires the same WORKER_SECRET in Vercel and GitHub Actions.
 
 The Socket.IO Postgres adapter uses Neon LISTEN/NOTIFY and the direct DATABASE_URL_DIRECT connection as the restricted nexus_app role, so room broadcasts and presence membership can be observed across separate function instances. It does not use the nexus_owner migration credential. The adapter's payload table is migration 0010_socket_io_attachments. Standard API database queries continue to use the pooled DATABASE_URL. The frontend sends HTTP traffic through a same-origin Vercel rewrite, preserving refresh-cookie behavior, while WebSocket traffic connects directly to the backend domain with credentialed CORS. The root pnpm.onlyBuiltDependencies allowlist includes argon2 and esbuild because their trusted install scripts are required by the native password-hashing binding and build tooling in Vercel's pnpm 10 environment.
@@ -109,7 +109,7 @@ This architecture removes the requirement to provision a separate Azure/containe
 
 The current HTTP API path is same-origin: the browser calls https://nexus-web-green.vercel.app/api/* and Vercel rewrites those requests to the API project. This avoids cross-origin refresh-cookie requests. The refresh cookie remains HttpOnly, Secure in production and SameSite=Lax; its actual set/refresh/logout lifecycle still needs a deployed browser test.
 
-Socket.IO connects directly to https://nexus-api-vert.vercel.app using the access token in the Socket.IO handshake, the explicit /api/socket-io/socket.io path and an exact WEB_ORIGIN CORS allowlist. No refresh cookie is sent over the WebSocket connection.
+Socket.IO connects directly to https://nexus-api-vert.vercel.app using the access token in the Socket.IO handshake, the explicit /api/socket-io path and an exact WEB_ORIGIN CORS allowlist. No refresh cookie is sent over the WebSocket connection.
 
 The current verified Vercel domains are sufficient for the first deployment. A custom domain can be configured later; if the public frontend/API origins change, update WEB_ORIGIN and VITE_SOCKET_URL together.
 

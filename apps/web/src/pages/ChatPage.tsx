@@ -207,7 +207,7 @@ export function ChatPage() {
     const socket = io(SOCKET_URL, {
       autoConnect: false,
       auth: { accessToken },
-      path: "/api/socket-io/socket.io",
+      path: "/api/socket-io",
       // Vercel WebSocket sessions have a bounded lifetime; reconnect to any
       // available function instance and reload persisted state on connect.
       transports: ["websocket"],

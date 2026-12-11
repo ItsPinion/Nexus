@@ -28,7 +28,7 @@ pool.on("error", (error: Error) => {
 
 const httpServer = createServer();
 const io = new Server(httpServer, {
-  path: "/api/socket-io/socket.io",
+  path: "/api/socket-io",
   transports: ["websocket"],
   cors: {
     origin: apiEnv.WEB_ORIGIN,

@@ -14,7 +14,7 @@ const httpServer = serve({ fetch: app.fetch, port: apiEnv.API_PORT }, (info) =>
 );
 
 const io = new Server(httpServer, {
-  path: "/api/socket-io/socket.io",
+  path: "/api/socket-io",
   cors: {
     origin: apiEnv.WEB_ORIGIN,
     credentials: true,
