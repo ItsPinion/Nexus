@@ -160,7 +160,8 @@ Use /health (not /health/ready) for frequent liveness probes so they do not cont
 - **Scheduled publishing is not enabled yet.** Add a strong random `WORKER_SECRET` to the Vercel API project's Production environment and add the identical value to the GitHub repository Actions secret `NEXUS_WORKER_SECRET`. Until both are configured, the five-minute workflow intentionally skips the worker. Then redeploy the API and manually run the workflow once to verify it can process a bounded batch.
 - **Password-reset email is not enabled yet.** Configure `RESEND_API_KEY` and `MAIL_FROM` in the Vercel API Production environment. `MAIL_FROM` must use a sender/domain verified in Resend. Redeploy and test a password-reset email after configuration.
 - **Authenticated browser verification remains open.** Use a dedicated test account to verify registration/login, refresh-cookie rotation, logout, chat WebSocket reconnect and message delivery. The unauthenticated HTTP route, same-origin proxy, health/readiness and Socket.IO auth rejection have already been verified against production.
-- **Backup/restore and rollback rehearsal remain open.** Create a recoverable backup/branch, restore to a separate Neon target, record observed restore time, and validate the rollback procedure. The current Neon plan's short history window is not a substitute for a tested backup strategy.
+- **Snapshot restore smoke test completed (11 December 2026).** Created a manual snapshot of production `main` and restored it to an isolated, expiring branch. The restored branch reached `ready` with `restore_status: restored`; its 12 application tables and Drizzle migration journal matched the production table inventory. Production `main` was not replaced or modified. The temporary snapshot and test branch expire on 12 December 2026.
+- **Backup policy and rollback rehearsal remain open.** Define a durable backup/retention strategy, rehearse recovery from the selected operational backup, record observed recovery time, and validate the Vercel rollback procedure. The successful isolated snapshot test is not by itself a complete disaster-recovery plan; the current Neon plan has a short history window.
 - **Final release evidence remains open.** Capture production demo evidence and finish the internship report after the authenticated browser and worker/email checks are complete.
 
 The GitHub `main` branch is up to date at `9ace531`; the two pre-existing untracked local files `a` and `test.py` were intentionally left untouched. GitHub's Secret Scan workflow for the final commit completed successfully.
@@ -181,5 +182,6 @@ The GitHub `main` branch is up to date at `9ace531`; the two pre-existing untrac
 - [ ] Configure matching `WORKER_SECRET` (Vercel) and `NEXUS_WORKER_SECRET` (GitHub Actions), then execute a scheduled-worker smoke test.
 - [ ] Configure a verified Resend sender (`RESEND_API_KEY` and `MAIL_FROM`) and test password-reset delivery.
 - [ ] Perform authenticated browser E2E for registration/login, refresh-cookie rotation/logout, and a real chat/WebSocket session.
-- [ ] Complete backup/restore rehearsal and document observed recovery/rollback steps.
+- [x] Create a production snapshot and restore it into an isolated Neon branch; confirm all 12 application tables and the Drizzle journal are present without modifying production `main`.
+- [ ] Define durable backup retention and complete the documented recovery plus Vercel rollback rehearsal.
 - [ ] Capture final production demo evidence and complete the internship report.
