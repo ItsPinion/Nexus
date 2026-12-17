@@ -24,8 +24,7 @@ export async function processOnePublishingJob(
       SELECT id, attempts, max_attempts
       FROM publishing_jobs
       WHERE status = 'processing'
-        AND locked_at IS NOT NULL
-        AND locked_at < ${staleBefore}
+        AND (locked_at IS NULL OR locked_at < ${staleBefore})
       FOR UPDATE SKIP LOCKED
     ),
     recovered_jobs AS (
@@ -76,7 +75,27 @@ export async function processOnePublishingJob(
       )
       RETURNING *
     `);
-    return rows[0] as Record<string, unknown> | undefined;
+    const job = rows[0] as Record<string, unknown> | undefined;
+    if (!job) return undefined;
+
+    // Claim and audit creation are atomic: a process cannot strand a job
+    // in processing without the corresponding attempt record.
+    await tx.execute(sql`
+      INSERT INTO publishing_attempts (
+        job_id,
+        attempt_number,
+        result,
+        started_at
+      )
+      VALUES (
+        ${String(job.id)},
+        ${Number(job.attempts)},
+        'processing',
+        ${nowIso}
+      )
+    `);
+
+    return job;
   });
 
   if (!claimed) return false;
@@ -87,16 +106,6 @@ export async function processOnePublishingJob(
   const maxAttempts = Number(claimed.max_attempts);
   const idempotencyKey = String(claimed.idempotency_key);
 
-  await db.execute(sql`
-    INSERT INTO publishing_attempts (
-      job_id,
-      attempt_number,
-      result,
-      started_at
-    )
-    VALUES (${id}, ${attempt}, 'processing', ${nowIso})
-    ON CONFLICT (job_id, attempt_number) DO NOTHING
-  `);
 
   try {
     // The mock provider intentionally fails posts containing this marker.
