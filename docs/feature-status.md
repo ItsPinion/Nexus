@@ -122,8 +122,8 @@ Update this table whenever a feature changes state, and link relevant tests and 
 
 ## Phase 13 — Deployment and handover
 
-- **Status:** In progress — Vercel frontend project is configured; API image and one-shot publisher worker pass local checks; Neon + Drizzle connection configuration is prepared, but cloud resources remain unprovisioned.
-- **Verified:** Vercel project settings; local frontend build; API type-check; Phase 10 harness (22/22 gates, 40/40 tests); Docker image build; API container `/health` HTTP 200 with the worker timer disabled.
-- **Database:** Neon PostgreSQL with Drizzle ORM is provisioned (nexus, Singapore, PostgreSQL 17); 10 Drizzle migrations applied; 11 application tables verified; restricted runtime role tested; API /health/ready returns HTTP 200.
-- **Compute:** API/worker host remains undecided. Azure Container Apps is an option, not a database prerequisite.
-- **Pending:** Backend compute host, production runtime secret configuration, custom sibling subdomains if required, Resend sender, database backup/restore proof, deployment smoke/E2E, and technical/report handover.
+- **Status:** In progress — production frontend, API and Socket.IO are deployed on Vercel; Neon PostgreSQL is live and API readiness is verified. Remaining work is operational validation and handover rather than initial cloud provisioning.
+- **Verified:** Vercel production frontend/API domains; frontend `/` and `/login`; API `/health` and `/health/ready`; same-origin API proxy; Hono `/api/v1` rewrite; Socket.IO function route; Neon runtime role and migration setup; GitHub scheduled worker endpoint and shared-secret authentication (17 December run returned HTTP success with processed count 0, meaning no due jobs were available).
+- **Database:** Neon PostgreSQL 17 in Singapore; 11 application tables and the migration journal verified; restricted runtime role tested; API `/health/ready` returns HTTP 200.
+- **Compute:** Vercel Functions host HTTP and Socket.IO; GitHub Actions triggers the publishing endpoint. A separate Azure/container host is not required by the selected topology.
+- **Pending:** Authenticated production-browser E2E, Resend sender verification and production password-reset delivery, durable backup/restore rehearsal, Vercel rollback rehearsal, final evidence capture, and technical/report handover.
