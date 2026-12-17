@@ -45,9 +45,13 @@ export async function signInWithClerk(
   await expect(accountIdLocator).toBeVisible();
   const accountId = (await accountIdLocator.textContent())?.trim();
   expect(accountId).toMatch(/^[0-9a-f-]{36}$/i);
+  const displayNameLocator = page.locator(".sidebar-user-copy strong");
+  await expect(displayNameLocator).toBeVisible();
+  const displayName = (await displayNameLocator.textContent())?.trim();
+  expect(displayName).toBeTruthy();
   await page.goto("/");
   await expect(homeHeading).toBeVisible({ timeout: 20_000 });
-  return { id: accountId! };
+  return { id: accountId!, displayName: displayName! };
 }
 
 export async function getClerkToken(page: Page) {
@@ -78,15 +82,18 @@ export async function getClerkToken(page: Page) {
 
 export async function createDirectConversation(
   page: Page,
-  participantId: string,
+  participant: { id: string; displayName: string },
 ) {
   await page.getByRole("link", { name: "Chat", exact: true }).click();
   await page.getByRole("button", { name: "New conversation" }).click();
-  await page.getByLabel("Participant account ID").fill(participantId);
+  await page.getByLabel("Participant account ID").fill(participant.id);
   await page.getByRole("button", { name: "Create conversation" }).click();
-  await expect(
-    page.getByRole("heading", { name: "Start the conversation" }),
-  ).toBeVisible();
+  // Creating a direct chat is idempotent: an existing thread is selected
+  // with its history rather than showing the empty-thread state.
+  await expect(page.locator(".chat-thread-header h2")).toHaveText(
+    participant.displayName,
+  );
+  await expect(page.getByLabel("Write a message")).toBeVisible();
 }
 
 export async function captureMobileEvidence(page: Page, path: string) {

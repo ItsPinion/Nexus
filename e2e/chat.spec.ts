@@ -11,7 +11,7 @@ async function createRecipient(browser: import("@playwright/test").Browser) {
   const context = await browser.newContext();
   const page = await context.newPage();
   const user = await signInWithClerk(page, secondaryClerkCredentials);
-  return { context, page, id: user.id };
+  return { context, page, ...user };
 }
 
 test("direct and group chat persist messages and realtime read receipts", async ({
@@ -22,7 +22,7 @@ test("direct and group chat persist messages and realtime read receipts", async 
   const other = await createRecipient(browser);
   await signInWithClerk(page, primaryClerkCredentials);
   await page.getByRole("link", { name: "Chat", exact: true }).click();
-  await createDirectConversation(page, other.id);
+  await createDirectConversation(page, other);
   await expect(page.getByText("Live", { exact: true })).toBeVisible();
   await page
     .locator("#chat-message-image-url")

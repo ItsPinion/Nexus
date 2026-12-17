@@ -1,16 +1,17 @@
 # Feature and Implementation Status
 
-**Last verified:** 17 December 2026 (Clerk auth migration, local schema migration, 42 API/database tests, workspace production build)
+**Last verified:** 18 December 2026 (Clerk migration, 43/43 API/database tests on `nexus_preview`, 10/10 local Chromium E2E tests, workspace type-check)
 **Verified Phase 0 repository commit:** `79fff6e5dadcb7f3672457d3477ba85bf1639b88`
 **Interpretation:** Implemented means code exists; verified means a check was run and passed. Planned product features are not complete.
 
-## Authentication migration — 17 December 2026
+## Authentication migration — 18 December 2026
 
 - Replaced Nexus-owned password hashing, access/refresh token issuance, refresh-cookie rotation and password-reset endpoints with Clerk. Clerk session tokens are JWTs issued by Clerk; Nexus no longer signs or manages its own JWTs or refresh sessions.
 - The frontend uses @clerk/react; the Hono API uses @clerk/backend verifyToken; Socket.IO uses the same Clerk session identity.
 - Migration 0011_clerk_auth retains existing users.id values and roles, adds nullable unique clerk_user_id, and removes the password hash, sessions, and password_reset_tokens tables.
-- Existing Nexus users are linked at first Clerk sign-in only when Clerk reports a verified primary email matching the existing account email. Production keys are not yet configured; production cutover and live browser authentication have not been performed.
-- Local validation: workspace production build passed; API/database suite passed 42/42 tests.
+- Existing Nexus users are linked at first Clerk sign-in only when Clerk reports a verified primary email matching the existing account email. API tests cover verified linking, unverified rejection and conflicting identity protection.
+- The Clerk development/test instance is configured for Preview. Production remains on the legacy authentication deployment; no Production schema migration or Clerk cutover has been performed.
+- Local validation on 18 December: full Chromium browser suite **10/10 passed**, including sign-in/profile persistence/session restoration/logout, chat/read receipts, planner, authorization, accessibility and responsive coverage. Workspace type-check and focused Prettier checks passed; the API/database suite previously passed 43/43 against Neon `nexus_preview`.
 
 ## Project foundation
 
@@ -37,9 +38,9 @@
 
 | Feature                        | State           | Notes                                                                                                                        |
 | ------------------------------ | --------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| Registration and login         | Implemented     | Clerk React sign-in/sign-up components; live Clerk instance and browser sign-in still require environment configuration      |
-| Session lifecycle              | Clerk-managed   | Clerk issues and rotates session JWTs; API verifies Clerk tokens; Nexus no longer stores refresh tokens or sessions          |
-| User profile management        | Verified        | Authenticated /users/me read/update; only displayName is editable and self-scoped                                            |
+| Registration and login         | Verified locally | Clerk React sign-in/sign-up; authenticated Chromium sign-in and dedicated auth-screen rendering passed. Preview browser E2E remains pending |
+| Session lifecycle              | Clerk-managed   | Clerk owns browser session cookies/JWT renewal and sign-out; Nexus no longer has an app-owned refresh cookie or refresh endpoint. Preview session lifecycle check remains pending |
+| User profile management        | Verified locally | Authenticated profile read/update and persistence passed in the Clerk browser journey; only displayName is editable and self-scoped. Preview E2E remains pending |                                            |
 | Social account connection      | Verified (mock) | Deterministic demo identities connect/disconnect; no live OAuth                                                              |
 | Social metric ingestion        | Verified (mock) | Deterministic fixture metrics; no live provider API calls                                                                    |
 | Analytics charts               | Verified (mock) | KPI aggregation, charts, metric details and refresh use fixture snapshots                                                    |
@@ -58,7 +59,7 @@
 
 ## Current limitations
 
-The repository includes Clerk authentication integration (pending live Clerk keys and browser verification), a responsive routed application shell, persistent direct/group chat, collaboration, analytics, mock social accounts, content planning and mock publishing. Historical Phase 11 and Phase 12 browser E2E covered the former Nexus-owned auth/session lifecycle, password recovery, chat, planner, mock account connection, analytics, cross-user authorization and responsive layouts. The current Clerk browser journeys have been migrated in the test harness but still require live Clerk keys and pre-created test accounts. Live social-provider operations are out of scope for this release; provider-specific token security remains future integration work; production deployment remains open. Message edits/deletes, binary uploads/media storage and E2EE are excluded. Optional external image URL references are supported for posts and messages. Presence/typing are process-local and require shared infrastructure for multi-node deployment. Production TLS/at-rest encryption has not been verified (D-11); account deletion and retention remain pending (D-12). Email verification, email changes and admin management are deferred.
+The repository includes Clerk authentication integration, a responsive routed application shell, persistent direct/group chat, collaboration, analytics, mock social accounts, content planning and mock publishing. The new Clerk browser suite passes locally against Docker PostgreSQL with a Clerk development test instance (10/10 Chromium checks); authenticated browser verification against the deployed Vercel Preview and Neon `nexus_preview` remains pending. Production continues to run the legacy authentication deployment until a backed-up, approved Clerk cutover. Nexus no longer implements its own refresh-cookie/session lifecycle on the Clerk branch; Clerk owns browser session renewal and logout. Live social-provider operations are out of scope for this release; provider-specific token security remains future integration work. Message edits/deletes, binary uploads/media storage and E2EE are excluded. Optional external image URL references are supported for posts and messages. Presence/typing are process-local and require shared infrastructure for multi-node deployment. Production TLS/at-rest encryption has not been verified (D-11); account deletion and retention remain pending (D-12). Email verification, email changes and admin management are delegated to Clerk or deferred.
 
 Phase 0 and Phase 2 verify setup/backend foundations; Phase 3 verifies the implemented authentication behavior in an isolated test environment. These suites do not constitute a formal security audit, penetration test, load test, production deployment, or certification of production readiness. The initial rate limiter is in-memory and single-process.
 
@@ -130,8 +131,8 @@ Update this table whenever a feature changes state, and link relevant tests and 
 
 ## Phase 13 — Deployment and handover
 
-- **Status:** In progress — production frontend, API and Socket.IO are deployed on Vercel; Neon PostgreSQL is live and API readiness is verified. Remaining work is operational validation and handover rather than initial cloud provisioning.
+- **Status:** In progress — production frontend, API and Socket.IO are deployed on Vercel; Neon PostgreSQL is live and API readiness is verified. Clerk migration branch has READY web/API Preview deployments and branch-scoped Preview settings; deployed authenticated Preview E2E and final handover remain.
 - **Verified:** Vercel production frontend/API domains; frontend `/` and `/login`; API `/health` and `/health/ready`; same-origin API proxy; Hono `/api/v1` rewrite; Socket.IO function route; Neon runtime role and migration setup; GitHub scheduled worker endpoint and shared-secret authentication (17 December run returned HTTP success with processed count 0, meaning no due jobs were available).
 - **Database:** Neon PostgreSQL 17 in Singapore; 11 application tables and the migration journal verified; restricted runtime role tested; API `/health/ready` returns HTTP 200.
 - **Compute:** Vercel Functions host HTTP and Socket.IO; GitHub Actions triggers the publishing endpoint. A separate Azure/container host is not required by the selected topology.
-- **Pending:** Authenticated production-browser E2E, Resend sender verification and production password-reset delivery, durable backup/restore rehearsal, Vercel rollback rehearsal, final evidence capture, and technical/report handover.
+- **Pending:** Authenticated Preview browser E2E against `nexus_preview` (including Clerk session persistence, verified-email linking, REST and Socket.IO), final commit's refreshed Preview deployments, due-job publishing verification, durable backup/restore and Vercel rollback rehearsal, Production Clerk cutover planning, final evidence and technical/report handover.

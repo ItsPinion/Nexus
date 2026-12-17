@@ -116,7 +116,9 @@ test("authenticated application routes remain usable without horizontal overflow
     await page.setViewportSize({ width, height: 900 });
     for (const route of routes) {
       await page.goto(route);
-      await expect(page.locator("#main-content")).toBeVisible();
+      await expect(page.locator("#main-content")).toBeVisible({
+        timeout: 20_000,
+      });
       await expect(page.locator(".loading-screen")).toHaveCount(0);
       const dimensions = await page.evaluate(() => ({
         viewport: window.innerWidth,

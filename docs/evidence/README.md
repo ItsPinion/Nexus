@@ -30,6 +30,12 @@ The Phase 4 shell and authentication/profile routes are implemented. Phase 11 la
 
 The Phase 11 browser runner uses a disposable Compose project, database volume and temporary API/Vite processes. It does not reset or reuse the normal Nexus development database. The 8/8 browser run archived its successful log and removed its own temporary infrastructure. Screenshots contain only synthetic test identities and content. E-036 includes the forgot-password and reset-password browser journey.
 
+## Phase 13 — Clerk migration verification (2026-12-18)
+
+| Evidence ID | Item | Date | Location | What it proves |
+| ----------- | ---- | ---- | -------- | -------------- |
+| E-046 | Clerk-authenticated Chromium E2E verification | 2026-12-18 | `../test-log.md` (2026-12-18 Clerk Chromium E2E follow-up) | Final consolidated local Chromium suite: 10/10 passed; Clerk sign-in/session/profile/logout, chat/read receipts, planner/analytics, authorization, axe, responsive matrix and keyboard focus verified against local Docker PostgreSQL. This is not Preview deployment evidence. |
+
 ## Evidence to collect
 
 | Evidence ID | Item                                       | When to capture                  | Status                                                                                               |
