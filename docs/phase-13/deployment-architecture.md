@@ -1,7 +1,7 @@
 # Phase 13 — Deployment architecture and current status
 
-**Updated:** 11 December 2026
-**Status:** Core application deployed and live-verified on Vercel (11 December 2026). Neon, HTTP API, frontend proxy, Hono routing and Socket.IO routing are operational. Publishing-worker and email secrets, authenticated browser E2E, backup/restore rehearsal and final release evidence remain open.
+**Updated:** 17 December 2026
+**Status:** Core application deployed and live-verified on Vercel (11 December 2026). Neon, HTTP API, frontend proxy, Hono routing and Socket.IO routing are operational. Matching publishing-worker secrets are configured and the scheduled GitHub Actions endpoint call was verified on 17 December 2026; the run processed zero jobs because none were due. Production email, authenticated browser E2E, durable backup/restore and rollback rehearsal, and final release evidence remain open.
 
 ## Vercel frontend project
 
@@ -26,7 +26,7 @@
 - Verified domain: https://nexus-api-vert.vercel.app. `/health` and `/health/ready` return HTTP 200; readiness confirms `database: ok`.
 - `server.ts` exports the Hono app. `api/socket-io.ts` exports the separate Socket.IO function at `/api/socket-io`.
 - Production environment: `DATABASE_URL` (Neon pooled `nexus_app` runtime endpoint), `DATABASE_URL_DIRECT` (direct `nexus_app` endpoint for LISTEN/NOTIFY), and `WEB_ORIGIN` (exact frontend domain).
-- `WORKER_SECRET`, `RESEND_API_KEY` and `MAIL_FROM` are not configured; these are the remaining external service credentials.
+- `WORKER_SECRET` is configured in the Vercel Production environment and matches the GitHub Actions `NEXUS_WORKER_SECRET`. `RESEND_API_KEY` and `MAIL_FROM` remain unconfigured; these are the remaining external service credentials.
 
 ## Local verification already completed
 
@@ -100,7 +100,7 @@ The Vercel deployment separates three execution paths inside the existing API pr
 
 1. Hono HTTP routes are exported from `apps/api/src/server.ts`. The Vercel rewrite maps `/api/v1/*` to `/v1/*` before Vercel reserves `/api/*` for function files. The compiled `@nexus/db` and `@nexus/shared` workspace packages are included in the API functions.
 2. Socket.IO is exported as a dedicated Node.js function from `apps/api/api/socket-io.ts`. The server and client both use `/api/socket-io` with WebSocket transport. The production handshake was verified to reach the socket authentication middleware; an intentionally invalid token is rejected with `UNAUTHENTICATED`. The client reconnects and reloads conversations/history after reconnecting.
-3. Scheduled publishing is defined by `.github/workflows/nexus-publishing-worker.yml` every five minutes. The workflow calls authenticated `POST /internal/publishing` and can be run manually. It deliberately skips processing until the same `WORKER_SECRET` is configured in Vercel and GitHub Actions.
+3. Scheduled publishing is defined by `.github/workflows/nexus-publishing-worker.yml` every five minutes. The workflow calls authenticated `POST /internal/publishing` and can be run manually. Matching `WORKER_SECRET` (Vercel) and `NEXUS_WORKER_SECRET` (GitHub Actions) are configured. The 17 December scheduled invocation returned HTTP success with `processed: 0` and `maxJobs: 50`, confirming the authenticated endpoint path; a due-job run that produces a nonzero processed count remains a separate verification.
 
 The Socket.IO Postgres adapter uses Neon LISTEN/NOTIFY and the direct DATABASE_URL_DIRECT connection as the restricted nexus_app role, so room broadcasts and presence membership can be observed across separate function instances. It does not use the nexus_owner migration credential. The adapter's payload table is migration 0010_socket_io_attachments. Standard API database queries continue to use the pooled DATABASE_URL. The frontend sends HTTP traffic through a same-origin Vercel rewrite, preserving refresh-cookie behavior, while WebSocket traffic connects directly to the backend domain with credentialed CORS. The root pnpm.onlyBuiltDependencies allowlist includes argon2 and esbuild because their trusted install scripts are required by the native password-hashing binding and build tooling in Vercel's pnpm 10 environment.
 
@@ -157,14 +157,14 @@ Use /health (not /health/ready) for frequent liveness probes so they do not cont
 
 ## Current blockers and operational follow-up
 
-- **Scheduled publishing is not enabled yet.** Add a strong random `WORKER_SECRET` to the Vercel API project's Production environment and add the identical value to the GitHub repository Actions secret `NEXUS_WORKER_SECRET`. Until both are configured, the five-minute workflow intentionally skips the worker. Then redeploy the API and manually run the workflow once to verify it can process a bounded batch.
+- **Scheduled publishing endpoint is enabled and authenticated.** Matching Vercel `WORKER_SECRET` and GitHub Actions `NEXUS_WORKER_SECRET` values are configured. The 17 December scheduled run successfully called `POST /internal/publishing` and returned `processed: 0`, because no jobs were due. Still create a safe due mock job and verify that a scheduled invocation processes it, including the persisted attempt history.
 - **Password-reset email is not enabled yet.** Configure `RESEND_API_KEY` and `MAIL_FROM` in the Vercel API Production environment. `MAIL_FROM` must use a sender/domain verified in Resend. Redeploy and test a password-reset email after configuration.
 - **Authenticated browser verification remains open.** Use a dedicated test account to verify registration/login, refresh-cookie rotation, logout, chat WebSocket reconnect and message delivery. The unauthenticated HTTP route, same-origin proxy, health/readiness and Socket.IO auth rejection have already been verified against production.
 - **Snapshot restore smoke test completed (11 December 2026).** Created a manual snapshot of production `main` and restored it to an isolated, expiring branch. The restored branch reached `ready` with `restore_status: restored`; its 12 application tables and Drizzle migration journal matched the production table inventory. Production `main` was not replaced or modified. The temporary snapshot and test branch expire on 12 December 2026.
 - **Backup policy and rollback rehearsal remain open.** Define a durable backup/retention strategy, rehearse recovery from the selected operational backup, record observed recovery time, and validate the Vercel rollback procedure. The successful isolated snapshot test is not by itself a complete disaster-recovery plan; the current Neon plan has a short history window.
 - **Final release evidence remains open.** Capture production demo evidence and finish the internship report after the authenticated browser and worker/email checks are complete.
 
-The GitHub `main` branch is up to date at `df5ddc6`; the two pre-existing untracked local files `a` and `test.py` were intentionally left untouched. GitHub's Secret Scan workflow for the final commit completed successfully.
+GitHub Actions Secret Scan passed after the December 17 worker changes. A CI workflow now verifies migrations, workspace type-check/build, API/database tests and formatting on pushes and pull requests.
 
 ## Release gates
 
@@ -179,7 +179,8 @@ The GitHub `main` branch is up to date at `df5ddc6`; the two pre-existing untrac
 - [x] Verify the production Socket.IO handshake reaches authentication middleware and rejects an invalid token with `UNAUTHENTICATED`.
 - [x] Complete final local integration verification: 22/22 phase gates, 46/46 tests, workspace type checks, production builds, isolated PostgreSQL migrations and clean shutdown.
 - [x] Pass GitHub Secret Scan for the final commit.
-- [ ] Configure matching `WORKER_SECRET` (Vercel) and `NEXUS_WORKER_SECRET` (GitHub Actions), then execute a scheduled-worker smoke test.
+- [x] Configure matching `WORKER_SECRET` (Vercel) and `NEXUS_WORKER_SECRET` (GitHub Actions); scheduled endpoint call returned HTTP success on 17 December with zero due jobs.
+- [ ] Create a safe due mock publishing job and verify that a scheduled invocation processes it and records its attempt history.
 - [ ] Configure a verified Resend sender (`RESEND_API_KEY` and `MAIL_FROM`) and test password-reset delivery.
 - [ ] Perform authenticated browser E2E for registration/login, refresh-cookie rotation/logout, and a real chat/WebSocket session.
 - [x] Create a production snapshot and restore it into an isolated Neon branch; confirm all 12 application tables and the Drizzle journal are present without modifying production `main`.
