@@ -25,7 +25,7 @@ export function createWorkerRoutes(options: WorkerRouteOptions = {}) {
   const maxJobs = options.maxJobs ?? 50;
 
   routes.post("/publishing", async (c) => {
-    if (!options.secret) {
+    if (!options.secret || options.secret.length < 32) {
       return c.json({ error: "Publishing worker is not configured." }, 503);
     }
 
