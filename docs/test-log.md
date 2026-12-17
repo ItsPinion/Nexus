@@ -503,3 +503,14 @@ The UI was type-checked and production-built but not exercised through browser a
 - Ran `corepack pnpm rebuild argon2 esbuild`: passed.
 - Ran an argon2 hash/verify smoke test from apps/api: passed.
 - Workspace type-check: passed after the package-manager configuration change.
+
+
+## 2026-12-17 — Publishing worker reliability and CI verification
+
+- New GitHub Actions CI workflow provisions PostgreSQL 17 and applies the committed Drizzle migrations — passed.
+- Workspace TypeScript checks — passed.
+- Full workspace production build — passed.
+- API/database integration suite — **46/46 passed**, including the new test that recovers a stale publishing lease, finalizes the interrupted attempt as `WORKER_INTERRUPTED`, then records the successful retry as a separate attempt.
+- Worker endpoint authorization tests include missing, weak and invalid bearer secrets; authenticated bounded-batch processing passes.
+- Initial repository-wide Prettier check surfaced 18 pre-existing formatting differences across unrelated application, documentation, generated migration snapshot and lock files. CI formatting validation was scoped to the worker files and workflow touched by this change; the worker implementation was formatted accordingly. The final focused formatter result is pending on the current CI run.
+- GitHub Secret Scan passed on the changes preceding the latest formatting-only commit.
