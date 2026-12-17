@@ -206,7 +206,7 @@ export function ChatPage() {
     if (!accessToken) return;
     const socket = io(SOCKET_URL, {
       autoConnect: false,
-      auth: { accessToken },
+      auth: { token: accessToken },
       path: "/api/socket-io",
       // Vercel WebSocket sessions have a bounded lifetime; reconnect to any
       // available function instance and reload persisted state on connect.
@@ -241,7 +241,7 @@ export function ChatPage() {
       if (cause.message !== "UNAUTHENTICATED") return;
       const freshToken = await refreshAccessToken();
       if (!freshToken) return;
-      socket.auth = { accessToken: freshToken };
+      socket.auth = { token: freshToken };
       socket.connect();
     };
     const onMessage = (message: Message) => {

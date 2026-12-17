@@ -48,7 +48,13 @@ export default defineConfig({
               process.env.DATABASE_URL ??
               "postgresql://nexus:nexus_dev_password@127.0.0.1:5432/nexus",
             API_PORT: process.env.API_PORT ?? "3000",
-            WEB_ORIGIN: process.env.WEB_ORIGIN ?? "http://127.0.0.1:4173",
+            WEB_ORIGIN: process.env.WEB_ORIGIN ?? baseURL,
+            ...(process.env.CLERK_SECRET_KEY
+              ? { CLERK_SECRET_KEY: process.env.CLERK_SECRET_KEY }
+              : {}),
+            ...(process.env.CLERK_PUBLISHABLE_KEY
+              ? { CLERK_PUBLISHABLE_KEY: process.env.CLERK_PUBLISHABLE_KEY }
+              : {}),
             NODE_ENV: "test",
           },
           timeout: 30_000,
@@ -61,6 +67,12 @@ export default defineConfig({
           reuseExistingServer: !process.env.CI,
           env: {
             VITE_API_URL: process.env.VITE_API_URL ?? "http://127.0.0.1:3000",
+            ...(process.env.VITE_CLERK_PUBLISHABLE_KEY
+              ? {
+                  VITE_CLERK_PUBLISHABLE_KEY:
+                    process.env.VITE_CLERK_PUBLISHABLE_KEY,
+                }
+              : {}),
           },
           timeout: 30_000,
         },

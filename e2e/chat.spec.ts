@@ -2,40 +2,24 @@ import { test, expect } from "@playwright/test";
 import {
   captureMobileEvidence,
   createDirectConversation,
-  password,
-  registerUser,
+  primaryClerkCredentials,
+  secondaryClerkCredentials,
+  signInWithClerk,
 } from "./helpers";
 
-async function createRecipient(baseURL: string, email: string) {
-  const apiURL = process.env.E2E_API_URL;
-  if (!apiURL) throw new Error("E2E_API_URL is required by the chat fixture.");
-  const origin = new URL(baseURL).origin;
-  const response = await fetch(`${apiURL}/api/v1/auth/register`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Origin: origin },
-    body: JSON.stringify({ displayName: "Chat Recipient", email, password }),
-  });
-  const registrationPayload = await response.json();
-  expect(response.status, JSON.stringify(registrationPayload)).toBe(201);
-  const login = await fetch(`${apiURL}/api/v1/auth/login`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Origin: origin },
-    body: JSON.stringify({ email, password }),
-  });
-  const loginPayload = await login.json();
-  expect(login.ok, JSON.stringify(loginPayload)).toBeTruthy();
-  return loginPayload.data.user as { id: string };
+async function createRecipient(browser: import("@playwright/test").Browser) {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  const user = await signInWithClerk(page, secondaryClerkCredentials);
+  return { context, page, id: user.id };
 }
 
 test("direct and group chat persist messages and realtime read receipts", async ({
   page,
   browser,
-  baseURL,
 }, testInfo) => {
-  const suffix = Date.now();
-  const recipientEmail = `recipient-${suffix}@example.test`;
-  const other = await createRecipient(baseURL!, recipientEmail);
-  await registerUser(page, "Chat Sender", `sender-${suffix}@example.test`);
+  const other = await createRecipient(browser);
+  await signInWithClerk(page, primaryClerkCredentials);
   await page.getByRole("link", { name: "Chat", exact: true }).click();
   await createDirectConversation(page, other.id);
   await expect(page.getByText("Live", { exact: true })).toBeVisible();
@@ -48,14 +32,9 @@ test("direct and group chat persist messages and realtime read receipts", async 
     .locator(".chat-message-row.own")
     .filter({ hasText: "Realtime browser message" });
   await expect(sent).toBeVisible();
-  const recipientContext = await browser.newContext();
-  const recipientPage = await recipientContext.newPage();
-  await recipientPage.goto("/login");
-  await recipientPage.getByLabel("Email address").fill(recipientEmail);
-  await recipientPage.getByLabel("Password").fill(password);
-  await recipientPage
-    .getByRole("button", { name: "Continue to Nexus" })
-    .click();
+  const recipientContext = other.context;
+  const recipientPage = other.page;
+  await recipientPage.goto("/chat");
   await recipientPage.getByRole("link", { name: "Chat", exact: true }).click();
   await expect(
     recipientPage

@@ -9,11 +9,13 @@ export type RateLimitResult = {
 export class InMemoryRateLimiter {
   private readonly buckets = new Map<string, Bucket>();
 
+  constructor(private readonly clock: () => number = Date.now) {}
+
   consume(
     key: string,
     limit: number,
     windowMs: number,
-    now = Date.now(),
+    now = this.clock(),
   ): RateLimitResult {
     let bucket = this.buckets.get(key);
     if (!bucket || bucket.resetAt <= now) {

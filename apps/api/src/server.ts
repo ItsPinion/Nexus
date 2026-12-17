@@ -1,11 +1,13 @@
-import { Hono, type Context } from "hono";
+import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { logger } from "hono/logger";
-import { getConnInfo } from "@hono/node-server/conninfo";
 import { checkDatabaseConnection } from "@nexus/db";
 import { apiEnv } from "./env.js";
-import { createAuthRoutes } from "./auth/routes.js";
-import { InMemoryRateLimiter } from "./auth/rate-limiter.js";
+import {
+  createRequireAuth,
+  requireAuth,
+  type AuthenticateToken,
+} from "./auth/middleware.js";
 import { createProfileRoutes } from "./profile/routes.js";
 import { createConversationRoutes } from "./chat/routes.js";
 import { createSocialRoutes } from "./social/routes.js";
@@ -19,26 +21,16 @@ import {
   type ApiVariables,
 } from "./http.js";
 
-type ApiContext = Context<{ Variables: ApiVariables }>;
 type AppOptions = {
   databaseCheck?: () => Promise<void>;
-  rateLimiter?: InMemoryRateLimiter;
-  getClientIp?: (context: ApiContext) => string;
-  sendResetEmail?: (email: string, resetUrl: string) => Promise<void>;
+  authenticate?: AuthenticateToken;
 };
-
-function resolveClientIp(context: ApiContext): string {
-  try {
-    return getConnInfo(context).remote.address ?? "unknown";
-  } catch {
-    return "unknown";
-  }
-}
 
 export function createApp(options: AppOptions = {}) {
   const databaseCheck = options.databaseCheck ?? checkDatabaseConnection;
-  const rateLimiter = options.rateLimiter ?? new InMemoryRateLimiter();
-  const getClientIp = options.getClientIp ?? resolveClientIp;
+  const authMiddleware = options.authenticate
+    ? createRequireAuth(options.authenticate)
+    : requireAuth;
   const app = new Hono<{ Variables: ApiVariables }>();
 
   app.use("*", requestIdMiddleware());
@@ -47,7 +39,7 @@ export function createApp(options: AppOptions = {}) {
     "*",
     cors({
       origin: apiEnv.WEB_ORIGIN,
-      credentials: true,
+      credentials: false,
       allowHeaders: ["Content-Type", "Authorization"],
       allowMethods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
     }),
@@ -83,19 +75,14 @@ export function createApp(options: AppOptions = {}) {
   });
 
   const versionedApi = new Hono<{ Variables: ApiVariables }>();
+  versionedApi.route("/users", createProfileRoutes(authMiddleware));
   versionedApi.route(
-    "/auth",
-    createAuthRoutes({
-      rateLimiter,
-      getClientIp,
-      sendResetEmail: options.sendResetEmail,
-    }),
+    "/conversations",
+    createConversationRoutes(authMiddleware),
   );
-  versionedApi.route("/users", createProfileRoutes());
-  versionedApi.route("/conversations", createConversationRoutes());
-  versionedApi.route("/social", createSocialRoutes());
-  versionedApi.route("/content", createContentRoutes());
-  versionedApi.route("/publishing", createPublishingRoutes());
+  versionedApi.route("/social", createSocialRoutes(authMiddleware));
+  versionedApi.route("/content", createContentRoutes(authMiddleware));
+  versionedApi.route("/publishing", createPublishingRoutes(authMiddleware));
 
   // Vercel reserves /api/* for files in the api directory (Socket.IO).
   // Keep /api/v1 for local development and route it to /v1 in production.

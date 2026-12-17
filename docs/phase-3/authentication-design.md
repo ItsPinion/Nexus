@@ -1,7 +1,7 @@
 # Phase 3 — Authentication and User Management Design
 
-**Implementation status:** Complete and runtime-tested on 1 December 2026
-**Approval boundary:** The developer approved these Phase 3 technical defaults for implementation. This is not formal project-head or department approval of the overall Phase 1 scope. Phase 1 remains In progress until its stakeholder decisions are closed.
+**Historical implementation status:** Completed and runtime-tested on 1 December 2026; superseded by the Clerk migration on 17 December 2026.
+**Approval boundary:** The original implementation used Nexus-owned credentials and sessions. It is retained as engineering history only and no longer describes the current runtime. See ADR-028 and migration 0011_clerk_auth for the current identity architecture. This is not formal project-head or department approval of the overall Phase 1 scope.
 
 ## Account model
 

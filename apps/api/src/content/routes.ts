@@ -2,7 +2,7 @@ import { Hono } from "hono";
 import { and, eq, isNull } from "drizzle-orm";
 import { db, posts, socialAccounts } from "@nexus/db";
 import { z } from "zod";
-import { requireAuth } from "../auth/middleware.js";
+import { requireAuth, type RequireAuthMiddleware } from "../auth/middleware.js";
 import { apiEnv } from "../env.js";
 import {
   errorResponse,
@@ -36,9 +36,11 @@ function validTimezone(value: string) {
 function statusFor(plannedAt: string | null) {
   return plannedAt ? ("planned" as const) : ("draft" as const);
 }
-export function createContentRoutes() {
+export function createContentRoutes(
+  authMiddleware: RequireAuthMiddleware = requireAuth,
+) {
   const routes = new Hono<{ Variables: ApiVariables }>();
-  routes.use("*", requireAuth);
+  routes.use("*", authMiddleware);
   routes.get("/", async (c) => {
     const user = c.get("currentUser")!;
     const records = await db

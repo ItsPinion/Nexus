@@ -1,7 +1,7 @@
 # Phase 13 — Deployment architecture and current status
 
 **Updated:** 17 December 2026
-**Status:** Core application deployed and live-verified on Vercel (11 December 2026). Neon, HTTP API, frontend proxy, Hono routing and Socket.IO routing are operational. Matching publishing-worker secrets are configured and the scheduled GitHub Actions endpoint call was verified on 17 December 2026; the run processed zero jobs because none were due. Production email, authenticated browser E2E, durable backup/restore and rollback rehearsal, and final release evidence remain open.
+**Status:** The existing Nexus application remains live on Vercel from `main`. The Clerk migration has been implemented and prepared for isolated Preview deployment, but is not yet deployed to Production. Production still uses the legacy auth schema; migration `0011_clerk_auth` has been applied only to the separate Neon `nexus_preview` database. Matching publishing-worker secrets remain configured and the scheduled GitHub Actions endpoint call was verified on 17 December 2026.
 
 ## Vercel frontend project
 
@@ -12,9 +12,9 @@
 - Production deployment: READY at commit `9ace531` (`dpl_9UnRT9hwrGfzbbRb1AMCPrDhSULU`).
 - Verified domain: https://nexus-web-green.vercel.app. Production `/` and `/login` both return HTTP 200.
 - apps/web/vercel.json proxies `/api/*` to the API project and rewrites other client-side routes to `/index.html`; the `/api/v1/users/me` proxy was verified to reach Hono and return the expected unauthenticated HTTP 401.
-- VITE_SOCKET_URL points to the API domain for the dedicated Socket.IO function.
-- Preview deployments require SSO; production is public and uses Nexus authentication.
-- VITE_API_URL is intentionally unset because HTTP requests use the same-origin `/api` proxy.
+- `VITE_CLERK_PUBLISHABLE_KEY` is scoped to Production with the live Clerk instance and Preview with the Clerk test instance.
+- `VITE_API_URL` and `VITE_SOCKET_URL` are configured for the production API; Preview-specific API/socket origins must be set to the corresponding branch deployment URLs before browser E2E.
+- Backend secrets and database connection strings have been removed from the frontend project. Only browser-safe variables remain there.
 
 ## Vercel API project
 
@@ -25,8 +25,10 @@
 - Production deployment: READY at commit `9ace531` (`dpl_CbqSNSJpZG8wAtqLzUKpycstBB4Q`).
 - Verified domain: https://nexus-api-vert.vercel.app. `/health` and `/health/ready` return HTTP 200; readiness confirms `database: ok`.
 - `server.ts` exports the Hono app. `api/socket-io.ts` exports the separate Socket.IO function at `/api/socket-io`.
-- Production environment: `DATABASE_URL` (Neon pooled `nexus_app` runtime endpoint), `DATABASE_URL_DIRECT` (direct `nexus_app` endpoint for LISTEN/NOTIFY), and `WEB_ORIGIN` (exact frontend domain).
-- `WORKER_SECRET` is configured in the Vercel Production environment and matches the GitHub Actions `NEXUS_WORKER_SECRET`. `RESEND_API_KEY` and `MAIL_FROM` remain unconfigured; these are the remaining external service credentials.
+- Production environment: `DATABASE_URL` (Neon pooled `nexus_app` runtime endpoint), `DATABASE_URL_DIRECT` (direct `nexus_app` endpoint for LISTEN/NOTIFY), `WEB_ORIGIN`, `CLERK_SECRET_KEY` and `CLERK_PUBLISHABLE_KEY`. Production Clerk variables contain the live instance credentials.
+- Preview environment: Clerk test credentials and separate `DATABASE_URL` / `DATABASE_URL_DIRECT` values for Neon database `nexus_preview`, using the restricted `nexus_preview_app` role. Preview does not inherit Production database credentials.
+- The API project no longer carries frontend-only `VITE_*` variables. Migration-only database credentials are not stored as persistent Vercel runtime variables.
+- `WORKER_SECRET` remains configured in the Vercel Production environment and matches GitHub Actions `NEXUS_WORKER_SECRET`. Publishing-worker variables are not required by the Clerk Preview flow.
 
 ## Local verification already completed
 
@@ -158,8 +160,9 @@ Use /health (not /health/ready) for frequent liveness probes so they do not cont
 ## Current blockers and operational follow-up
 
 - **Scheduled publishing endpoint is enabled and authenticated.** Matching Vercel `WORKER_SECRET` and GitHub Actions `NEXUS_WORKER_SECRET` values are configured. The 17 December scheduled run successfully called `POST /internal/publishing` and returned `processed: 0`, because no jobs were due. Still create a safe due mock job and verify that a scheduled invocation processes it, including the persisted attempt history.
-- **Password-reset email is not enabled yet.** Configure `RESEND_API_KEY` and `MAIL_FROM` in the Vercel API Production environment. `MAIL_FROM` must use a sender/domain verified in Resend. Redeploy and test a password-reset email after configuration.
-- **Authenticated browser verification remains open.** Use a dedicated test account to verify registration/login, refresh-cookie rotation, logout, chat WebSocket reconnect and message delivery. The unauthenticated HTTP route, same-origin proxy, health/readiness and Socket.IO auth rejection have already been verified against production.
+- **Clerk Preview deployment is pending.** The Git branch must be published and both Vercel Preview builds must complete. Set Preview `WEB_ORIGIN`, `VITE_API_URL` and `VITE_SOCKET_URL` to the actual branch deployment domains before running browser tests.
+- **Production Clerk cutover remains pending.** Back up Production, verify a restorable snapshot, review the destructive effects of migration `0011_clerk_auth` (drops password hashes, legacy sessions and reset-token data), and coordinate user migration/maintenance. Do not apply it to Production until the cutover and rollback plan is approved.
+- **Authenticated browser verification remains open.** Verify Clerk sign-up/sign-in with pre-created Preview test users, session restoration, sign-out, verified-email linking, REST access, Socket.IO reconnect and message delivery. Production must continue using its current auth system until its migration is explicitly released.
 - **Snapshot restore smoke test completed (11 December 2026).** Created a manual snapshot of production `main` and restored it to an isolated, expiring branch. The restored branch reached `ready` with `restore_status: restored`; its 12 application tables and Drizzle migration journal matched the production table inventory. Production `main` was not replaced or modified. The temporary snapshot and test branch expire on 12 December 2026.
 - **Backup policy and rollback rehearsal remain open.** Define a durable backup/retention strategy, rehearse recovery from the selected operational backup, record observed recovery time, and validate the Vercel rollback procedure. The successful isolated snapshot test is not by itself a complete disaster-recovery plan; the current Neon plan has a short history window.
 - **Final release evidence remains open.** Capture production demo evidence and finish the internship report after the authenticated browser and worker/email checks are complete.
@@ -181,8 +184,17 @@ GitHub Actions Secret Scan passed after the December 17 worker changes. A CI wor
 - [x] Pass GitHub Secret Scan for the final commit.
 - [x] Configure matching `WORKER_SECRET` (Vercel) and `NEXUS_WORKER_SECRET` (GitHub Actions); scheduled endpoint call returned HTTP success on 17 December with zero due jobs.
 - [ ] Create a safe due mock publishing job and verify that a scheduled invocation processes it and records its attempt history.
-- [ ] Configure a verified Resend sender (`RESEND_API_KEY` and `MAIL_FROM`) and test password-reset delivery.
-- [ ] Perform authenticated browser E2E for registration/login, refresh-cookie rotation/logout, and a real chat/WebSocket session.
+- [ ] Publish the Clerk migration branch and verify both Vercel Preview deployments.
+- [ ] Configure Preview-specific API/frontend origins and complete Clerk browser E2E against `nexus_preview`.
+- [ ] Review and execute a backed-up, coordinated Production schema/auth cutover; verify legacy-user linking and rollback procedure.
 - [x] Create a production snapshot and restore it into an isolated Neon branch; confirm all 12 application tables and the Drizzle journal are present without modifying production `main`.
 - [ ] Define durable backup retention and complete the documented recovery plus Vercel rollback rehearsal.
 - [ ] Capture final production demo evidence and complete the internship report.
+
+
+## 2026-12-17 — Clerk Preview configuration staged
+
+- Split Vercel Clerk credentials by environment: `sk_live` / `pk_live` for Production and `sk_test` / `pk_test` for Preview. The web project holds only the publishable key.
+- Removed backend-only settings from `nexus-web`, including database URLs, Clerk secret, worker secret and migration connection. Removed frontend-only Vite variables and migration connection from `nexus-api`.
+- Scoped Production database connections to Production and set Preview-only connections to Neon `nexus_preview`; the Preview schema has the Clerk migration applied.
+- The existing Production domains and deployment remain unchanged. The branch-specific Preview origins are not yet known; set `WEB_ORIGIN`, `VITE_API_URL` and `VITE_SOCKET_URL` after Vercel creates the Preview deployments.

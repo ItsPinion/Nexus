@@ -402,3 +402,16 @@ Nexus is confirmed as a platform with its own posts and messaging persisted in P
 - Enforced the documented 32-character minimum for the scheduled publishing worker bearer secret and added coverage for a missing or weak secret.
 - Added GitHub Actions CI for frozen pnpm installation, PostgreSQL 17 migrations, workspace type-check, production build, API/database tests and focused formatting checks.
 - Refreshed Phase 13 plan, feature-status and deployment notes to reflect the live Vercel/Neon topology and the successful scheduled endpoint call. A zero-job result confirms endpoint authentication and invocation; it is not evidence that a real due post was published.
+
+
+## 2026-12-17 — Clerk migration staging and isolated Preview environment
+
+- Implemented Clerk authentication on `feat/clerk-auth-migration` for the Vite/React frontend, Hono API and Socket.IO handshake/event revalidation. Existing-user linking requires a verified primary email and preserves Nexus UUIDs and roles; duplicate Clerk identity claims are rejected.
+- Added Drizzle migration `0011_clerk_auth`, the Clerk user ID schema/index, updated E2E helpers for pre-created Clerk test users, and removed the Nexus-owned password/reset/session implementation.
+- Configured Vercel Clerk key scopes: Production uses the live Clerk key pair; Preview uses the test Clerk key pair. The web project has only its public Clerk publishable key and browser API/socket configuration; backend keys and database credentials were removed from that project.
+- Scoped API database credentials to Production and configured a separate `nexus_preview` database for Preview. Created the restricted `nexus_preview_app` runtime role and set Preview pooled/direct connection variables separately; Production continues to use the original `nexus` database.
+- Applied the committed Drizzle migration chain, including `0011_clerk_auth`, to `nexus_preview` only. Production `nexus` was not migrated and its existing auth schema remains unchanged.
+- Workspace build passed. Clerk middleware, existing-user linking, new-user provisioning, email-verification rejection, duplicate-identity protection, API auth and Socket.IO tests passed against the isolated Preview database.
+- The first full test run used the local Production database and exposed that the Production schema does not yet contain `clerk_user_id`; the test was stopped before any migration was applied there. All subsequent database-backed migration tests were directed to `nexus_preview`.
+- The chat integration suite originally crossed the fixed 60-second rate-limit window because it sent network-backed test messages sequentially. Added injectable clock support for test instances, deterministic limiter boundary coverage, and isolated the chat test limiter; production defaults remain unchanged.
+- Local commit `feat(auth): migrate Nexus authentication to Clerk` was created. The local desktop's GitHub HTTPS push has no credential helper, so the branch is being published through the authenticated GitHub connection. No Production deployment or Production schema migration has been performed.

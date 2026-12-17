@@ -7,156 +7,145 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import {
-  ApiError,
-  authApi,
-  type SessionPayload,
-  type User,
-} from "../api/client";
+import { useAuth as useClerkAuth } from "@clerk/react";
+import { ApiError, authApi, type User } from "../api/client";
 
-type AuthStatus = "loading" | "authenticated" | "anonymous";
+type AuthStatus = "loading" | "authenticated" | "anonymous" | "error";
 type AuthContextValue = {
   status: AuthStatus;
   user: User | null;
   accessToken: string | null;
-  login: (email: string, password: string) => Promise<void>;
-  register: (
-    displayName: string,
-    email: string,
-    password: string,
-  ) => Promise<void>;
   logout: () => Promise<boolean>;
   updateProfile: (displayName: string) => Promise<void>;
   refreshAccessToken: () => Promise<string | null>;
 };
-type Session = SessionPayload;
+
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-// Refresh tokens rotate on use. Share an in-flight restore across Strict Mode remounts.
-let refreshInFlight: Promise<SessionPayload> | null = null;
-function requestRefresh() {
-  if (!refreshInFlight) {
-    refreshInFlight = authApi.refresh().finally(() => {
-      refreshInFlight = null;
-    });
-  }
-  return refreshInFlight;
-}
-
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [status, setStatus] = useState<AuthStatus>("loading");
-  const [session, setSession] = useState<Session | null>(null);
-  const acceptSession = useCallback((next: Session) => {
-    setSession(next);
-    setStatus("authenticated");
-  }, []);
-  const clearSession = useCallback(() => {
-    setSession(null);
-    setStatus("anonymous");
-  }, []);
-
-  const refreshSession = useCallback(async () => {
-    try {
-      const next = await requestRefresh();
-      acceptSession(next);
-      return next;
-    } catch {
-      clearSession();
-      return null;
-    }
-  }, [acceptSession, clearSession]);
+  const { isLoaded, isSignedIn, userId, getToken, signOut } = useClerkAuth();
+  const [user, setUser] = useState<User | null>(null);
+  const [accessToken, setAccessToken] = useState<string | null>(null);
+  const [profileStatus, setProfileStatus] = useState<
+    "loading" | "ready" | "error"
+  >("loading");
 
   useEffect(() => {
     let active = true;
-    requestRefresh()
-      .then((next) => {
-        if (active) acceptSession(next);
-      })
-      .catch(() => {
-        if (active) clearSession();
-      });
+
+    if (!isLoaded) {
+      setProfileStatus("loading");
+      return () => {
+        active = false;
+      };
+    }
+
+    if (!isSignedIn || !userId) {
+      setUser(null);
+      setAccessToken(null);
+      setProfileStatus("ready");
+      return () => {
+        active = false;
+      };
+    }
+
+    setProfileStatus("loading");
+    void (async () => {
+      try {
+        const token = await getToken();
+        if (!token)
+          throw new ApiError("Clerk did not return a session token.", 401);
+        const result = await fetchCurrentUser(token);
+        if (!active) return;
+        setAccessToken(token);
+        setUser(result);
+        setProfileStatus("ready");
+      } catch {
+        if (!active) return;
+        setUser(null);
+        setAccessToken(null);
+        setProfileStatus("error");
+      }
+    })();
+
     return () => {
       active = false;
     };
-  }, [acceptSession, clearSession]);
+  }, [getToken, isLoaded, isSignedIn, userId]);
 
   const refreshAccessToken = useCallback(async () => {
-    const refreshed = await refreshSession();
-    return refreshed?.accessToken ?? null;
-  }, [refreshSession]);
-
-  const login = useCallback(
-    async (email: string, password: string) => {
-      acceptSession(await authApi.login(email, password));
-    },
-    [acceptSession],
-  );
-
-  const register = useCallback(
-    async (displayName: string, email: string, password: string) => {
-      await authApi.register(displayName, email, password);
-    },
-    [],
-  );
+    if (!isLoaded || !isSignedIn) return null;
+    const token = await getToken();
+    setAccessToken(token);
+    return token;
+  }, [getToken, isLoaded, isSignedIn]);
 
   const logout = useCallback(async () => {
-    let revoked = false;
     try {
-      revoked = (await authApi.logout()).loggedOut;
+      await signOut();
+      setUser(null);
+      setAccessToken(null);
+      setProfileStatus("ready");
+      return true;
     } catch {
-      /* Clear credentials locally even if the API is unavailable. */
-    } finally {
-      clearSession();
+      return false;
     }
-    return revoked;
-  }, [clearSession]);
+  }, [signOut]);
 
   const updateProfile = useCallback(
     async (displayName: string) => {
-      if (!session) throw new ApiError("Authentication is required.", 401);
-      try {
-        const result = await authApi.updateProfile(
-          displayName,
-          session.accessToken,
-        );
-        acceptSession({ ...session, user: result.user });
-      } catch (cause) {
-        if (!(cause instanceof ApiError) || cause.status !== 401) throw cause;
-        const refreshed = await refreshSession();
-        if (!refreshed) throw new ApiError("Your session has expired.", 401);
-        const result = await authApi.updateProfile(
-          displayName,
-          refreshed.accessToken,
-        );
-        acceptSession({ ...refreshed, user: result.user });
-      }
+      if (!isSignedIn) throw new ApiError("Authentication is required.", 401);
+      const token = await getToken();
+      if (!token) throw new ApiError("Your Clerk session has expired.", 401);
+      const result = await authApi.updateProfile(displayName, token);
+      setUser(result.user);
+      setAccessToken(token);
     },
-    [acceptSession, refreshSession, session],
+    [getToken, isSignedIn],
   );
+
+  const status: AuthStatus =
+    !isLoaded || (isSignedIn && profileStatus === "loading")
+      ? "loading"
+      : !isSignedIn
+        ? "anonymous"
+        : profileStatus === "error"
+          ? "error"
+          : "authenticated";
 
   const value = useMemo<AuthContextValue>(
     () => ({
       status,
-      user: session?.user ?? null,
-      accessToken: session?.accessToken ?? null,
-      login,
-      register,
+      user,
+      accessToken,
       logout,
       updateProfile,
       refreshAccessToken,
     }),
-    [
-      status,
-      session,
-      login,
-      register,
-      logout,
-      updateProfile,
-      refreshAccessToken,
-    ],
+    [status, user, accessToken, logout, updateProfile, refreshAccessToken],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
+
+async function fetchCurrentUser(token: string): Promise<User> {
+  const response = await fetch(
+    `${import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? "http://localhost:3000" : "")}/api/v1/users/me`,
+    {
+      headers: { Authorization: `Bearer ${token}` },
+    },
+  );
+  const payload = (await response.json().catch(() => null)) as {
+    data?: { user?: User };
+    error?: { message?: string };
+  } | null;
+  if (!response.ok || !payload?.data?.user) {
+    throw new ApiError(
+      payload?.error?.message ?? "Your Nexus profile could not be loaded.",
+      response.status,
+    );
+  }
+  return payload.data.user;
 }
 
 export function useAuth() {

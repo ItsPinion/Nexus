@@ -1,14 +1,10 @@
 import { test, expect } from "@playwright/test";
-import { captureMobileEvidence, registerUser } from "./helpers";
+import { captureMobileEvidence, signInWithClerk } from "./helpers";
 
 test("planner CRUD, mock account integration and analytics metrics", async ({
   page,
 }, testInfo) => {
-  await registerUser(
-    page,
-    "Planner Owner",
-    `planner-${Date.now()}@example.test`,
-  );
+  await signInWithClerk(page);
   await page
     .getByRole("link", { name: "Content planner", exact: true })
     .click();

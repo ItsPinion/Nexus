@@ -504,7 +504,6 @@ The UI was type-checked and production-built but not exercised through browser a
 - Ran an argon2 hash/verify smoke test from apps/api: passed.
 - Workspace type-check: passed after the package-manager configuration change.
 
-
 ## 2026-12-17 — Publishing worker reliability and CI verification
 
 - New GitHub Actions CI workflow provisions PostgreSQL 17 and applies the committed Drizzle migrations — passed.
@@ -514,3 +513,13 @@ The UI was type-checked and production-built but not exercised through browser a
 - Worker endpoint authorization tests include missing, weak and invalid bearer secrets; authenticated bounded-batch processing passes.
 - Initial repository-wide Prettier check surfaced 18 pre-existing formatting differences across unrelated application, documentation, generated migration snapshot and lock files. CI formatting validation was scoped to the worker files and workflow touched by this change; a follow-up formatting-only commit corrected the worker implementation. The final focused formatter check is part of the subsequent CI run.
 - GitHub Secret Scan passed on the changes preceding the latest formatting-only commit.
+
+## 2026-12-17 — Clerk migration Preview verification
+
+- `corepack pnpm -r build`: passed after the Clerk migration and test-clock updates.
+- Drizzle migration chain: applied successfully to the isolated Neon `nexus_preview` database, including `0011_clerk_auth`; Production `nexus` was not altered.
+- API/database suite against `nexus_preview`: 41/42 passed on the first run. The only failure was the chat rate-limit boundary assertion after the remote DB-backed setup exceeded the one-minute fixed window.
+- Reworked the chat test to use a dedicated limiter with an injected fixed clock, preserving the real production clock and 60-per-minute policy. Added `rate-limiter.test.ts` for 60 allowed attempts, 61st rejection and window reset.
+- Focused rerun of `chat.test.ts` and `rate-limiter.test.ts` against `nexus_preview`: **2/2 passed**, including 30 reconnect cycles and the 30-second socket keep-alive soak.
+- Deterministic rate-limiter unit test: passed. `git diff --check`: passed. Changed source formatting has been corrected and checked; generated Drizzle snapshots and package lock formatting are not covered by the focused source formatter command.
+- Final full workspace suite after the test-clock change: **43/43 API/database tests passed**, 0 failed, against Neon `nexus_preview`. The chat transport integration test completed its reconnect/keep-alive soak successfully. Clerk dashboard/browser E2E and Vercel Preview deployment verification remain pending.

@@ -1,6 +1,6 @@
 import { Server, type Socket } from "socket.io";
 import { z } from "zod";
-import { authenticateAccessToken } from "../auth/service.js";
+import type { AuthenticateToken } from "../auth/middleware.js";
 import { InMemoryRateLimiter } from "../auth/rate-limiter.js";
 import {
   ChatServiceError,
@@ -86,25 +86,33 @@ function fail(
 }
 
 async function verifySocketSession(socket: Socket, ack?: Ack) {
-  const token = socket.handshake.auth?.accessToken;
+  const connectedUser = socket.data.user as { id: string } | undefined;
+  const clerkUserId = socket.data.clerkUserId as string | undefined;
+  const clerkSessionId = socket.data.clerkSessionId as string | undefined;
+  const clerkToken = socket.data.clerkToken as string | undefined;
+  const authenticate = socket.data.authenticateClerkToken as
+    AuthenticateToken | undefined;
+
   try {
     const identity =
-      typeof token === "string" ? await authenticateAccessToken(token) : null;
-    const connectedUser = socket.data.user as { id: string } | undefined;
+      clerkToken && authenticate ? await authenticate(clerkToken) : null;
     if (
       !identity ||
       !connectedUser ||
+      !clerkUserId ||
+      !clerkSessionId ||
       identity.user.id !== connectedUser.id ||
-      identity.sessionFamilyId !== socket.data.sessionFamilyId
+      identity.clerkUserId !== clerkUserId ||
+      identity.clerkSessionId !== clerkSessionId
     ) {
-      fail(ack, "UNAUTHENTICATED", "Your session is no longer valid.");
+      fail(ack, "UNAUTHENTICATED", "Your Clerk session is no longer valid.");
       socket.disconnect(true);
       return null;
     }
     socket.data.user = identity.user;
     return identity.user;
   } catch {
-    fail(ack, "UNAUTHENTICATED", "Your session could not be verified.");
+    fail(ack, "UNAUTHENTICATED", "Your Clerk session could not be verified.");
     socket.disconnect(true);
     return null;
   }
@@ -212,7 +220,11 @@ function emitReceipt(io: Server, receipt: Receipt) {
   io.to(userRoom(receipt.senderId)).emit("message:receipt", receipt);
 }
 
-export function registerChatSocketHandlers(io: Server) {
+export function registerChatSocketHandlers(
+  io: Server,
+  options: { messageRateLimiter?: InMemoryRateLimiter } = {},
+) {
+  const limiter = options.messageRateLimiter ?? messageRateLimiter;
   io.on("connection", (socket: Socket) => {
     const user = socket.data.user as { id: string };
     void setUserOnline(io, socket, user.id).catch(() => undefined);
@@ -265,7 +277,7 @@ export function registerChatSocketHandlers(io: Server) {
       }
       const activeUser = await verifySocketSession(socket, ack);
       if (!activeUser) return;
-      const limit = messageRateLimiter.consume(activeUser.id, 60, 60_000);
+      const limit = limiter.consume(activeUser.id, 60, 60_000);
       if (!limit.allowed) {
         fail(
           ack,

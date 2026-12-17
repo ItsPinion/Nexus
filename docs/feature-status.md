@@ -1,56 +1,64 @@
 # Feature and Implementation Status
 
-**Last verified:** 10 December 2026 (Phase 12 cross-browser, axe, reconnect/soak, Gitleaks, load-smoke and dependency verification)
+**Last verified:** 17 December 2026 (Clerk auth migration, local schema migration, 42 API/database tests, workspace production build)
 **Verified Phase 0 repository commit:** `79fff6e5dadcb7f3672457d3477ba85bf1639b88`
 **Interpretation:** Implemented means code exists; verified means a check was run and passed. Planned product features are not complete.
 
+## Authentication migration — 17 December 2026
+
+- Replaced Nexus-owned password hashing, access/refresh token issuance, refresh-cookie rotation and password-reset endpoints with Clerk. Clerk session tokens are JWTs issued by Clerk; Nexus no longer signs or manages its own JWTs or refresh sessions.
+- The frontend uses @clerk/react; the Hono API uses @clerk/backend verifyToken; Socket.IO uses the same Clerk session identity.
+- Migration 0011_clerk_auth retains existing users.id values and roles, adds nullable unique clerk_user_id, and removes the password hash, sessions, and password_reset_tokens tables.
+- Existing Nexus users are linked at first Clerk sign-in only when Clerk reports a verified primary email matching the existing account email. Production keys are not yet configured; production cutover and live browser authentication have not been performed.
+- Local validation: workspace production build passed; API/database suite passed 42/42 tests.
+
 ## Project foundation
 
-| Area                     | Current state                                                                                                                               | Verification                                                                          |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| GitHub repository        | Created and synchronized with local main                                                                                                    | Phase 0 confirmed origin/main equals the tested commit                                |
-| pnpm monorepo            | Implemented with web, API, DB, and shared workspaces                                                                                        | Frozen-lockfile installation passed from a clean GitHub clone                         |
-| React/Vite app           | Registration/sign-in, protected profile, React Router v7 routes, responsive shell, live chat, analytics and content-planner modules         | Phase 5: workspace type-check/build passed; chat component included                   |
-| Tailwind CSS integration | Implemented through the Vite plugin; shared UI primitives and responsive shell styles added                                                 | Phase 4 production build and responsive/accessibility invariant checks passed         |
-| Hono API                 | Auth/profile plus protected conversation creation/list, group membership and cursor-paginated message history                               | Phase 5 API/database integration suite passed                                         |
-| Socket.IO server         | Per-event session validation, authenticated user rooms, message fan-out, multi-socket presence, ephemeral typing, receipt and unread events | Phase 6 independent authenticated client tests passed                                 |
-| PostgreSQL configuration | PostgreSQL 17 Compose service uses package-local credentials and loopback-only host binding                                                 | Compose config, isolated container health and production reset guard passed           |
-| Drizzle database package | Managed PostgreSQL client plus users, sessions, conversations, active members, text messages and per-recipient receipts schema/migrations   | Phase 6 additive migration and receipt indexes verified on fresh PostgreSQL           |
-| Shared validation        | Health schema plus shared API success/error envelope schemas implemented                                                                    | TypeScript checks and API envelope tests passed                                       |
-| Project documentation    | Plan, charter, requirements, architecture, decisions, logs, and report preparation docs implemented                                         | Required docs present in clean checkout                                               |
-| Phase 0 verification     | Repeatable clean-checkout test script implemented                                                                                           | 20 checks passed, 0 failed                                                            |
-| Phase 2 verification     | Environment, Compose, migration, seed/reset safety, API and lifecycle test harness implemented                                              | 20 verification gates and 19 automated tests passed, 0 failed                         |
-| Phase 3 verification     | Auth/profile/session lifecycle, Socket.IO auth, migration and workspace verification harness implemented                                    | 20 verification gates and 30 automated tests passed, 0 failed                         |
-| Phase 4 verification     | Responsive shell, route guards, shared auth/API client and reusable UI primitives                                                           | 28 checks passed, 0 failed; workspace builds and production-route smoke checks passed |
-| Phase 5 verification     | Chat schema, REST authorization, Socket.IO events, pagination, group governance and chat UI                                                 | 13 phase gates and 31 API/database tests passed; workspace builds passed              |
-| Phase 6 verification     | Presence, typing, delivered/read receipts, unread state, session and membership authorization, and security notes                           | 13 phase gates and 31 API/database tests passed; workspace builds passed              |
+| Area                     | Current state                                                                                                                                   | Verification                                                                          |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| GitHub repository        | Created and synchronized with local main                                                                                                        | Phase 0 confirmed origin/main equals the tested commit                                |
+| pnpm monorepo            | Implemented with web, API, DB, and shared workspaces                                                                                            | Frozen-lockfile installation passed from a clean GitHub clone                         |
+| React/Vite app           | Clerk sign-in/sign-up components, protected profile, React Router v7 routes, responsive shell, live chat, analytics and content-planner modules | Phase 5: workspace type-check/build passed; chat component included                   |
+| Tailwind CSS integration | Implemented through the Vite plugin; shared UI primitives and responsive shell styles added                                                     | Phase 4 production build and responsive/accessibility invariant checks passed         |
+| Hono API                 | Clerk session verification, Nexus profile mapping, protected conversation creation/list, group membership and cursor-paginated message history  | Phase 5 API/database integration suite passed                                         |
+| Socket.IO server         | Per-event session validation, authenticated user rooms, message fan-out, multi-socket presence, ephemeral typing, receipt and unread events     | Phase 6 independent authenticated client tests passed                                 |
+| PostgreSQL configuration | PostgreSQL 17 Compose service uses package-local credentials and loopback-only host binding                                                     | Compose config, isolated container health and production reset guard passed           |
+| Drizzle database package | Managed PostgreSQL client plus Clerk-linked users, conversations, active members, text messages and per-recipient receipts schema/migrations    | Phase 6 additive migration and receipt indexes verified on fresh PostgreSQL           |
+| Shared validation        | Health schema plus shared API success/error envelope schemas implemented                                                                        | TypeScript checks and API envelope tests passed                                       |
+| Project documentation    | Plan, charter, requirements, architecture, decisions, logs, and report preparation docs implemented                                             | Required docs present in clean checkout                                               |
+| Phase 0 verification     | Repeatable clean-checkout test script implemented                                                                                               | 20 checks passed, 0 failed                                                            |
+| Phase 2 verification     | Environment, Compose, migration, seed/reset safety, API and lifecycle test harness implemented                                                  | 20 verification gates and 19 automated tests passed, 0 failed                         |
+| Phase 3 verification     | Auth/profile/session lifecycle, Socket.IO auth, migration and workspace verification harness implemented                                        | 20 verification gates and 30 automated tests passed, 0 failed                         |
+| Phase 4 verification     | Responsive shell, route guards, shared auth/API client and reusable UI primitives                                                               | 28 checks passed, 0 failed; workspace builds and production-route smoke checks passed |
+| Phase 5 verification     | Chat schema, REST authorization, Socket.IO events, pagination, group governance and chat UI                                                     | 13 phase gates and 31 API/database tests passed; workspace builds passed              |
+| Phase 6 verification     | Presence, typing, delivered/read receipts, unread state, session and membership authorization, and security notes                               | 13 phase gates and 31 API/database tests passed; workspace builds passed              |
 
 ## Product features
 
-| Feature                         | State           | Notes                                                                                                                        |
-| ------------------------------- | --------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| Registration and login          | Verified        | Validated account creation, Argon2id password hashing, generic credential failures, and frontend login/register forms        |
-| Refresh-token/session lifecycle | Verified        | 15-minute access tokens, seven-day rotating refresh sessions, hashed persistence, replay-family revocation and logout        |
-| User profile management         | Verified        | Authenticated /users/me read/update; only displayName is editable and self-scoped                                            |
-| Social account connection       | Verified (mock) | Deterministic demo identities connect/disconnect; no live OAuth                                                              |
-| Social metric ingestion         | Verified (mock) | Deterministic fixture metrics; no live provider API calls                                                                    |
-| Analytics charts                | Verified (mock) | KPI aggregation, charts, metric details and refresh use fixture snapshots                                                    |
-| Post drafts                     | Verified        | Text CRUD with optional image URL, target validation, draft/planned state, calendar and ownership checks (Phase 9)           |
-| Post publishing                 | Verified (mock) | Queue/worker uses mock publisher; live platform/API access deferred                                                          |
-| Post scheduling                 | Verified (mock) | PostgreSQL job queue, worker, locking, idempotency, retries, failure/manual retry, scheduler state and planner UI (Phase 10) |
-| One-to-one chat                 | Verified        | One persistent conversation per unique user pair; authenticated REST history and Socket.IO text messages                     |
-| Group chat                      | Verified        | Owner-managed membership, ownership transfer, member leave and active-member authorization                                   |
-| Message image URLs              | Verified        | Optional validated HTTP(S) image URL persisted with text messages; no file hosting                                           |
-| Message delivery/read receipts  | Verified        | Persisted per recipient; delivered means explicit client acknowledgement; read advances through a message cursor             |
-| Online presence                 | Verified        | Multiple authenticated sockets per user; scoped to active-conversation peers; single-process in-memory state                 |
-| Typing indicators               | Verified        | Authorized ephemeral state; 3.5-second expiry; process-local rate limit                                                      |
-| Unread state                    | Verified        | Derived from unread receipt rows; sidebar badge and live count updates                                                       |
-| Message encryption              | Design baseline | No application-layer encryption/E2EE; production TLS and at-rest encryption remain unverified (D-11)                         |
-| Media/object storage            | Excluded        | External URL references allowed; no uploads or dedicated media storage                                                       |
+| Feature                        | State           | Notes                                                                                                                        |
+| ------------------------------ | --------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Registration and login         | Implemented     | Clerk React sign-in/sign-up components; live Clerk instance and browser sign-in still require environment configuration      |
+| Session lifecycle              | Clerk-managed   | Clerk issues and rotates session JWTs; API verifies Clerk tokens; Nexus no longer stores refresh tokens or sessions          |
+| User profile management        | Verified        | Authenticated /users/me read/update; only displayName is editable and self-scoped                                            |
+| Social account connection      | Verified (mock) | Deterministic demo identities connect/disconnect; no live OAuth                                                              |
+| Social metric ingestion        | Verified (mock) | Deterministic fixture metrics; no live provider API calls                                                                    |
+| Analytics charts               | Verified (mock) | KPI aggregation, charts, metric details and refresh use fixture snapshots                                                    |
+| Post drafts                    | Verified        | Text CRUD with optional image URL, target validation, draft/planned state, calendar and ownership checks (Phase 9)           |
+| Post publishing                | Verified (mock) | Queue/worker uses mock publisher; live platform/API access deferred                                                          |
+| Post scheduling                | Verified (mock) | PostgreSQL job queue, worker, locking, idempotency, retries, failure/manual retry, scheduler state and planner UI (Phase 10) |
+| One-to-one chat                | Verified        | One persistent conversation per unique user pair; authenticated REST history and Socket.IO text messages                     |
+| Group chat                     | Verified        | Owner-managed membership, ownership transfer, member leave and active-member authorization                                   |
+| Message image URLs             | Verified        | Optional validated HTTP(S) image URL persisted with text messages; no file hosting                                           |
+| Message delivery/read receipts | Verified        | Persisted per recipient; delivered means explicit client acknowledgement; read advances through a message cursor             |
+| Online presence                | Verified        | Multiple authenticated sockets per user; scoped to active-conversation peers; single-process in-memory state                 |
+| Typing indicators              | Verified        | Authorized ephemeral state; 3.5-second expiry; process-local rate limit                                                      |
+| Unread state                   | Verified        | Derived from unread receipt rows; sidebar badge and live count updates                                                       |
+| Message encryption             | Design baseline | No application-layer encryption/E2EE; production TLS and at-rest encryption remain unverified (D-11)                         |
+| Media/object storage           | Excluded        | External URL references allowed; no uploads or dedicated media storage                                                       |
 
 ## Current limitations
 
-The repository includes verified authentication and password recovery, a responsive routed application shell, persistent direct/group chat, collaboration, analytics, mock social accounts, content planning and mock publishing. Phase 11 and Phase 12 browser E2E cover authentication/session lifecycle, password recovery, chat, planner, mock account connection, analytics, cross-user authorization and responsive layouts. Live social-provider operations are out of scope for this release; provider-specific token security remains future integration work; production deployment remains open. Message edits/deletes, binary uploads/media storage and E2EE are excluded. Optional external image URL references are supported for posts and messages. Presence/typing are process-local and require shared infrastructure for multi-node deployment. Production TLS/at-rest encryption has not been verified (D-11); account deletion and retention remain pending (D-12). Email verification, email changes and admin management are deferred.
+The repository includes Clerk authentication integration (pending live Clerk keys and browser verification), a responsive routed application shell, persistent direct/group chat, collaboration, analytics, mock social accounts, content planning and mock publishing. Historical Phase 11 and Phase 12 browser E2E covered the former Nexus-owned auth/session lifecycle, password recovery, chat, planner, mock account connection, analytics, cross-user authorization and responsive layouts. The current Clerk browser journeys have been migrated in the test harness but still require live Clerk keys and pre-created test accounts. Live social-provider operations are out of scope for this release; provider-specific token security remains future integration work; production deployment remains open. Message edits/deletes, binary uploads/media storage and E2EE are excluded. Optional external image URL references are supported for posts and messages. Presence/typing are process-local and require shared infrastructure for multi-node deployment. Production TLS/at-rest encryption has not been verified (D-11); account deletion and retention remain pending (D-12). Email verification, email changes and admin management are deferred.
 
 Phase 0 and Phase 2 verify setup/backend foundations; Phase 3 verifies the implemented authentication behavior in an isolated test environment. These suites do not constitute a formal security audit, penetration test, load test, production deployment, or certification of production readiness. The initial rate limiter is in-memory and single-process.
 

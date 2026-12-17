@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import { z } from "zod";
-import { requireAuth } from "../auth/middleware.js";
+import { requireAuth, type RequireAuthMiddleware } from "../auth/middleware.js";
 import {
   errorResponse,
   readValidatedJson,
@@ -44,9 +44,11 @@ function chatError(c: Parameters<typeof errorResponse>[0], error: unknown) {
   throw error;
 }
 
-export function createConversationRoutes() {
+export function createConversationRoutes(
+  authMiddleware: RequireAuthMiddleware = requireAuth,
+) {
   const routes = new Hono<{ Variables: ApiVariables }>();
-  routes.use("*", requireAuth);
+  routes.use("*", authMiddleware);
 
   routes.get("/", async (c) => {
     const user = c.get("currentUser");

@@ -48,7 +48,7 @@ export async function apiRequest<T>(
     response = await fetch(`${API_URL}${path}`, {
       ...options,
       headers,
-      credentials: "include",
+      credentials: "omit",
     });
   } catch {
     throw new ApiError(
@@ -78,40 +78,7 @@ export type User = {
   displayName: string;
   role: "user" | "admin";
 };
-export type SessionPayload = {
-  user: User;
-  accessToken: string;
-  tokenType: "Bearer";
-  expiresAt: string;
-};
-
 export const authApi = {
-  login: (email: string, password: string) =>
-    apiRequest<SessionPayload>("/api/v1/auth/login", {
-      method: "POST",
-      body: JSON.stringify({ email, password }),
-    }),
-  register: (displayName: string, email: string, password: string) =>
-    apiRequest<{ user: User }>("/api/v1/auth/register", {
-      method: "POST",
-      body: JSON.stringify({ displayName, email, password }),
-    }),
-  forgotPassword: (email: string) =>
-    apiRequest<{ message: string }>("/api/v1/auth/forgot-password", {
-      method: "POST",
-      body: JSON.stringify({ email }),
-    }),
-  resetPassword: (token: string, password: string) =>
-    apiRequest<{ passwordReset: boolean }>("/api/v1/auth/reset-password", {
-      method: "POST",
-      body: JSON.stringify({ token, password }),
-    }),
-  refresh: () =>
-    apiRequest<SessionPayload>("/api/v1/auth/refresh", { method: "POST" }),
-  logout: () =>
-    apiRequest<{ loggedOut: boolean }>("/api/v1/auth/logout", {
-      method: "POST",
-    }),
   updateProfile: (displayName: string, accessToken: string) =>
     apiRequest<{ user: User }>(
       "/api/v1/users/me",

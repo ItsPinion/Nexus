@@ -67,8 +67,8 @@ export function AppShell() {
       replace: true,
       state: {
         logoutNotice: revoked
-          ? "Your server session has been revoked."
-          : "Signed out locally. The API was unavailable, so server-side revocation could not be confirmed.",
+          ? "You have signed out of Nexus."
+          : "Nexus could not complete sign-out. Please try again.",
       },
     });
   }
@@ -132,9 +132,7 @@ export function AppShell() {
         </main>
         <footer className="workspace-footer">
           <span>NEXUS WORKSPACE</span>
-          <span>
-            Access tokens stay in memory · Refresh session in a secure cookie
-          </span>
+          <span>Identity and sessions managed by Clerk</span>
         </footer>
       </div>
     </div>

@@ -7,7 +7,7 @@ import {
   successResponse,
   type ApiVariables,
 } from "../http.js";
-import { requireAuth } from "../auth/middleware.js";
+import { requireAuth, type RequireAuthMiddleware } from "../auth/middleware.js";
 import { db, users } from "@nexus/db";
 import { eq } from "drizzle-orm";
 
@@ -15,9 +15,11 @@ const profileUpdateSchema = z.strictObject({
   displayName: z.string().trim().min(2).max(80),
 });
 
-export function createProfileRoutes() {
+export function createProfileRoutes(
+  authMiddleware: RequireAuthMiddleware = requireAuth,
+) {
   const routes = new Hono<{ Variables: ApiVariables }>();
-  routes.use("*", requireAuth);
+  routes.use("*", authMiddleware);
 
   routes.get("/me", (c) => {
     const user = c.get("currentUser");
