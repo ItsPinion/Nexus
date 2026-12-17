@@ -391,3 +391,14 @@ Nexus is confirmed as a platform with its own posts and messaging persisted in P
 - Added root-level pnpm.onlyBuiltDependencies entries for the trusted argon2 and esbuild packages so Vercel's fresh pnpm install runs their required install scripts.
 - Ran pnpm rebuild for both packages locally, verified argon2 hash/verify behavior, and reran the full workspace type-check successfully.
 - The first 5d62a52 Vercel deployments were still in the build/deploy queue when the correction was prepared; a follow-up commit will trigger the corrected builds.
+
+
+## 2026-12-17 — Publishing worker reliability and CI hardening
+
+- Reviewed the deployed Nexus API, Socket.IO function, Neon integration, scheduled publishing workflow and current repository checks.
+- Made publishing job claims and their `publishing_attempts` audit-row insertion atomic in one PostgreSQL transaction. A process crash can no longer leave a newly claimed job in `processing` without its corresponding attempt record.
+- Hardened stale-lease recovery: abandoned processing jobs with expired or missing lock timestamps are reclaimed or marked failed according to the retry limit; their matching in-progress attempt is finalized with `WORKER_INTERRUPTED` and a completion timestamp.
+- Added a PostgreSQL-backed regression case for interrupted attempt recovery and verified that the old attempt remains in history while the retry succeeds.
+- Enforced the documented 32-character minimum for the scheduled publishing worker bearer secret and added coverage for a missing or weak secret.
+- Added GitHub Actions CI for frozen pnpm installation, PostgreSQL 17 migrations, workspace type-check, production build, API/database tests and focused formatting checks.
+- Refreshed Phase 13 plan, feature-status and deployment notes to reflect the live Vercel/Neon topology and the successful scheduled endpoint call. A zero-job result confirms endpoint authentication and invocation; it is not evidence that a real due post was published.
