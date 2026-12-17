@@ -106,7 +106,6 @@ export async function processOnePublishingJob(
   const maxAttempts = Number(claimed.max_attempts);
   const idempotencyKey = String(claimed.idempotency_key);
 
-
   try {
     // The mock provider intentionally fails posts containing this marker.
     const [post] = (await db.execute(sql`
