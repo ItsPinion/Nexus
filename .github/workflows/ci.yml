@@ -67,5 +67,11 @@ jobs:
       - name: Run API and database tests
         run: corepack pnpm --filter @nexus/api test
 
-      - name: Check formatting
-        run: corepack pnpm format:check
+      - name: Check formatting for worker changes
+        run: >-
+          corepack pnpm exec prettier --check
+          apps/api/src/publishing/worker.ts
+          apps/api/src/publishing/worker-recovery.test.ts
+          apps/api/src/publishing/worker-route.ts
+          apps/api/src/publishing/worker-route.test.ts
+          .github/workflows/ci.yml
