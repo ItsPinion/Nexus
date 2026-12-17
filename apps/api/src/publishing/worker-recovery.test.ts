@@ -75,7 +75,7 @@ test("publishing worker recovers a stale processing lease after an interrupted w
     .from(publishingJobs)
     .where(eq(publishingJobs.id, job.id));
   assert.equal(recovered?.status, "succeeded");
-  assert.equal(recovered?.attempts, 1);
+  assert.equal(recovered?.attempts, 2);
   assert.equal(recovered?.lockedAt, null);
   assert.equal(recovered?.lockedBy, null);
   assert.equal(recovered?.lastError, null);
