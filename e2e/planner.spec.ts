@@ -55,14 +55,22 @@ test("planner CRUD, mock account integration and analytics metrics", async ({
   await page
     .getByRole("link", { name: "Social accounts", exact: true })
     .click();
+  const existingDisconnect = page
+    .getByRole("button", { name: "Disconnect" })
+    .first();
+  if (await existingDisconnect.isVisible().catch(() => false)) {
+    await existingDisconnect.click();
+  }
   await page
-    .getByRole("button", { name: "Connect demo account" })
+    .locator("button:enabled")
+    .filter({ hasText: "Connect demo account" })
     .first()
     .click();
-  await expect(
-    page.getByRole("button", { name: "Fetch metrics" }),
-  ).toBeVisible();
-  await page.getByRole("button", { name: "Fetch metrics" }).click();
+  const fetchMetricsButton = page
+    .getByRole("button", { name: "Fetch metrics" })
+    .first();
+  await expect(fetchMetricsButton).toBeVisible();
+  await fetchMetricsButton.click();
   await expect(page.locator(".social-metrics").first()).toBeVisible();
 
   await page.getByRole("link", { name: "Analytics", exact: true }).click();

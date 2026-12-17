@@ -522,4 +522,13 @@ The UI was type-checked and production-built but not exercised through browser a
 - Reworked the chat test to use a dedicated limiter with an injected fixed clock, preserving the real production clock and 60-per-minute policy. Added `rate-limiter.test.ts` for 60 allowed attempts, 61st rejection and window reset.
 - Focused rerun of `chat.test.ts` and `rate-limiter.test.ts` against `nexus_preview`: **2/2 passed**, including 30 reconnect cycles and the 30-second socket keep-alive soak.
 - Deterministic rate-limiter unit test: passed. `git diff --check`: passed. Changed source formatting has been corrected and checked; generated Drizzle snapshots and package lock formatting are not covered by the focused source formatter command.
-- Final full workspace suite after the test-clock change: **43/43 API/database tests passed**, 0 failed, against Neon `nexus_preview`. The chat transport integration test completed its reconnect/keep-alive soak successfully. Clerk dashboard/browser E2E and Vercel Preview deployment verification remain pending.
+- Final full workspace suite after the test-clock change: **43/43 API/database tests passed**, 0 failed, against Neon `nexus_preview`. The chat transport integration test completed its reconnect/keep-alive soak successfully. Vercel Preview deployment verification remains pending.
+
+## 2026-12-17 — Authenticated Clerk browser E2E
+
+- Created two test-only identities in the Clerk development instance and verified both primary emails: `nexus-e2e-primary+clerk_test@example.com` and `nexus-e2e-secondary+clerk_test@example.com`. They are used only with the isolated Neon `nexus_preview` database.
+- Added `@clerk/testing` and project-based `clerkSetup()` Playwright setup. Authenticated tests now use Clerk's short-lived testing sign-in tokens, avoiding new-device verification timing. No passwords are needed by the E2E helper.
+- Workspace TypeScript type-check and focused Prettier checks: passed.
+- Chromium E2E coverage passed: Clerk sign-in/sign-up rendering; profile persistence, session restoration and logout; axe scans on authenticated and auth screens; direct/group chat send, read receipts and reload persistence; planner CRUD, demo social account connection and metrics; owner/other-user authorization boundaries; rejected untrusted origins and anonymous access; keyboard focus; and responsive checks across five viewport widths and five routes.
+- The consolidated Chromium run passed 9 of 10 cases. The remaining planner case was an overly broad Playwright locator after multiple demo accounts had been connected by earlier runs. The selector was made repeatable and the planner spec was rerun successfully (**2/2 including Clerk setup**). All current Chromium E2E cases have therefore passed across the final full-suite run and the targeted planner rerun; the consolidated suite was not rerun after this selector-only correction.
+- No Production database migration or Production deployment was performed.

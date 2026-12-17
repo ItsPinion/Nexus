@@ -24,7 +24,12 @@ export default defineConfig({
   },
   projects: [
     {
+      name: "setup",
+      testMatch: /global\.setup\.ts/,
+    },
+    {
       name: "chromium",
+      dependencies: ["setup"],
       use: {
         ...devices["Desktop Chrome"],
         ...(brave ? { launchOptions: { executablePath: brave } } : {}),
@@ -32,6 +37,7 @@ export default defineConfig({
     },
     {
       name: "firefox",
+      dependencies: ["setup"],
       use: { ...devices["Desktop Firefox"] },
     },
   ],

@@ -22,15 +22,16 @@ test("Clerk sign-in, profile persistence, session restoration and logout", async
   const accountId = await page.locator(".identity-fact code").textContent();
   expect(accountId).toMatch(/^[0-9a-f-]{36}$/i);
 
+  const updatedDisplayName = `Nexus Updated User ${Date.now()}`;
   await page
     .getByLabel("Display name", { exact: true })
-    .fill("Nexus Updated User");
+    .fill(updatedDisplayName);
   await page.getByRole("button", { name: "Save changes" }).click();
   await expect(page.getByText("Your profile has been updated.")).toBeVisible();
 
   await page.reload();
   await expect(
-    page.getByRole("heading", { name: "Nexus Updated User" }),
+    page.getByRole("heading", { name: updatedDisplayName }),
   ).toBeVisible();
 
   await page.getByRole("button", { name: "Sign out" }).click();
@@ -65,7 +66,9 @@ test("Clerk sign-in and sign-up components render on their dedicated routes", as
 
   await page.goto("/register");
   await expect(
-    page.getByRole("heading", { name: "Create your account" }),
+    page
+      .getByRole("region", { name: "Create account" })
+      .getByRole("heading", { name: "Create your account", level: 1 }),
   ).toBeVisible();
   await expect(
     page.locator(".nexus-clerk-panel .nexus-clerk-root"),

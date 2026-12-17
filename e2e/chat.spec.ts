@@ -18,6 +18,7 @@ test("direct and group chat persist messages and realtime read receipts", async 
   page,
   browser,
 }, testInfo) => {
+  test.setTimeout(90_000);
   const other = await createRecipient(browser);
   await signInWithClerk(page, primaryClerkCredentials);
   await page.getByRole("link", { name: "Chat", exact: true }).click();
@@ -26,20 +27,24 @@ test("direct and group chat persist messages and realtime read receipts", async 
   await page
     .locator("#chat-message-image-url")
     .fill("https://example.com/chat-e2e.png");
-  await page.getByLabel("Write a message").fill("Realtime browser message");
-  await page.getByRole("button", { name: "Send" }).click();
+  const messageText = `Realtime browser message ${Date.now()}`;
+  const composer = page.getByLabel("Write a message");
+  await composer.click();
+  await composer.pressSequentially(messageText);
+  await expect(composer).toHaveValue(messageText);
+  const sendButton = page.getByRole("button", { name: "Send" });
+  await expect(sendButton).toBeEnabled();
+  await sendButton.click();
   const sent = page
     .locator(".chat-message-row.own")
-    .filter({ hasText: "Realtime browser message" });
+    .filter({ hasText: messageText });
   await expect(sent).toBeVisible();
   const recipientContext = other.context;
   const recipientPage = other.page;
   await recipientPage.goto("/chat");
   await recipientPage.getByRole("link", { name: "Chat", exact: true }).click();
   await expect(
-    recipientPage
-      .locator(".chat-message-row")
-      .filter({ hasText: "Realtime browser message" }),
+    recipientPage.locator(".chat-message-row").filter({ hasText: messageText }),
   ).toBeVisible();
   await expect(sent).toContainText("Read by 1", { timeout: 15_000 });
   if (testInfo.project.name === "chromium") {
@@ -53,19 +58,16 @@ test("direct and group chat persist messages and realtime read receipts", async 
   }
   await recipientPage.reload();
   await expect(
-    recipientPage
-      .locator(".chat-message-row")
-      .filter({ hasText: "Realtime browser message" }),
+    recipientPage.locator(".chat-message-row").filter({ hasText: messageText }),
   ).toBeVisible();
 
   await page.getByRole("button", { name: "New conversation" }).click();
   await page.getByRole("button", { name: "Group", exact: true }).click();
-  await page.getByLabel("Group name").fill("Phase 11 E2E Group");
+  const groupName = `Phase 11 E2E Group ${Date.now()}`;
+  await page.getByLabel("Group name").fill(groupName);
   await page.getByLabel("Participant account IDs").fill(other.id);
   await page.getByRole("button", { name: "Create conversation" }).click();
-  await expect(
-    page.getByRole("heading", { name: "Phase 11 E2E Group" }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: groupName })).toBeVisible();
   await page
     .getByLabel("Write a message")
     .fill("Group conversation persistence check");

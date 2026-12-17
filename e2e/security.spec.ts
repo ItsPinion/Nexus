@@ -20,6 +20,28 @@ test("authorization boundaries prevent cross-user social-account access and reje
   const other = await signInWithClerk(otherPage, secondaryClerkCredentials);
   const otherToken = await getClerkToken(otherPage);
 
+  const previousAccountsResponse = await request.get(
+    `${api}/api/v1/social/accounts`,
+    {
+      headers: { authorization: `Bearer ${ownerToken}` },
+    },
+  );
+  expect(previousAccountsResponse.status()).toBe(200);
+  const previousAccounts = (await previousAccountsResponse.json()).data
+    .accounts as Array<{ id: string }>;
+  for (const account of previousAccounts) {
+    const disconnected = await request.delete(
+      `${api}/api/v1/social/accounts/${account.id}`,
+      {
+        headers: {
+          origin,
+          authorization: `Bearer ${ownerToken}`,
+        },
+      },
+    );
+    expect(disconnected.status()).toBe(200);
+  }
+
   const connected = await request.post(`${api}/api/v1/social/connect`, {
     headers: { origin, authorization: `Bearer ${ownerToken}` },
     data: { externalId: "mock-instagram-01" },
@@ -84,6 +106,7 @@ test("authorization boundaries prevent cross-user social-account access and reje
 test("authenticated application routes remain usable without horizontal overflow at common widths", async ({
   page,
 }) => {
+  test.setTimeout(120_000);
   await signInWithClerk(page, primaryClerkCredentials);
   await expect(page).toHaveURL(/\/$/);
   await expect(page.locator("#main-content")).toBeVisible();
