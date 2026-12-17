@@ -416,13 +416,13 @@ This is the execution plan for the project. Follow phases in order unless a depe
 - [x] Add an API container image and one-shot publishing-worker entry point; build the Docker image, smoke-test API liveness, and run the worker against a disposable PostgreSQL database.
 - [x] Prepare Drizzle runtime/migration configuration for Neon pooled and direct connection URLs; add environment validation and tests.
 - [x] Create the Neon project and securely configure local pooled runtime and direct migration connection strings; apply all 10 Drizzle migrations and verify the live API database readiness.
-- [ ] Select and provision the API and scheduled-worker compute host; activate Azure only if Azure Container Apps is selected.
-- [ ] Claim a custom domain if required by the selected frontend/API authentication topology.
-- [ ] Configure production environment variables and secrets securely.
-- [ ] Deploy frontend, API, database, and worker components as applicable.
-- [ ] Configure HTTPS, allowed origins, database backups, and operational logging.
-- [ ] Verify migrations and deployment rollback/recovery procedure.
-- [ ] Run smoke and end-to-end tests against the deployed environment.
+- [x] Select Vercel Functions for the API/Socket.IO runtime and GitHub Actions as the scheduled worker trigger; no separate Azure/container host is required for the current topology.
+- [x] Confirm the assigned Vercel production domains are sufficient for the current frontend/API authentication topology; a custom domain is optional.
+- [x] Configure production database/runtime/CORS and matching Vercel/GitHub worker secrets; configure Resend credentials and a verified sender separately before enabling production email.
+- [x] Deploy frontend, API, Neon database configuration, Socket.IO function and scheduled worker trigger.
+- [x] Verify HTTPS, frontend/API allowed-origin routing and operational logs.
+- [ ] Define durable database backups and retention, then rehearse restore and Vercel rollback.
+- [x] Verify production liveness/readiness and API proxy routing; [ ] complete authenticated browser E2E on the deployed domains.
 - [ ] Prepare README setup instructions and user/developer handover notes.
 - [ ] Capture final screenshots and demonstrations in the evidence register.
 - [ ] Update all requirement, feature, development, test, and decision records.
