@@ -10,12 +10,17 @@ const route = (options: Parameters<typeof createWorkerRoutes>[0] = {}) =>
     ...options,
   });
 
-test("publishing worker route rejects requests when no secret is configured", async () => {
-  const response = await createWorkerRoutes({
+test("publishing worker route rejects requests when no sufficiently strong secret is configured", async () => {
+  const missing = await createWorkerRoutes({
+    processJobs: async () => 1,
+  }).request("/publishing", { method: "POST" });
+  const weak = await createWorkerRoutes({
+    secret: "too-short",
     processJobs: async () => 1,
   }).request("/publishing", { method: "POST" });
 
-  assert.equal(response.status, 503);
+  assert.equal(missing.status, 503);
+  assert.equal(weak.status, 503);
 });
 
 test("publishing worker route rejects missing and invalid bearer tokens", async () => {
