@@ -153,8 +153,7 @@ export async function processOnePublishingJob(
         ? error.message.slice(0, 80)
         : "MOCK_PROVIDER_FAILURE";
     const finalAttempt = attempt >= maxAttempts;
-    const retryDelayMs =
-      RETRY_BASE_MS * 2 ** Math.max(0, attempt - 1);
+    const retryDelayMs = RETRY_BASE_MS * 2 ** Math.max(0, attempt - 1);
     const failedAt = new Date().toISOString();
     const nextRunAt = new Date(Date.now() + retryDelayMs).toISOString();
 
