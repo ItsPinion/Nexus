@@ -50,11 +50,18 @@ test("publishing worker recovers a stale processing lease after an interrupted w
     .returning();
   assert.ok(job);
 
+  await db.insert(publishingAttempts).values({
+    jobId: job.id,
+    attemptNumber: 1,
+    result: "processing",
+    startedAt: new Date(now.getTime() - 6 * 60_000),
+  });
+
   await db
     .update(publishingJobs)
     .set({
       status: "processing",
-      attempts: 0,
+      attempts: 1,
       lockedAt: new Date(now.getTime() - 6 * 60_000),
       lockedBy: "worker-that-crashed",
       nextRunAt: new Date(now.getTime() - 10_000),
@@ -77,8 +84,18 @@ test("publishing worker recovers a stale processing lease after an interrupted w
     .select()
     .from(publishingAttempts)
     .where(eq(publishingAttempts.jobId, job.id));
-  assert.equal(attempts.length, 1);
-  assert.equal(attempts[0]?.result, "succeeded");
+  assert.equal(attempts.length, 2);
+  const interruptedAttempt = attempts.find(
+    (attempt) => attempt.attemptNumber === 1,
+  );
+  const successfulAttempt = attempts.find(
+    (attempt) => attempt.attemptNumber === 2,
+  );
+  assert.equal(interruptedAttempt?.result, "failed");
+  assert.equal(interruptedAttempt?.safeError, "WORKER_INTERRUPTED");
+  assert.ok(interruptedAttempt?.finishedAt);
+  assert.equal(successfulAttempt?.result, "succeeded");
+  assert.ok(successfulAttempt?.finishedAt);
 });
 
 after(async () => {
