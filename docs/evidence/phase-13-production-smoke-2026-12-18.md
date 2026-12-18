@@ -2,7 +2,7 @@
 
 **Date:** 18 December 2026  
 **Source commit:** 5394fdab34755ea358eeda00c47ddff363489606 on main  
-**Scope:** Read-only production checks, configuration inventory, Neon recovery posture and the controlled web HTTP-base correction. No production database data was changed.
+**Scope:** Initial read-only production checks and configuration inventory, followed by controlled authenticated E2E verification. Three synthetic test identities, one direct conversation, one mock social account, one synthetic post and one publishing job were created in Production; those test fixtures remain pending explicit cleanup authorisation. No schema migration or live social-provider call was performed.
 
 ## Production deployment and HTTP checks
 
@@ -24,7 +24,7 @@ The Public Suffix List version dated 17 December 2026 contains vercel.app in its
 
 The Production environment variable VITE_API_URL was changed to an empty value on 18 December 2026. The existing Vercel web rewrite under apps/web/vercel.json sends /api/* to the API project. VITE_SOCKET_URL remains set to the API domain for Socket.IO. The web project was redeployed from the same main commit. Deployment dpl_6pEE4V4FsErUHqqtiqzUPHGLEBkg reached READY and Vercel assigned the production alias nexus-web-green.vercel.app. Post-redeploy HTTP checks returned 200 for web / and /login, and 200 for API /health and /health/ready (database ok).
 
-A Chromium browser check then fetched /api/v1/users/me with credentials included from the live login page. The request URL remained https://nexus-web-green.vercel.app/api/v1/users/me, returned the expected unauthenticated HTTP 401 JSON, and produced zero page errors. This confirms same-origin proxy routing after the redeployment. It does not prove a logged-in cookie lifecycle: dedicated registration/login/refresh/logout and chat E2E remain open.
+A Chromium browser check first confirmed same-origin proxy routing. A follow-up authenticated Production E2E completed on 18 December 2026: **34/34 checks passed** across two isolated accounts. Both registered and logged in through the UI; the refresh cookie was HttpOnly, scoped to /api/v1/auth and SameSite=Lax; refresh rotation issued a new cookie; authenticated profiles returned HTTP 200; direct chat and Socket.IO joins succeeded; a message was persisted and delivered to the second account; the member socket disconnected, reconnected and rejoined; a post-reconnect message was delivered; history contained both messages; logout revoked both sessions; refresh after logout returned HTTP 401; the protected route redirected to /login; and there were zero browser JavaScript errors.
 
 ## Neon database state
 
@@ -45,7 +45,7 @@ An attempt to enable branch protection returned HTTP 422 because the current Neo
 
 - Vercel API Production environment inventory does not contain RESEND_API_KEY or MAIL_FROM.
 - Resend domain inventory returned one failed domain associated with a different project. There is no verified Nexus sender domain available; it was not reused.
-- The scheduled worker's latest recorded successful endpoint invocation on 17 December returned processed: 0. Endpoint authentication/endpoint wiring is demonstrated; due-job processing and the persisted attempt record are not yet demonstrated.
+- GitHub Actions scheduled workflow run #18 (18 December 2026, 15:22:43 UTC) failed: the publishing endpoint returned HTTP 401 on all three curl retries. A controlled request using the current Vercel Production WORKER_SECRET returned HTTP 200 with processed: 1 at 15:55:02 UTC. Neon then showed the synthetic job as succeeded with attempts=1 and one publishing_attempts row whose result was succeeded. This proves the worker handler, mock job processing and attempt persistence. It also shows GitHub Actions NEXUS_WORKER_SECRET does not match the deployed API secret; scheduled automation remains blocked until the two values are synchronised. The E2E provider capability response reported liveApi=false and publishing=false; no live provider was contacted.
 
 ## Clerk migration boundary
 
@@ -59,9 +59,8 @@ The API runtime-error summary included four 300-second /api/socket-io timeout en
 
 ## Release gates left open
 
-1. Confirm the fresh web Production deployment is READY and the production alias resolves to it.
-2. Re-run live HTTP checks and complete authenticated browser E2E for cookie-backed sessions and Socket.IO.
-3. Select and fund/approve a durable backup approach, then test restore and Vercel rollback.
-4. Configure and test a verified Nexus Resend sender.
-5. Process a controlled due mock publishing job and inspect its attempt history.
-6. Capture final demo evidence and complete the official internship report.
+1. Select and approve a durable backup approach, then test restore and Vercel rollback separately.
+2. Synchronise GitHub Actions NEXUS_WORKER_SECRET with Vercel API Production WORKER_SECRET and verify a scheduled/manual workflow run succeeds.
+3. Configure and test a verified Nexus Resend sender.
+4. Capture final demo evidence and complete the official internship report.
+5. Approve cleanup of the three synthetic E2E test identities and their related test-only records still present in Production.
