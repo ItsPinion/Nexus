@@ -2,7 +2,7 @@
 
 **Updated:** 18 December 2026  
 **Production code baseline:** main at 5394fdab34755ea358eeda00c47ddff363489606  
-**Status:** Core web/API/database deployment is live. This runbook records the verified topology and outstanding operational gates. It does not claim that production disaster recovery or authenticated browser acceptance has passed.
+**Status:** Core web/API/database deployment is live. Authenticated Production browser E2E has passed 34/34 checks. Durable disaster recovery and the GitHub Actions worker credential mismatch remain release gates.
 
 ## 1. Production topology
 
@@ -91,15 +91,14 @@ Vercel code rollback does not roll back PostgreSQL schema or data. Use expand/co
 
 ## 6. Publishing worker
 
-The GitHub Actions workflow invokes the internal publishing endpoint every five minutes and can also be run manually. The Vercel Production WORKER_SECRET and GitHub Actions NEXUS_WORKER_SECRET are configured to match. The 17 December run returned success with processed: 0; it did not publish a due post.
+The GitHub Actions workflow is configured for a five-minute schedule. Its latest observed run (#18, 18 December 2026 at 15:22:43 UTC) failed because the internal endpoint returned HTTP 401 on all three retries. A controlled request made with the Vercel API Production WORKER_SECRET returned HTTP 200 with processed: 1 at 15:55:02 UTC. Neon confirmed that the synthetic job reached succeeded with attempts=1 and one successful publishing_attempts record. The API worker is functional, but the GitHub Actions NEXUS_WORKER_SECRET does not match the Vercel Production WORKER_SECRET. Update the repository secret in GitHub Settings → Secrets and variables → Actions to exactly match the Vercel API Production value; do not print either value in logs or commit it.
 
-To close the gate:
+The Production E2E used an isolated mock social account. The provider explicitly reported liveApi=false and publishing=false; no real social network was contacted. To close the remaining worker gate:
 
-1. Use an isolated test identity and a mock social account.
-2. Create a mock post and a due publishing job using the supported API/UI flow.
-3. Trigger the scheduled workflow once.
-4. Verify the job reaches the expected terminal state and publishing_attempts contains the attempt outcome.
-5. Confirm no real social network is contacted; live provider OAuth and publishing remain outside this release scope.
+1. Synchronise GitHub Actions NEXUS_WORKER_SECRET with Vercel API Production WORKER_SECRET.
+2. Trigger or wait for one workflow run and confirm the endpoint returns success rather than 401.
+3. Confirm a controlled due mock job reaches its expected terminal state and publishing_attempts contains the attempt outcome.
+4. Keep live provider OAuth and real publishing outside this release scope.
 
 Do not create a due job using a real user's content or send content to a live provider as a smoke test.
 
@@ -123,10 +122,12 @@ Hobby runtime-log retention is limited; an attempted query beyond the available 
 
 ## 9. Remaining handover items
 
-- [ ] Authenticated Production browser E2E (registration/login, refresh cookie, logout, chat and Socket.IO reconnect).
+- [x] Authenticated Production browser E2E: registration/login, HttpOnly refresh cookie, rotation, logout revocation, chat, persisted message history and Socket.IO reconnect.
+- [ ] Synchronise GitHub Actions NEXUS_WORKER_SECRET with Vercel API Production WORKER_SECRET and verify a scheduled/manual workflow run.
 - [ ] Verify and retain a durable backup policy; rehearse restore and Vercel rollback separately.
 - [ ] Obtain a verified Nexus Resend sender and test password-reset delivery.
-- [ ] Demonstrate a due mock publishing job with a persisted attempt record.
+- [x] Process a controlled due mock publishing job and verify its persisted successful attempt record through the authenticated worker endpoint.
+- [ ] Approve cleanup of the three synthetic E2E test identities and associated test-only production records.
 - [ ] Capture a production walkthrough and sanitized screenshots.
 - [ ] Complete README setup/user/developer handover notes.
 - [ ] Obtain the department's official internship report template, formatting rules and deadline; complete and proofread the report against evidence and approved internship records.
