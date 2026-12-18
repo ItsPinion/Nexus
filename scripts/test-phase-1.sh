@@ -127,12 +127,12 @@ check_contains "$DOCS/api-contract.md" "Idempotency" "Idempotency/concurrency po
 
 # Realtime event contract.
 for event in \
-  "conversation:join" "message:send" "message:read" "typing:start" "typing:stop" "presence:subscribe" \
-  "message:new" "message:receipt" "conversation:typing" "presence:changed" "notification:new"; do
+  "conversation:join" "message:send" "messages:delivered" "message:read" "typing:start" "typing:stop" \
+  "message:new" "message:receipt" "presence:sync" "presence:changed" "conversation:typing" "conversation:unread"; do
   check_contains "$DOCS/socket-contract.md" "$event" "Socket.IO event documented: $event"
 done
 check_contains "$DOCS/socket-contract.md" "Connection and authentication" "Socket handshake authentication is specified"
-check_contains "$DOCS/socket-contract.md" "Persist-before-ack" "Messages must persist before success acknowledgement"
+check_contains "$DOCS/socket-contract.md" "The sender is acknowledged only after commit" "Messages must persist before success acknowledgement"
 check_contains "$DOCS/socket-contract.md" "Authorize every event independently" "Every socket event requires server-side authorization"
 
 # Data model and ERD coverage.
@@ -142,7 +142,7 @@ for entity in USERS SESSIONS SOCIAL_ACCOUNTS METRIC_SNAPSHOTS POSTS POST_TARGETS
 done
 check_contains "$DOCS/data-model.md" "Unique message idempotency key" "Message deduplication constraint is documented"
 check_contains "$DOCS/data-model.md" "Deletion/retention" "Deletion/retention concerns are documented"
-check_contains "$DOCS/data-model.md" "Do not implement this ERD as a migration" "Conceptual model is not misrepresented as an implemented schema"
+check_contains "$DOCS/data-model.md" "Conceptual full model" "Conceptual model is not misrepresented as an implemented schema"
 
 # Use cases, risks and documentary integrity.
 check_contains "$DOCS/architecture.mmd" "flowchart LR" "Architecture diagram source exists"
