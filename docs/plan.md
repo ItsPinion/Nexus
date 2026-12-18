@@ -1,3 +1,5 @@
+[Reading 472 lines from start (total: 472 lines, 0 remaining)]
+
 # Nexus — Phase-by-Phase Development Plan
 
 **Plan version:** 1.0  
@@ -470,3 +472,5 @@ This is the execution plan for the project. Follow phases in order unless a depe
 ## Current next step
 
 **Phase 13 is in progress.** Vercel hosts the frontend and API/Socket.IO functions, and Neon provides PostgreSQL. Production authenticated browser E2E passed 34/34 checks. A controlled mock publishing job reached succeeded and its attempt was persisted, but GitHub Actions worker run #18 returned HTTP 401 because its NEXUS_WORKER_SECRET does not match Vercel API Production WORKER_SECRET. Remaining release work is secret synchronisation and scheduled-worker re-verification, durable backup/restore plus Vercel rollback rehearsal, Resend sender verification, final demo evidence, and the academic report. Phase 1 remains in progress pending department/project-head approvals and remaining design inputs; implementation defaults remain provisional developer working decisions, not external stakeholder sign-off. Phase 9 — Content management and calendar — is complete. Phase 10 — Scheduling and publishing workflow — is complete. Phase 11 — Integration consolidation — is complete (8/8 browser E2E checks passed across Chromium and Firefox; password recovery verified; screenshots captured; mock-only social-provider release scope recorded). Phase 7 uses deterministic mock providers; live OAuth and platform access are deferred for this release and are not needed for password recovery. Keep D-11 deployment verification and D-12 retention visible.
+
+[executed on device: prottoy-pc (e2d79a0a-6a9d-46e8-bde9-bb02e51fa3f3)]
