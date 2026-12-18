@@ -111,6 +111,9 @@ The Phase 12 E2E runner uses the same disposable PostgreSQL/browser infrastructu
 - Neon PostgreSQL 17 is provisioned in Singapore. All 11 committed Drizzle migrations are applied; the database contains 12 application tables plus the Drizzle migration journal. No connection strings or credentials are recorded here.
 - Production checks recorded in the deployment report include frontend routes, API `/health`, Neon-backed `/health/ready`, same-origin API proxy routing, and a Socket.IO handshake reaching authentication middleware. Invalid tokens are rejected.
 - The 17 December scheduled worker invocation reached the authenticated publishing endpoint and returned HTTP success with `processed: 0`. This verifies invocation/secret wiring only; a due mock post has not yet been demonstrated as published.
+- 18 December cookie-routing correction: Production VITE_API_URL was blanked and the web deployment was redeployed. A post-deploy browser check confirmed that an unauthenticated API request uses the same-origin web URL and returns the expected HTTP 401 with no page errors. Authenticated cookie lifecycle E2E remains open. See the [18 December production smoke evidence](phase-13-production-smoke-2026-12-18.md).
+- Current recovery posture: Neon Free has six-hour PITR, no retained manual snapshot or scheduled snapshot, and does not permit protected branches. The 11 December restore test used temporary artifacts that expired on 12 December.
+- See the [operations runbook](../phase-13/operations-runbook.md) for release, authentication, backup, worker and email procedures.
 - Remaining release gates are authenticated production-browser E2E, verified Resend sender/password-reset delivery, a safe due-job processing demonstration, durable backup retention and restore/Vercel rollback rehearsal, final demo evidence and the internship report.
 
 ### Neon database verification
@@ -120,9 +123,8 @@ The Phase 12 E2E runner uses the same disposable PostgreSQL/browser infrastructu
 - Runtime API readiness returned HTTP 200 with database status `ok`.
 - See [Neon setup](../phase-13/neon-setup.md) and [deployment architecture](../phase-13/deployment-architecture.md). Secret connection strings are intentionally not archived.
 
-
 ## Phase 1 — Requirements and design validation (18 December 2026)
 
-| Evidence ID | Item | Date | Location | What it proves |
-|---|---|---|---|---|
-| E-046 | Phase 1 technical reconciliation and CI validation | 2026-12-18 | `phase-1-ci-validation-2026-12-18.md` | 153/153 design-artifact checks passed; database migrations, workspace type-check, production build, API/database integration tests, focused formatting and secret scan passed. Formal stakeholder approval remains pending. |
+| Evidence ID | Item                                               | Date       | Location                              | What it proves                                                                                                                                                                                                              |
+| ----------- | -------------------------------------------------- | ---------- | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| E-046       | Phase 1 technical reconciliation and CI validation | 2026-12-18 | `phase-1-ci-validation-2026-12-18.md` | 153/153 design-artifact checks passed; database migrations, workspace type-check, production build, API/database integration tests, focused formatting and secret scan passed. Formal stakeholder approval remains pending. |

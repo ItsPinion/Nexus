@@ -1,7 +1,7 @@
 # Phase 13 — Deployment architecture and current status
 
-**Updated:** 17 December 2026
-**Status:** Core application deployed and live-verified on Vercel (11 December 2026). Neon, HTTP API, frontend proxy, Hono routing and Socket.IO routing are operational. Matching publishing-worker secrets are configured and the scheduled GitHub Actions endpoint call was verified on 17 December 2026; the run processed zero jobs because none were due. Production email, authenticated browser E2E, durable backup/restore and rollback rehearsal, and final release evidence remain open.
+**Updated:** 18 December 2026
+**Status:** Core application is deployed and live-verified on Vercel. The 18 December audit verified web routes, API liveness/readiness, the unauthenticated same-origin proxy response, CORS preflight, and the live Neon table/migration inventory. Production HTTP routing was corrected to use the same-origin proxy because the Vercel web/API domains are separate sites and the refresh cookie is SameSite=Lax. Authenticated cookie-flow verification, durable backup/restore, email, due-job publishing proof, rollback rehearsal and handover remain open. See [production smoke evidence](../evidence/phase-13-production-smoke-2026-12-18.md) and [operations runbook](operations-runbook.md).
 
 ## Vercel frontend project
 
@@ -9,12 +9,12 @@
 - Git source: ItsPinion/Nexus, production branch main.
 - Root directory: apps/web; Vite; Node.js 22.x.
 - Monorepo source access is enabled.
-- Production deployment: READY at commit `9ace531` (`dpl_9UnRT9hwrGfzbbRb1AMCPrDhSULU`).
+- Production deployment after the HTTP-base correction: READY from main commit 5394fda (deployment dpl_6pEE4V4FsErUHqqtiqzUPHGLEBkg; production alias nexus-web-green.vercel.app).
 - Verified domain: https://nexus-web-green.vercel.app. Production `/` and `/login` both return HTTP 200.
 - apps/web/vercel.json proxies `/api/*` to the API project and rewrites other client-side routes to `/index.html`; the `/api/v1/users/me` proxy was verified to reach Hono and return the expected unauthenticated HTTP 401.
 - VITE_SOCKET_URL points to the API domain for the dedicated Socket.IO function.
 - Preview deployments require SSO; production is public and uses Nexus authentication.
-- VITE_API_URL is intentionally unset because HTTP requests use the same-origin `/api` proxy.
+- Production VITE_API_URL is blank so HTTP calls use the same-origin /api rewrite to the backend. Preview builds may set it to their paired preview API hostname.
 
 ## Vercel API project
 
@@ -22,7 +22,7 @@
 - Root directory: apps/api, with monorepo source files outside the root enabled.
 - Framework: Hono; Node.js 22.x.
 - Verified domain: https://nexus-api-vert.vercel.app.
-- Production deployment: READY at commit `9ace531` (`dpl_CbqSNSJpZG8wAtqLzUKpycstBB4Q`).
+- Production deployment at the 18 December audit: READY from main commit 5394fda.
 - Verified domain: https://nexus-api-vert.vercel.app. `/health` and `/health/ready` return HTTP 200; readiness confirms `database: ok`.
 - `server.ts` exports the Hono app. `api/socket-io.ts` exports the separate Socket.IO function at `/api/socket-io`.
 - Production environment: `DATABASE_URL` (Neon pooled `nexus_app` runtime endpoint), `DATABASE_URL_DIRECT` (direct `nexus_app` endpoint for LISTEN/NOTIFY), and `WEB_ORIGIN` (exact frontend domain).
@@ -83,12 +83,12 @@ Drizzle documents Postgres.js as a supported driver for serverful Node.js applic
 - **Runtime role:** nexus_app, scoped to read/write on the nexus database's public schema.
 - **Migration/owner role:** nexus_owner, used only by the Drizzle migration environment.
 - **Compute:** minimum 0.25 CU, maximum 1 CU. The Free account enforces its default scale-to-zero suspend policy.
-- **History retention:** 6 hours on this plan.
+- **History retention:** 6 hours (21,600 seconds) on the current Free plan.
 - **Migrations:** all 11 committed Drizzle migrations applied successfully, including 0010_socket_io_attachments.
 - **Schema:** 12 application tables plus drizzle.__drizzle_migrations.
 - **Local secrets:** apps/api/.env.neon and packages/db/.env.neon, both ignored by Git and created with mode 0600. The API file uses pooled and direct endpoint URLs for nexus_app; the DB migration file uses the direct nexus_owner URL for Drizzle migrations. Connection strings are intentionally not recorded in documentation.
 
-The API was started locally with DOTENV_CONFIG_PATH=.env.neon and both /health and /health/ready returned HTTP 200; readiness confirmed database connectivity through the runtime role. The additional Socket.IO attachment migration was subsequently applied to Neon.
+The API was started locally with DOTENV_CONFIG_PATH=.env.neon and both /health and /health/ready returned HTTP 200; readiness confirmed database connectivity through the runtime role. The live Neon catalog was rechecked on 18 December: all 11 migration records and 12 public application tables remain present. The branch currently has no retained manual snapshots or scheduled snapshots. The 11 December test snapshot and temporary restore branch expired on 12 December. The Neon Free plan does not support branch protection; an attempted update returned HTTP 422. Durable recovery is an open release gate.
 
 See [Neon project setup](neon-setup.md) for the reproducible setup sequence. Do not create another project or rotate the credentials unless required.
 
@@ -108,7 +108,7 @@ This architecture removes the requirement to provision a separate Azure/containe
 
 ## Domain and cookie topology
 
-The current HTTP API path is same-origin: the browser calls `https://nexus-web-green.vercel.app/api/*` and Vercel rewrites those requests to the API project. This avoids cross-origin refresh-cookie requests. The refresh cookie remains HttpOnly, Secure in production and SameSite=Lax. The trusted-origin refresh route was checked against production and returned `INVALID_SESSION` when no cookie was supplied; a full browser registration/login/refresh/logout cookie lifecycle test with a real test account remains open.
+The intended HTTP API path is same-origin: the browser calls https://nexus-web-green.vercel.app/api/* and Vercel rewrites those requests to the API project. The audit found Production VITE_API_URL set to the distinct API hostname, which bypassed that rewrite. The Public Suffix List lists vercel.app as a private suffix, so the web/API hosts are separate sites; the legacy refresh cookie is SameSite=Lax and is not sent on cross-site fetch requests. The Production variable was blanked and the web app redeployed on 18 December. A full browser registration/login/refresh/logout cookie lifecycle test with a real test account remains required. See the smoke audit at ../evidence/phase-13-production-smoke-2026-12-18.md.
 
 Socket.IO connects directly to https://nexus-api-vert.vercel.app using the access token in the Socket.IO handshake, the explicit /api/socket-io path and an exact WEB_ORIGIN CORS allowlist. No refresh cookie is sent over the WebSocket connection.
 
@@ -119,7 +119,7 @@ The current verified Vercel domains are the active production domains. A custom 
 ### Frontend — Vercel
 
 - VITE_SOCKET_URL: https://nexus-api-vert.vercel.app.
-- VITE_API_URL is intentionally unset; HTTP calls use the same-origin /api rewrite to the backend.
+- VITE_API_URL must be blank in Production so HTTP calls use the same-origin /api rewrite to the backend. Preview builds may set it to their paired preview API hostname.
 - No database URL, database password or migration URL belongs in the frontend environment.
 - Verify both the external Socket.IO connection and same-origin HTTP proxy in the deployed browser.
 
@@ -158,10 +158,10 @@ Use /health (not /health/ready) for frequent liveness probes so they do not cont
 ## Current blockers and operational follow-up
 
 - **Scheduled publishing endpoint is enabled and authenticated.** Matching Vercel `WORKER_SECRET` and GitHub Actions `NEXUS_WORKER_SECRET` values are configured. The 17 December scheduled run successfully called `POST /internal/publishing` and returned `processed: 0`, because no jobs were due. Still create a safe due mock job and verify that a scheduled invocation processes it, including the persisted attempt history.
-- **Password-reset email is not enabled yet.** Configure `RESEND_API_KEY` and `MAIL_FROM` in the Vercel API Production environment. `MAIL_FROM` must use a sender/domain verified in Resend. Redeploy and test a password-reset email after configuration.
+- **Password-reset email is not enabled.** Production API environment inventory contains neither RESEND_API_KEY nor MAIL_FROM, and the connected Resend account has no verified Nexus sender domain. Configure both only after a project-controlled sender is verified, then redeploy and test the full reset flow.
 - **Authenticated browser verification remains open.** Use a dedicated test account to verify registration/login, refresh-cookie rotation, logout, chat WebSocket reconnect and message delivery. The unauthenticated HTTP route, same-origin proxy, health/readiness and Socket.IO auth rejection have already been verified against production.
-- **Snapshot restore smoke test completed (11 December 2026).** Created a manual snapshot of production `main` and restored it to an isolated, expiring branch. The restored branch reached `ready` with `restore_status: restored`; its 12 application tables and Drizzle migration journal matched the production table inventory. Production `main` was not replaced or modified. The temporary snapshot and test branch expire on 12 December 2026.
-- **Backup policy and rollback rehearsal remain open.** Define a durable backup/retention strategy, rehearse recovery from the selected operational backup, record observed recovery time, and validate the Vercel rollback procedure. The successful isolated snapshot test is not by itself a complete disaster-recovery plan; the current Neon plan has a short history window.
+- **Historical snapshot restore test (11 December 2026).** A manual snapshot was restored to an isolated temporary branch, which reached ready and had the expected table inventory. The snapshot and temporary branch expired on 12 December. The 18 December audit found no currently retained manual snapshot or scheduled backup.
+- **Backup policy and rollback rehearsal remain open.** Neon Free provides only a six-hour history window, one manual snapshot limit, no scheduled snapshots, and no branch protection. No current snapshot is retained. Choose a paid Neon tier or an encrypted off-site backup system, then rehearse restore into a separate database/branch, record recovery time, and validate Vercel rollback separately. The historical snapshot exercise is not an active recovery mechanism.
 - **Final release evidence remains open.** Capture production demo evidence and finish the internship report after the authenticated browser and worker/email checks are complete.
 
 GitHub Actions Secret Scan passed after the December 17 worker changes. A CI workflow now verifies migrations, workspace type-check/build, API/database tests and formatting on pushes and pull requests.
@@ -170,7 +170,7 @@ GitHub Actions Secret Scan passed after the December 17 worker changes. A CI wor
 
 - [x] Create the Neon project and configure pooled runtime/direct adapter connections.
 - [x] Apply all 11 Drizzle migrations, including the Socket.IO adapter attachment table.
-- [x] Configure both Vercel projects, monorepo roots, production domains and environment variables required for API/web connectivity.
+- [x] Configure both Vercel projects, monorepo roots, production domains and environment variables required for API/web connectivity. On 18 December, blanked the Production web VITE_API_URL so same-origin HTTP proxying is selected; post-deploy authenticated cookie E2E remains open.
 - [x] Fix Vercel serverless workspace package bundling and publish compiled DB/shared packages.
 - [x] Fix Vercel `/api/v1/*` routing so requests reach Hono rather than the reserved function-file 404 handler.
 - [x] Align the Socket.IO server and frontend client to the deployed `/api/socket-io` function route.
@@ -183,6 +183,6 @@ GitHub Actions Secret Scan passed after the December 17 worker changes. A CI wor
 - [ ] Create a safe due mock publishing job and verify that a scheduled invocation processes it and records its attempt history.
 - [ ] Configure a verified Resend sender (`RESEND_API_KEY` and `MAIL_FROM`) and test password-reset delivery.
 - [ ] Perform authenticated browser E2E for registration/login, refresh-cookie rotation/logout, and a real chat/WebSocket session.
-- [x] Create a production snapshot and restore it into an isolated Neon branch; confirm all 12 application tables and the Drizzle journal are present without modifying production `main`.
-- [ ] Define durable backup retention and complete the documented recovery plus Vercel rollback rehearsal.
+- [x] Historical isolated snapshot/restore smoke completed on 11 December; the temporary artifacts expired on 12 December. This is historical test evidence only, not a current retained backup.
+- [ ] Define durable backup retention and complete the documented recovery plus Vercel rollback rehearsal. The Free plan's six-hour PITR/no-schedule/no-branch-protection constraints are recorded in the 18 December audit.
 - [ ] Capture final production demo evidence and complete the internship report.

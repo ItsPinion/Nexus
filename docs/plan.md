@@ -19,22 +19,22 @@ This is the execution plan for the project. Follow phases in order unless a depe
 
 ## Phase overview
 
-| Phase | Name                                            | Current status                                                                                                                 | Main output                                                             |
-| ----- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------- |
-| 0     | Project foundation and documentation            | Complete — 20/20 automated checks passed                                                                                       | Reproducible monorepo and project record                                |
-| 1     | Requirements and design finalization            | In progress — 153/153 design checks passed in CI on 18 Dec; formal approvals/report inputs pending                              | Approved scope, acceptance criteria, architecture and data-flow designs |
-| 2     | Development environment and database foundation | Complete — 20/20 verification gates and 19/19 automated tests passed                                                           | Working PostgreSQL environment, migrations and backend configuration    |
-| 3     | Authentication and user management              | Complete — 20 verification gates and 30 automated tests passed                                                                 | Secure registration, login, sessions, profiles and Socket.IO identity   |
-| 4     | Frontend application shell                      | Complete — 28/28 checks passed                                                                                                 | Navigable, consistent application interface                             |
-| 5     | Core real-time chat                             | Complete — 31/31 API/database integration tests; isolated migration and builds passed                                          | Persistent one-to-one and group messaging                               |
-| 6     | Chat collaboration and security                 | Complete — 13/13 gates and 31/31 automated tests passed                                                                        | Presence, typing, persisted receipts, unread state and security model   |
-| 7     | Social provider integration foundation          | Complete — 13 gates, 34 tests passed (mock provider)                                                                           | Provider abstraction, mock provider and account connection foundation   |
-| 8     | Social analytics dashboard                      | Complete — 23/23 gates, 34/34 tests passed                                                                                     | Normalized metrics, charts and analytics views                          |
-| 9     | Content management and calendar                 | Complete — posts with optional external image URLs                                                                             | Drafts, post records and calendar UI                                    |
-| 10    | Scheduling and publishing workflow              | Complete — mock publishing queue verified                                                                                      | Reliable scheduled jobs and mock publishing flow                        |
-| 11    | Integration consolidation                       | Complete — 8/8 browser tests passed across Chromium and Firefox; password recovery verified; mock-only provider scope recorded | Cross-module verification, release-scope decision and evidence archive  |
-| 12    | Integration testing and quality hardening       | Complete — 18/18 browser tests; 40 API tests; reconnect/soak, axe, Gitleaks and local load checks passed                       | Cross-module verification, security review and reliability evidence     |
-| 13    | Deployment, handover and internship report      | In progress — Vercel frontend configured; API container and worker smoke-tested locally; cloud resources pending               | Demonstrable release, technical handover and final department report    |
+| Phase | Name                                            | Current status                                                                                                                              | Main output                                                             |
+| ----- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| 0     | Project foundation and documentation            | Complete — 20/20 automated checks passed                                                                                                    | Reproducible monorepo and project record                                |
+| 1     | Requirements and design finalization            | In progress — 153/153 design checks passed in CI on 18 Dec; formal approvals/report inputs pending                                          | Approved scope, acceptance criteria, architecture and data-flow designs |
+| 2     | Development environment and database foundation | Complete — 20/20 verification gates and 19/19 automated tests passed                                                                        | Working PostgreSQL environment, migrations and backend configuration    |
+| 3     | Authentication and user management              | Complete — 20 verification gates and 30 automated tests passed                                                                              | Secure registration, login, sessions, profiles and Socket.IO identity   |
+| 4     | Frontend application shell                      | Complete — 28/28 checks passed                                                                                                              | Navigable, consistent application interface                             |
+| 5     | Core real-time chat                             | Complete — 31/31 API/database integration tests; isolated migration and builds passed                                                       | Persistent one-to-one and group messaging                               |
+| 6     | Chat collaboration and security                 | Complete — 13/13 gates and 31/31 automated tests passed                                                                                     | Presence, typing, persisted receipts, unread state and security model   |
+| 7     | Social provider integration foundation          | Complete — 13 gates, 34 tests passed (mock provider)                                                                                        | Provider abstraction, mock provider and account connection foundation   |
+| 8     | Social analytics dashboard                      | Complete — 23/23 gates, 34/34 tests passed                                                                                                  | Normalized metrics, charts and analytics views                          |
+| 9     | Content management and calendar                 | Complete — posts with optional external image URLs                                                                                          | Drafts, post records and calendar UI                                    |
+| 10    | Scheduling and publishing workflow              | Complete — mock publishing queue verified                                                                                                   | Reliable scheduled jobs and mock publishing flow                        |
+| 11    | Integration consolidation                       | Complete — 8/8 browser tests passed across Chromium and Firefox; password recovery verified; mock-only provider scope recorded              | Cross-module verification, release-scope decision and evidence archive  |
+| 12    | Integration testing and quality hardening       | Complete — 18/18 browser tests; 40 API tests; reconnect/soak, axe, Gitleaks and local load checks passed                                    | Cross-module verification, security review and reliability evidence     |
+| 13    | Deployment, handover and internship report      | In progress — web/API and Neon are live; cookie routing, durable recovery, email, due-job proof, authenticated E2E and handover remain open | Demonstrable release, technical handover and final department report    |
 
 ---
 
@@ -408,32 +408,34 @@ This is the execution plan for the project. Follow phases in order unless a depe
 
 **Goal:** Package the completed work, demonstrate it, and prepare an accurate academic submission.
 
-**Status (17 December 2026):** The frontend and Hono API are deployed on Vercel and live-verified; Neon PostgreSQL is provisioned with the committed schema, and the production API reports database readiness. Vercel Functions handle HTTP and Socket.IO; GitHub Actions triggers the authenticated publishing endpoint every five minutes. The 17 December worker run completed successfully and returned `processed: 0` (no due jobs), confirming endpoint/secret wiring but not a live post-publishing event. The worker claim/recovery path has since been hardened and is covered by a new PostgreSQL-backed CI run. Remaining Phase 13 gates include authenticated production-browser E2E, verified Resend sender configuration, durable backup/restore and rollback rehearsal, final evidence, and the department report. See [deployment architecture and current status](phase-13/deployment-architecture.md).
+**Status (18 December 2026):** The Vercel web/API projects and Neon PostgreSQL are live. Production smoke checks returned HTTP 200 for web routes, API liveness and Neon-backed readiness; the unauthenticated same-origin API proxy returned the expected 401, and the API CORS preflight returned 204. The live database has 11 migration records and 12 application tables. The audit found a production VITE_API_URL mismatch with the documented same-origin cookie design; that Production value has been blanked and the web project redeployed from the current main commit. The post-change authenticated browser cookie journey still needs verification. Neon Free has six hours of PITR history, no current snapshots or scheduled backups, and does not support protected branches. Resend has no verified Nexus sender. The last recorded worker invocation processed zero jobs, so a due-job outcome remains unproven. See [deployment architecture](phase-13/deployment-architecture.md), [operations runbook](phase-13/operations-runbook.md), and [production audit evidence](evidence/phase-13-production-smoke-2026-12-18.md).
 
 **Tasks:**
 
 - [x] Select Neon PostgreSQL with Drizzle ORM as the hosted database direction; keep API/worker compute hosting as a separate decision.
-- [x] Create and configure the Vercel Hobby frontend project (nexus-web) with the apps/web root, Vite framework, Node.js 22.x, monorepo source access and SPA fallback routing.
-- [x] Add an API container image and one-shot publishing-worker entry point; build the Docker image, smoke-test API liveness, and run the worker against a disposable PostgreSQL database.
+- [x] Create and configure the Vercel frontend and API projects, monorepo roots, Node.js 22.x, production domains and SPA/API rewrites.
+- [x] Add an API container image and one-shot publishing-worker entry point; build the image and smoke-test API/worker behavior locally.
 - [x] Prepare Drizzle runtime/migration configuration for Neon pooled and direct connection URLs; add environment validation and tests.
-- [x] Create the Neon project and securely configure local pooled runtime and direct migration connection strings; apply all 10 Drizzle migrations and verify the live API database readiness.
-- [x] Select Vercel Functions for the API/Socket.IO runtime and GitHub Actions as the scheduled worker trigger; no separate Azure/container host is required for the current topology.
-- [x] Confirm the assigned Vercel production domains are sufficient for the current frontend/API authentication topology; a custom domain is optional.
-- [x] Configure production database/runtime/CORS and matching Vercel/GitHub worker secrets; configure Resend credentials and a verified sender separately before enabling production email.
-- [x] Deploy frontend, API, Neon database configuration, Socket.IO function and scheduled worker trigger.
-- [x] Verify HTTPS, frontend/API allowed-origin routing and operational logs.
-- [ ] Define durable database backups and retention, then rehearse restore and Vercel rollback.
-- [x] Verify production liveness/readiness and API proxy routing; [ ] complete authenticated browser E2E on the deployed domains.
-- [ ] Prepare README setup instructions and user/developer handover notes.
+- [x] Create the Neon project and securely configure runtime/direct roles; apply all 11 Drizzle migrations and verify the production schema.
+- [x] Select Vercel Functions for API/Socket.IO and GitHub Actions for the scheduled worker trigger.
+- [x] Deploy frontend, API, Neon configuration, Socket.IO function and scheduled worker trigger.
+- [x] Verify production web routes, API liveness/readiness, database readiness and unauthenticated API proxy routing.
+- [x] Correct the Production web VITE_API_URL value to blank so browser HTTP requests use the same-origin proxy; retain the direct API URL for Socket.IO. Complete the post-redeploy browser cookie test before release closure.
+- [x] Record production smoke results, current schema and provider configuration in the evidence register.
+- [ ] Complete authenticated browser E2E on the deployed domains: registration/login, refresh-cookie rotation, logout, chat and Socket.IO reconnect.
+- [ ] Configure a verified Nexus Resend sender, add production RESEND_API_KEY and MAIL_FROM, and test password-reset delivery.
+- [ ] Create a safe due mock publishing job and verify that a scheduled invocation processes it and records its attempt history.
+- [ ] Define durable database backups and retention, then rehearse restore and Vercel rollback. Neon Free currently has six-hour PITR, no retained snapshot/schedule, and does not support branch protection.
+- [ ] Prepare README setup instructions and user/developer handover notes. The operational sequence is captured in [operations runbook](phase-13/operations-runbook.md).
 - [ ] Capture final screenshots and demonstrations in the evidence register.
-- [ ] Update all requirement, feature, development, test, and decision records.
+- [ ] Update requirement, feature, development, test, and decision records.
 - [ ] Assemble the department report using the official template.
 - [ ] Verify every report claim against code, test output, screenshots, or approved internship records.
 - [ ] Proofread, check formatting, references, captions, and appendices.
 
 **Deliverables:** Demonstrable release, deployment/runbook notes, source-code handover, evidence archive, and final internship report.
 
-**Exit criteria:** The application can be demonstrated, setup and limitations are documented, evidence is organized, and the final report follows the department's requirements.
+**Exit criteria:** The application can be demonstrated, setup and limitations are documented, evidence is organized, durable recovery and rollback have been rehearsed, and the final report follows the department's requirements.
 
 **Report evidence:** Deployment overview, final feature screenshots, test summary, user guide, source repository reference, and report appendices.
 
@@ -466,4 +468,4 @@ This is the execution plan for the project. Follow phases in order unless a depe
 
 ## Current next step
 
-**Phases 6–8 are complete.** Phase 13's core deployment is live: Vercel hosts the frontend and API/Socket.IO functions, Neon provides PostgreSQL, and GitHub Actions invokes the authenticated publishing endpoint. The scheduled endpoint has returned HTTP success with zero due jobs; end-to-end publishing of a real due job remains to be demonstrated. Remaining release work is authenticated production-browser E2E, Resend sender verification, backup/restore and rollback rehearsal, final evidence, and the academic report. Phase 1 remains in progress pending department/project-head approvals and remaining design inputs; implementation defaults remain provisional developer working decisions, not external stakeholder sign-off. Phase 9 — Content management and calendar — is complete. Phase 10 — Scheduling and publishing workflow — is complete. Phase 11 — Integration consolidation — is complete (8/8 browser E2E checks passed across Chromium and Firefox; password recovery verified; screenshots captured; mock-only social-provider release scope recorded). Phase 7 uses deterministic mock providers; live OAuth and platform access are deferred for this release and are not needed for password recovery. Keep D-11 deployment verification and D-12 retention visible.
+**Phase 13 is in progress.** Vercel hosts the frontend and API/Socket.IO functions, Neon provides PostgreSQL, and GitHub Actions invokes the authenticated publishing endpoint. Production smoke and database catalog checks are recorded. The production frontend API base was corrected to use the same-origin proxy, but the authenticated cookie journey must now be proved in a browser. Remaining release work is durable backup/restore plus Vercel rollback rehearsal, Resend sender verification, a due mock publishing job, final demo evidence, and the academic report. Phase 1 remains in progress pending department/project-head approvals and remaining design inputs; implementation defaults remain provisional developer working decisions, not external stakeholder sign-off. Phase 9 — Content management and calendar — is complete. Phase 10 — Scheduling and publishing workflow — is complete. Phase 11 — Integration consolidation — is complete (8/8 browser E2E checks passed across Chromium and Firefox; password recovery verified; screenshots captured; mock-only social-provider release scope recorded). Phase 7 uses deterministic mock providers; live OAuth and platform access are deferred for this release and are not needed for password recovery. Keep D-11 deployment verification and D-12 retention visible.
