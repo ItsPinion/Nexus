@@ -1,7 +1,7 @@
 # Phase 1 — Requirements and Design Baseline
 
-**Status:** Design baseline updated with developer-supplied internship details and working defaults; formal project-head/department approval remains open.
-**Prepared:** 30 November 2026; updated 1 December 2026
+**Status:** Technical baseline reconciled with the implemented release; formal project-head/department approval and department report inputs remain open.
+**Prepared:** 30 November 2026; reviewed 18 December 2026
 **Purpose:** Convert the Nexus concept into a bounded, testable specification before implementation phases begin.
 
 ## Documents
@@ -23,7 +23,7 @@
 
 These documents are a **design baseline**, not proof that application features have been implemented. Acceptance criteria define how future feature behavior will be tested. The Phase 1 test script checks the completeness and consistency of these design artifacts.
 
-The organization, named supervisor/contact, designation, location/mode, reporting period and reporting line have been supplied by the developer and are recorded in [internship report preparation](../internship-report-preparation.md). Verify formal spellings and labels against official records before final submission. The department report template, submission deadline, project-head sign-off, live social provider selection and any future E2EE requirement remain open.
+The organization, named supervisor/contact, designation, location/mode, reporting period and reporting line have been supplied by the developer and are recorded in [internship report preparation](../internship-report-preparation.md). Verify formal spellings and labels against official records before final submission. The current release's mock-only provider boundary, user/owner access model, browser/runtime matrix, local operational smoke gate and proposed retention boundary are now documented. Live provider selection is deferred and is not a current-release blocker. The department report template/deadline, formal scope and governance approval, D-12 retention approval and final internship-record verification remain open.
 
 ## Phase 1 completion rule
 
