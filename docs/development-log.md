@@ -392,7 +392,6 @@ Nexus is confirmed as a platform with its own posts and messaging persisted in P
 - Ran pnpm rebuild for both packages locally, verified argon2 hash/verify behavior, and reran the full workspace type-check successfully.
 - The first 5d62a52 Vercel deployments were still in the build/deploy queue when the correction was prepared; a follow-up commit will trigger the corrected builds.
 
-
 ## 2026-12-17 — Publishing worker reliability and CI hardening
 
 - Reviewed the deployed Nexus API, Socket.IO function, Neon integration, scheduled publishing workflow and current repository checks.
@@ -402,7 +401,6 @@ Nexus is confirmed as a platform with its own posts and messaging persisted in P
 - Enforced the documented 32-character minimum for the scheduled publishing worker bearer secret and added coverage for a missing or weak secret.
 - Added GitHub Actions CI for frozen pnpm installation, PostgreSQL 17 migrations, workspace type-check, production build, API/database tests and focused formatting checks.
 - Refreshed Phase 13 plan, feature-status and deployment notes to reflect the live Vercel/Neon topology and the successful scheduled endpoint call. A zero-job result confirms endpoint authentication and invocation; it is not evidence that a real due post was published.
-
 
 ## 2026-12-18 — Phase 1 technical baseline reconciled
 
@@ -414,3 +412,12 @@ Nexus is confirmed as a platform with its own posts and messaging persisted in P
 - Recorded the tested runtime/browser matrix and local health/readiness smoke threshold without presenting it as a production SLA.
 - Corrected stale Phase 1 validator assumptions and added `corepack pnpm test:phase1` to CI. The revised validator passed **153/153 checks**; full CI and secret scan passed.
 - Updated the evidence register and retained the work on branch `docs/phase-1-technical-review` in [PR #2](https://github.com/ItsPinion/Nexus/pull/2). The PR remains open because stakeholder approvals are still required.
+
+## 2026-12-18 — Phase 13 production hardening and handover record
+
+- Audited current main and the deployed Vercel web/API projects, live Neon catalog, environment-variable inventory, current Resend domain inventory and the prior scheduled-worker evidence.
+- Corrected the production web VITE_API_URL value to blank. The existing web rewrite proxies /api/* to the API; VITE_SOCKET_URL remains directed at the API for Socket.IO. The web project was redeployed from commit 5394fdab34755ea358eeda00c47ddff363489606 as deployment dpl_6pEE4V4FsErUHqqtiqzUPHGLEBkg. It reached READY and received the production alias nexus-web-green.vercel.app. Post-redeploy HTTP smoke checks and a browser same-origin proxy request passed; authenticated refresh-cookie lifecycle testing remains open.
+- Documented that web and API .vercel.app hosts are cross-site because vercel.app is a PRIVATE Public Suffix List suffix. The legacy SameSite=Lax refresh cookie therefore requires same-origin HTTP routing.
+- Confirmed Neon Free operational constraints: six-hour point-in-time history, no current snapshot/schedule, branch protection unavailable; historical temporary restore evidence expired. No paid snapshot or plan upgrade was initiated.
+- Confirmed Resend has no verified Nexus sender and Production API lacks RESEND_API_KEY and MAIL_FROM.
+- Added the Phase 13 operations runbook and archived the 18 December production smoke audit. Authenticated production-browser E2E, a due-job processing demonstration, durable backup/restore, Vercel rollback, email delivery, demo evidence and the official report remain open.

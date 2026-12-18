@@ -504,7 +504,6 @@ The UI was type-checked and production-built but not exercised through browser a
 - Ran an argon2 hash/verify smoke test from apps/api: passed.
 - Workspace type-check: passed after the package-manager configuration change.
 
-
 ## 2026-12-17 — Publishing worker reliability and CI verification
 
 - New GitHub Actions CI workflow provisions PostgreSQL 17 and applies the committed Drizzle migrations — passed.
@@ -515,7 +514,6 @@ The UI was type-checked and production-built but not exercised through browser a
 - Initial repository-wide Prettier check surfaced 18 pre-existing formatting differences across unrelated application, documentation, generated migration snapshot and lock files. CI formatting validation was scoped to the worker files and workflow touched by this change; a follow-up formatting-only commit corrected the worker implementation. The final focused formatter check is part of the subsequent CI run.
 - GitHub Secret Scan passed on the changes preceding the latest formatting-only commit.
 
-
 ## 2026-12-18 — Phase 1 documentation reconciliation and CI verification
 
 - GitHub Actions Phase 1 design-artifact validator: **153 passed, 0 failed**. The validator checks required artifacts, functional/non-functional requirement mapping, current REST/Socket.IO contract wording, conceptual and implemented schema documentation, and decision/risk coverage. It does not test runtime product behavior or replace stakeholder approval.
@@ -523,3 +521,13 @@ The UI was type-checked and production-built but not exercised through browser a
 - GitHub Secret Scan passed on the reviewed branch.
 - Archived evidence: `docs/evidence/phase-1-ci-validation-2026-12-18.md`.
 - Formal project-head/department approval, official report template/deadline, D-12 retention approval and verification against official internship records remain open.
+
+## 2026-12-18 — Phase 13 production smoke and recovery audit
+
+- Production web root and /login returned HTTP 200. API /health and Neon-backed /health/ready returned HTTP 200; the unauthenticated direct API and same-origin proxy route both returned the expected HTTP 401.
+- API CORS preflight from the exact web origin returned HTTP 204 with credential support.
+- Neon catalog query found 11 Drizzle migration journal records and 12 public application tables. The main branch is ready, but has six-hour PITR history, no retained manual snapshot, no scheduled snapshot and no branch protection. The Free plan rejected the branch-protection update with HTTP 422.
+- Vercel Production VITE_API_URL was found pointing at the separate API .vercel.app site. Since vercel.app is listed as a private Public Suffix List suffix and the legacy refresh cookie is SameSite=Lax, this cross-site fetch topology cannot carry the refresh cookie. The Production variable was set blank to select the same-origin web proxy; the web Production project was redeployed from the current main commit and reached READY. A Chromium browser request to /api/v1/users/me remained on the web origin, returned the expected HTTP 401 JSON without a session, and produced zero page errors. The logged-in refresh-cookie lifecycle remains to be tested.
+- Resend account inventory returned no verified Nexus sender; API Production has no RESEND_API_KEY or MAIL_FROM.
+- The 17 December worker call returned processed: 0; endpoint authentication is verified but due-job processing is not.
+- Archived the detailed smoke and limitations record at docs/evidence/phase-13-production-smoke-2026-12-18.md. No production business data was changed during the audit.
