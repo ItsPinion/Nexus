@@ -142,7 +142,7 @@ for entity in USERS SESSIONS SOCIAL_ACCOUNTS METRIC_SNAPSHOTS POSTS POST_TARGETS
 done
 check_contains "$DOCS/data-model.md" "Unique message idempotency key" "Message deduplication constraint is documented"
 check_contains "$DOCS/data-model.md" "Deletion/retention" "Deletion/retention concerns are documented"
-check_contains "$DOCS/data-model.md" "Conceptual full model" "Conceptual model is not misrepresented as an implemented schema"
+check_contains "$DOCS/data-model.md" "Do not implement this ERD as a migration" "Conceptual model is not misrepresented as an implemented schema"
 
 # Use cases, risks and documentary integrity.
 check_contains "$DOCS/architecture.mmd" "flowchart LR" "Architecture diagram source exists"
