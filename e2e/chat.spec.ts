@@ -47,6 +47,26 @@ test("direct and group chat persist messages and realtime read receipts", async 
     recipientPage.locator(".chat-message-row").filter({ hasText: messageText }),
   ).toBeVisible();
   await expect(sent).toContainText("Read by 1", { timeout: 15_000 });
+
+  // Simulate a dropped network and verify Socket.IO reconnects before sending
+  // another message through the restored WebSocket session.
+  await page.context().setOffline(true);
+  await expect(page.getByText("Offline", { exact: true })).toBeVisible({
+    timeout: 10_000,
+  });
+  await page.context().setOffline(false);
+  await expect(page.getByText("Live", { exact: true })).toBeVisible({
+    timeout: 30_000,
+  });
+  const reconnectMessage = `Reconnected browser message ${Date.now()}`;
+  await page.getByLabel("Write a message").fill(reconnectMessage);
+  await page.getByRole("button", { name: "Send" }).click();
+  await expect(
+    recipientPage.locator(".chat-message-row").filter({
+      hasText: reconnectMessage,
+    }),
+  ).toBeVisible({ timeout: 20_000 });
+
   if (testInfo.project.name === "chromium") {
     await page.screenshot({
       path: "docs/evidence/screenshots/phase-11-chat-chromium.png",
