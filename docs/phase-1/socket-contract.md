@@ -93,6 +93,6 @@ Unread count is derived from receipt rows for that recipient/conversation where 
 - Message edit/delete and binary attachments/uploads and dedicated media storage are excluded; messages may carry optional external image URLs.
 - There is no persistent notification inbox or external push/email notification service; unread badges and live previews are the current in-app notification scope.
 - Deployment-wide presence/typing and distributed rate limits require shared infrastructure.
-- Production TLS/WSS, Secure refresh-cookie, HSTS, CSP, database/backup encryption at rest and key/restore procedures remain unverified (D-11).
+- **Transport/storage encryption boundary (D-11):** Vercel states that every deployment is served over HTTPS with automatically issued SSL certificates; Neon states that public/private network traffic is protected with TLS 1.2+ and stored data is encrypted at rest with AES-256. These are provider-managed controls, not application-layer message encryption. HSTS/CSP response-header configuration, the exact production cookie attributes, backup/restore procedures and any independent security assessment must be verified separately. See [Vercel security](https://vercel.com/docs/security) and [Neon security](https://neon.com/security).
 - Application-layer encryption and E2EE are not implemented or claimed.
 - Account/conversation/message/audit retention and deletion remain pending under D-12.

@@ -402,3 +402,15 @@ Nexus is confirmed as a platform with its own posts and messaging persisted in P
 - Enforced the documented 32-character minimum for the scheduled publishing worker bearer secret and added coverage for a missing or weak secret.
 - Added GitHub Actions CI for frozen pnpm installation, PostgreSQL 17 migrations, workspace type-check, production build, API/database tests and focused formatting checks.
 - Refreshed Phase 13 plan, feature-status and deployment notes to reflect the live Vercel/Neon topology and the successful scheduled endpoint call. A zero-job result confirms endpoint authentication and invocation; it is not evidence that a real due post was published.
+
+
+## 2026-12-18 — Phase 1 technical baseline reconciled
+
+- Reviewed Phase 1 requirements, acceptance criteria, role/permission model, conceptual data model, open decisions and the phase execution plan against the implemented Nexus schema and the current release scope.
+- Clarified that live social-provider OAuth, metrics and publishing are deferred; this release uses deterministic mock-provider behavior.
+- Reconciled the permissions baseline with implemented user ownership and owner-managed group membership; no admin console or global admin bypass is included in the release.
+- Added an implementation ER diagram and mapped conceptual entities to actual Drizzle tables, including the distinction between mock-derived metrics, JSONB post targets, publishing jobs/attempts, receipt-derived unread state and Socket.IO adapter infrastructure.
+- Documented the Vercel HTTPS and Neon TLS/AES-256 at-rest provider boundary; no application-layer message encryption/E2EE is claimed.
+- Recorded the tested runtime/browser matrix and local health/readiness smoke threshold without presenting it as a production SLA.
+- Corrected stale Phase 1 validator assumptions and added `corepack pnpm test:phase1` to CI. The revised validator passed **153/153 checks**; full CI and secret scan passed.
+- Updated the evidence register and retained the work on branch `docs/phase-1-technical-review` in [PR #2](https://github.com/ItsPinion/Nexus/pull/2). The PR remains open because stakeholder approvals are still required.

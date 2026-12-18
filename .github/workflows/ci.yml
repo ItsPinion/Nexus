@@ -55,6 +55,9 @@ jobs:
       - name: Install dependencies
         run: corepack pnpm install --frozen-lockfile
 
+      - name: Validate Phase 1 design artifacts
+        run: corepack pnpm test:phase1
+
       - name: Apply database migrations
         run: corepack pnpm db:migrate
 
