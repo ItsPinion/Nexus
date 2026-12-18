@@ -52,6 +52,10 @@ No target platform is selected for the MVP. A provider-neutral adapter and mock 
 
 The initial project notes named X and Instagram as candidates, but neither is approved or verified as a live integration. Do not label either as integrated.
 
+## Text-only content policy
+
+The current content model is **text-only, with optional external HTTP(S) image URL references**. Nexus does not accept binary media uploads, host media files, proxy remote media or transform image assets.
+
 ## Security terminology
 
 - **TLS in transit:** protects data while it travels between the browser and server.
