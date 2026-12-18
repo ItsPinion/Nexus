@@ -18,10 +18,11 @@
 - [Open decisions](open-decisions.md)
 - [Phase 1 test report](../evidence/phase-1-design-test-results.log)
 - [Phase 1 test script](../../scripts/test-phase-1.sh)
+- [18 December 2026 CI validation evidence](../evidence/phase-1-ci-validation-2026-12-18.md)
 
 ## Interpretation
 
-These documents are a **design baseline**, not proof that application features have been implemented. Acceptance criteria define how future feature behavior will be tested. The Phase 1 test script checks the completeness and consistency of these design artifacts.
+These documents are a **design baseline**, not proof that application features have been implemented. Acceptance criteria define how future feature behavior will be tested. The Phase 1 test script checks the completeness and consistency of these design artifacts. The reconciled validator passed **153/153 checks** in CI on 18 December 2026; see the linked CI evidence for the complete workflow result and its limitations.
 
 The organization, named supervisor/contact, designation, location/mode, reporting period and reporting line have been supplied by the developer and are recorded in [internship report preparation](../internship-report-preparation.md). Verify formal spellings and labels against official records before final submission. The current release's mock-only provider boundary, user/owner access model, browser/runtime matrix, local operational smoke gate and proposed retention boundary are now documented. Live provider selection is deferred and is not a current-release blocker. The department report template/deadline, formal scope and governance approval, D-12 retention approval and final internship-record verification remain open.
 
