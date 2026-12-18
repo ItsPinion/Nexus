@@ -121,12 +121,6 @@ The Phase 12 E2E runner uses the same disposable PostgreSQL/browser infrastructu
 - See [Neon setup](../phase-13/neon-setup.md) and [deployment architecture](../phase-13/deployment-architecture.md). Secret connection strings are intentionally not archived.
 
 
-- Neon project metadata: nexus (patient-grass-21857425), Singapore, PostgreSQL 17.
-- Drizzle Kit migration command completed successfully; 10 migrations recorded.
-- Neon catalog lists 11 application tables plus the Drizzle journal.
-- Runtime-role SQL query and live API /health + /health/ready checks passed.
-- See docs/phase-13/neon-setup.md and docs/test-log.md for the verification record. Secret connection strings are intentionally not archived.
-
 ## Phase 1 — Requirements and design validation (18 December 2026)
 
 | Evidence ID | Item | Date | Location | What it proves |
