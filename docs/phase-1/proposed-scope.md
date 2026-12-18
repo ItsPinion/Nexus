@@ -70,14 +70,26 @@ The MVP target is TLS plus deployment-managed at-rest protection. E2EE is exclud
 - E2EE in the MVP.
 - Claims of production readiness, security audit, performance guarantees or third-party approval without evidence.
 
+## Release boundary and implementation reconciliation
+
+The current release has been implemented against the bounded mock-provider scope. Social accounts, analytics and publishing use deterministic mock data/provider behavior; live OAuth, live provider metrics and live social publishing are deferred. Nexus-owned drafts, posts and chat messages remain application data; optional external image URLs are references only.
+
+The current access-control baseline is normal user ownership plus owner-managed groups. The database role enum includes an admin value, but this release does not expose an admin console or global access to private user content. Group moderators are not part of the implemented baseline.
+
+The deployment security baseline is provider-managed HTTPS/TLS and database encryption at rest (Vercel and Neon). This does not encrypt message content end-to-end and does not constitute a security certification.
+
 ## Approval record
 
-| Item                     | Current status                                                  | Required action                                               |
-| ------------------------ | --------------------------------------------------------------- | ------------------------------------------------------------- |
-| Project/report title     | Recommended working title recorded                              | Check whether department requires exact prescribed wording    |
-| Internship details       | Supplied by developer and recorded in report preparation notes  | Verify against official internship record before final report |
-| MVP priorities           | Recommended working baseline selected                           | Obtain project-head/department sign-off                       |
-| Media policy             | External image URL references allowed; uploads/storage excluded | URL validation and disclosure                                 |
-| Target social platforms  | Provider-neutral mock strategy; no live provider selected       | Select only when API access and requirements are known        |
-| Encryption baseline      | TLS + deployment-managed at-rest encryption; no E2EE in MVP     | Verify deployment configuration and keep claims accurate      |
-| Department report format | Not supplied                                                    | Obtain official template and formatting rules                 |
+| Item | Current status | Required action |
+|---|---|---|
+| Project/report title | Recommended working title recorded | Confirm prescribed department wording |
+| Internship details | Developer-supplied details are recorded | Verify formal labels/dates against official internship documents |
+| MVP priorities and mock-only provider scope | Implemented as the current bounded release | Obtain project-head/department sign-off |
+| Roles and group governance | User/owner-only working baseline documented and implemented | Confirm no admin UI or moderator role is required |
+| Media policy | Optional external HTTP(S) image URLs; no uploads or storage | Confirm acceptance of this product limitation |
+| Data deletion and retention | Proposed policy documented in D-12; not approved | Obtain project-head/department decision before treating it as final |
+| Encryption baseline | Vercel HTTPS/TLS and Neon SSL/TLS plus AES-256 at rest are documented provider controls; no E2EE | Preserve bounded wording; do not claim E2EE or independent certification |
+| Compatibility | Node.js 22+, Chromium and Firefox; five responsive widths tested | Confirm compatibility scope for submission |
+| Performance evidence | Bounded 400-request health/readiness smoke gate at concurrency 10 | Confirm this is sufficient as a regression gate; no production SLO is claimed |
+| Department report format | Not supplied | Obtain official template and formatting rules |
+| Submission deadline and sign-offs | Not recorded | Confirm due date and required approvers |
