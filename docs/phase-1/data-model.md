@@ -1,6 +1,6 @@
 # Data Model and ER Design — Draft v1
 
-**Status:** Conceptual full model. Implemented tables are `users`, `sessions`, `conversations`, `conversation_members`, and `messages`; remaining entities are design-only.
+**Status:** Conceptual logical model, not a verbatim map of the current Drizzle schema. The current release implements users, sessions, password-reset tokens, social accounts, posts, publishing jobs/attempts, conversations, conversation members, messages and message receipts. The Socket.IO adapter also uses an infrastructure table. See the implementation reconciliation below.
 
 **Database:** PostgreSQL with Drizzle ORM.
 
@@ -156,4 +156,26 @@ erDiagram
 - Provider token encryption/key management and key rotation.
 - Metric units, aggregation semantics and timezone rules for each target provider.
 
-The implemented chat subset includes conversations, members and messages (migration `0002_bored_post.sql`) plus persisted per-recipient message receipts (migration `0003_odd_zeigeist.sql`) under provisional ADR-017/ADR-018. Do not implement remaining conceptual entities (social accounts, metrics, posts, schedules, notifications) until their scope and relevant decisions are reviewed.
+## Implementation reconciliation (18 December 2026)
+
+The conceptual ERD above describes the domain and relationships; it is not the deployed table list. The current Drizzle schema and committed migrations are the source of truth for the implementation.
+
+| Conceptual entity | Current implementation |
+|---|---|
+| `users` | Implemented in `users`. |
+| `sessions` | Implemented in `sessions`; password recovery uses the separate `password_reset_tokens` table. |
+| `social_accounts` | Implemented in `social_accounts` for mock-provider account metadata. Live provider credentials/tokens are not stored. |
+| `metric_snapshots` | Not persisted in this release. Analytics reads deterministic mock-provider fixtures; no historical snapshot table is implemented. |
+| `posts` | Implemented in `posts`; target account IDs are stored in the `targets` JSONB field and the optional image is an external URL reference. |
+| `post_targets` | No separate table. The current release stores target IDs on `posts` and uses service-level eligibility checks. |
+| `scheduled_jobs` | Implemented as `publishing_jobs`, linked to a post and user. |
+| Publishing attempts | Implemented as `publishing_attempts`, linked to `publishing_jobs`. |
+| `conversations`, `conversation_members`, `messages`, `message_receipts` | Implemented in the current chat schema with active-membership and receipt constraints. |
+| `notifications` | No persistent inbox table. Unread state is derived from `message_receipts`; in-app previews/badges are event-driven. |
+| Socket.IO adapter storage | `socket_io_attachments` is deployment/realtime infrastructure, not a user-facing domain entity. |
+
+The current implementation therefore differs from some conceptual entity names: publishing uses `publishing_jobs`/`publishing_attempts` rather than the proposed `scheduled_jobs` table, and `post_targets` are represented in the post's JSONB target list. Keep this distinction explicit in the internship report.
+
+**Do not implement this ERD as a migration.** Apply reviewed Drizzle migrations based on the actual schema and a recorded decision; do not create tables solely because they appear in this conceptual diagram.
+
+**Retention remains a policy decision.** The schema's foreign-key cascade/restrict behavior is implementation detail, not a substitute for an approved account-deletion, message-retention or audit-retention policy (D-12).
