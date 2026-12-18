@@ -105,20 +105,30 @@ Schema and API validation were checked against fresh isolated PostgreSQL migrati
 
 The Phase 12 E2E runner uses the same disposable PostgreSQL/browser infrastructure as Phase 11 but writes a separate Phase 12 log. It restarts the isolated API between spec files and browser projects to reset only process-local test rate-limit buckets. The regular registration/login rate limits remain enabled; the normal developer database is not used or reset. Responsive checks cover five viewport widths across five authenticated routes in both browser engines.
 
-## Phase 13 — Deployment preparation
+## Phase 13 — Production deployment and operational evidence (updated 18 December 2026)
 
-- docs/phase-13/deployment-architecture.md records the Vercel project setup, local frontend build result, Git synchronization gate, API/worker architecture constraints, production configuration checklist and database recovery prerequisites.
-- The Vercel project exists but has no deployment yet. No production environment variables, database, API host, backups or restore evidence are claimed.
+- Both Vercel projects are deployed: the frontend at https://nexus-web-green.vercel.app and the Hono API/Socket.IO backend at https://nexus-api-vert.vercel.app. Current deployment details and verification boundaries are recorded in [deployment architecture](../phase-13/deployment-architecture.md).
+- Neon PostgreSQL 17 is provisioned in Singapore. All 11 committed Drizzle migrations are applied; the database contains 12 application tables plus the Drizzle migration journal. No connection strings or credentials are recorded here.
+- Production checks recorded in the deployment report include frontend routes, API `/health`, Neon-backed `/health/ready`, same-origin API proxy routing, and a Socket.IO handshake reaching authentication middleware. Invalid tokens are rejected.
+- The 17 December scheduled worker invocation reached the authenticated publishing endpoint and returned HTTP success with `processed: 0`. This verifies invocation/secret wiring only; a due mock post has not yet been demonstrated as published.
+- Remaining release gates are authenticated production-browser E2E, verified Resend sender/password-reset delivery, a safe due-job processing demonstration, durable backup retention and restore/Vercel rollback rehearsal, final demo evidence and the internship report.
 
-## Phase 13 — Deployment preparation
+### Neon database verification
 
-- `docs/phase-13/deployment-architecture.md` records the Vercel project, provisional Azure/Neon topology, local API image build and liveness smoke, account blockers, cookie/domain constraints and recovery prerequisites.
-- Local test evidence is in `docs/test-log.md`. No production database, environment secrets, backups, deployments or cloud-resource validation are claimed.
+- Neon project: `nexus`, PostgreSQL 17, Singapore region.
+- All 11 committed Drizzle migrations applied; 12 application tables plus `drizzle.__drizzle_migrations`.
+- Runtime API readiness returned HTTP 200 with database status `ok`.
+- See [Neon setup](../phase-13/neon-setup.md) and [deployment architecture](../phase-13/deployment-architecture.md). Secret connection strings are intentionally not archived.
 
-## Phase 13 — Neon database evidence
 
 - Neon project metadata: nexus (patient-grass-21857425), Singapore, PostgreSQL 17.
 - Drizzle Kit migration command completed successfully; 10 migrations recorded.
 - Neon catalog lists 11 application tables plus the Drizzle journal.
 - Runtime-role SQL query and live API /health + /health/ready checks passed.
 - See docs/phase-13/neon-setup.md and docs/test-log.md for the verification record. Secret connection strings are intentionally not archived.
+
+## Phase 1 — Requirements and design validation (18 December 2026)
+
+| Evidence ID | Item | Date | Location | What it proves |
+|---|---|---|---|---|
+| E-046 | Phase 1 technical reconciliation and CI validation | 2026-12-18 | `phase-1-ci-validation-2026-12-18.md` | 153/153 design-artifact checks passed; database migrations, workspace type-check, production build, API/database integration tests, focused formatting and secret scan passed. Formal stakeholder approval remains pending. |
