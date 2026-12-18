@@ -31,7 +31,7 @@ An enum value is not an authorization policy. Every permission must be enforced 
 | Leave a group | Allow for members; owner must transfer ownership first | Same membership rule |
 | Write own read receipt | Allow | Allow |
 | Write a receipt for another user | Deny | Deny |
-| List/update own notifications | Own records only, where implemented | Own records only |
+| Read in-app unread/last-message state | Own active conversations only | Own active conversations only; no global view |
 | View all users or conversations | Deny | Not granted in this release |
 
 ## Authorization rules
