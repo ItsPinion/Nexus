@@ -1,3 +1,5 @@
+[Reading 135 lines from start (total: 135 lines, 0 remaining)]
+
 # Nexus — Production operations and handover runbook
 
 **Updated:** 18 December 2026  
@@ -133,3 +135,5 @@ Hobby runtime-log retention is limited; an attempted query beyond the available 
 - [ ] Obtain the department's official internship report template, formatting rules and deadline; complete and proofread the report against evidence and approved internship records.
 
 Phase 13 remains in progress until the release and handover gates above are satisfied. Phase 1 external approval/report inputs remain a separate open dependency.
+
+[executed on device: prottoy-pc (e2d79a0a-6a9d-46e8-bde9-bb02e51fa3f3)]
