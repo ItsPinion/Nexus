@@ -47,6 +47,7 @@ docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" -p "$PROJECT" up -d --w
 pass "Isolated PostgreSQL is healthy"
 
 export DATABASE_URL API_PORT
+export MIGRATION_DATABASE_URL="$DATABASE_URL"
 corepack pnpm db:generate | tee "$TMP_DIR/drizzle-generate.log"
 grep -q "No schema changes" "$TMP_DIR/drizzle-generate.log" || fail "Drizzle schema drift detected."
 pass "Database schema matches committed migrations"

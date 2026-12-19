@@ -113,6 +113,7 @@ docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" -p "$PROJECT" exec -T d
 pass "Isolated PostgreSQL container reached healthy state"
 
 export DATABASE_URL
+export MIGRATION_DATABASE_URL="$DATABASE_URL"
 MIGRATIONS_BEFORE="$(find "$ROOT/packages/db/drizzle" -maxdepth 1 -type f -name '*.sql' | wc -l)"
 DATABASE_URL="$DATABASE_URL" corepack pnpm db:generate | tee "$TMP_DIR/drizzle-generate.log"
 MIGRATIONS_AFTER="$(find "$ROOT/packages/db/drizzle" -maxdepth 1 -type f -name '*.sql' | wc -l)"
@@ -203,7 +204,7 @@ if (body.status !== "ready" || body.database !== "ok") process.exit(1);
 NODE
 pass "Running API confirms PostgreSQL readiness"
 
-SOCKET_RESPONSE="$(curl --silent --show-error --fail --max-time 5 "http://127.0.0.1:$API_PORT/socket.io/?EIO=4&transport=polling&t=phase3")"
+SOCKET_RESPONSE="$(curl --silent --show-error --fail --max-time 5 "http://127.0.0.1:$API_PORT/api/socket-io/?EIO=4&transport=polling&t=phase3")"
 [[ "$SOCKET_RESPONSE" == 0\{* ]] || fail "Socket.IO polling handshake failed."
 pass "Socket.IO remains attached to the API HTTP server"
 

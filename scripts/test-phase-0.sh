@@ -136,6 +136,7 @@ PASS_COUNT=$((PASS_COUNT + 1))
 echo "PASS: PostgreSQL container reached healthy state"
 
 export DATABASE_URL
+export MIGRATION_DATABASE_URL="$DATABASE_URL"
 
 step "Generate Drizzle migration without schema drift" corepack pnpm db:generate
 step "Apply database migrations" corepack pnpm db:migrate
@@ -171,7 +172,7 @@ node -e 'const x=require(process.argv[1]); if(x.status!=="ok" || x.service!=="ne
 PASS_COUNT=$((PASS_COUNT + 1))
 echo "PASS: Hono health endpoint returned the expected JSON"
 
-SOCKET_RESPONSE="$(curl --silent --show-error --fail --max-time 5 "http://127.0.0.1:$API_PORT/socket.io/?EIO=4&transport=polling&t=phase0")"
+SOCKET_RESPONSE="$(curl --silent --show-error --fail --max-time 5 "http://127.0.0.1:$API_PORT/api/socket-io/?EIO=4&transport=polling&t=phase0")"
 [[ "$SOCKET_RESPONSE" == 0\{* ]] || fail "Socket.IO polling handshake did not return an Engine.IO open packet."
 PASS_COUNT=$((PASS_COUNT + 1))
 echo "PASS: Socket.IO polling handshake returned an Engine.IO session"

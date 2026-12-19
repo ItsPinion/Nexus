@@ -56,6 +56,7 @@ docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" -p "$PROJECT" up -d --w
 pass "Isolated PostgreSQL container is healthy"
 
 export DATABASE_URL
+export MIGRATION_DATABASE_URL="$DATABASE_URL"
 MIGRATIONS_BEFORE="$(find "$ROOT/packages/db/drizzle" -maxdepth 1 -type f -name '*.sql' | wc -l)"
 corepack pnpm db:generate | tee "$TMP_DIR/drizzle-generate.log"
 MIGRATIONS_AFTER="$(find "$ROOT/packages/db/drizzle" -maxdepth 1 -type f -name '*.sql' | wc -l)"

@@ -73,6 +73,7 @@ docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" -p "$PROJECT" config --
 DB_STARTED=1
 docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" -p "$PROJECT" up -d --wait --wait-timeout 90 db
 export DATABASE_URL
+export MIGRATION_DATABASE_URL="$DATABASE_URL"
 corepack pnpm db:migrate
 
 start_api
