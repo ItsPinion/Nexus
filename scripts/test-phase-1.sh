@@ -127,12 +127,12 @@ check_contains "$DOCS/api-contract.md" "Idempotency" "Idempotency/concurrency po
 
 # Realtime event contract.
 for event in \
-  "conversation:join" "message:send" "message:read" "typing:start" "typing:stop" "presence:subscribe" \
-  "message:new" "message:receipt" "conversation:typing" "presence:changed" "notification:new"; do
+  "conversation:join" "message:send" "messages:delivered" "message:read" "typing:start" "typing:stop" \
+  "message:new" "message:receipt" "presence:sync" "presence:changed" "conversation:typing" "conversation:unread"; do
   check_contains "$DOCS/socket-contract.md" "$event" "Socket.IO event documented: $event"
 done
 check_contains "$DOCS/socket-contract.md" "Connection and authentication" "Socket handshake authentication is specified"
-check_contains "$DOCS/socket-contract.md" "Persist-before-ack" "Messages must persist before success acknowledgement"
+check_contains "$DOCS/socket-contract.md" "The sender is acknowledged only after commit" "Messages must persist before success acknowledgement"
 check_contains "$DOCS/socket-contract.md" "Authorize every event independently" "Every socket event requires server-side authorization"
 
 # Data model and ERD coverage.
@@ -162,3 +162,5 @@ if [[ "$FAIL_COUNT" -gt 0 ]]; then
   exit 1
 fi
 printf 'All Phase 1 design-artifact checks passed. This is not a runtime feature test.\n'
+
+[executed on device: prottoy-pc (e2d79a0a-6a9d-46e8-bde9-bb02e51fa3f3)]
