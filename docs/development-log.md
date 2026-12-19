@@ -457,3 +457,13 @@ Nexus is confirmed as a platform with its own posts and messaging persisted in P
 - Verified web `/`, `/login` and `/register` return HTTP 200; API `/health` and Neon-backed `/health/ready` return HTTP 200; unauthenticated profile/conversation routes return the expected 401. Selected 30-minute Vercel runtime error summaries returned no errors.
 - No application source, database schema, Production records or credentials were changed. The web's public publishable key was aligned; server-side secret values were not exposed in documentation.
 - Recorded E-050. This is a hosted demo/test configuration because the Vercel Production target deliberately uses Clerk Development. A signed-in hosted browser journey remains open; no live Clerk Production user-flow verification is claimed.
+
+
+## 2026-12-19 — Full remote branch reconciliation
+
+- Enumerated all remote refs in `ItsPinion/Nexus`: `main`, `docs/phase-1-technical-review`, `feat/clerk-auth-migration` and `phase-13-production-readiness`.
+- Rechecked all PRs: #1 Clerk migration, #2 Phase 1 requirements/design and #3 Phase 13 handover are merged; there are zero open PRs.
+- Compared the Phase 1 design/CI files and core Clerk source, migration, schema and E2E files directly on `main` versus their historical branches. The checked file pairs have identical Git blob SHAs.
+- Reviewed the Phase 13 branch's older deployment architecture/runbook/Neon files. Rather than merge stale deployment snapshots over newer main content, restored still-valid details to the current main documents: Vercel route/function mechanics, PostgreSQL connection-role/pool split, Socket.IO function boundaries, CORS/routing notes, and the dated 11 December isolated Neon snapshot restore evidence.
+- Added `docs/evidence/main-branch-reconciliation-2026-12-19.md` and indexed it as E-051.
+- Did not force-push, delete or overwrite historical branches. The divergence/ahead counts from GitHub compare are documented as commit-graph differences after PR integration; they are not missing-file counts.
