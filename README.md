@@ -2,6 +2,8 @@
 
 A unified workspace for social media analytics, content scheduling, and real-time team messaging.
 
+**Current status (19 December 2026):** Web and API are deployed on Vercel, and Neon is connected. The Clerk migration is merged, but Production Clerk session restoration is currently blocked because the project has no custom domain for Clerk's Production Frontend API. See [current Production status](docs/phase-13/current-production-status-2026-12-19.md) before attempting a Production sign-in.
+
 This is an internship project. The repository maintains a technical documentation trail under `docs/` for the eventual department project report.
 
 ## Technology stack
@@ -164,7 +166,7 @@ ARCHIVE_PHASE0_RESULTS=1 corepack pnpm test:phase0
 ARCHIVE_PHASE1_RESULTS=1 corepack pnpm test:phase1
 ```
 
-The Phase 1 validator checks document coverage and consistency. It does not test runtime application behavior. Application identity is managed by Clerk: the Vite frontend uses Clerk React sign-in/sign-up components, the Hono API verifies Clerk session tokens, and Socket.IO authenticates the same Clerk identity. Nexus retains its own UUID user records, roles, profiles, posts and conversations. The former Nexus-owned password hashes, session lifecycle and password-reset endpoints were removed by migration 0011_clerk_auth. Configure Clerk keys as described in apps/api/.env.example and apps/web/.env.example before running authenticated journeys.
+The Phase 1 validator checks document coverage and consistency. It does not test runtime application behavior. Application identity is managed by Clerk: the Vite frontend uses Clerk React sign-in/sign-up components, the Hono API verifies Clerk session tokens, and Socket.IO authenticates the same Clerk identity. Nexus retains its own UUID user records, roles, profiles, posts and conversations. The application now delegates sign-in, sign-up, verification, recovery and browser session lifecycle to Clerk. Migration 0011 adds nullable unique `users.clerk_user_id` and allows a null `password_hash` for newly provisioned Clerk users; it preserves all existing password hashes, user rows, legacy sessions and the password-reset-token table. Configure matching Clerk Development keys for local/Preview tests as described in `apps/api/.env.example` and `apps/web/.env.example`. Production requires a Clerk-supported domain configuration; a `*.vercel.app` hostname alone is not sufficient.
 
 ## Browser end-to-end testing
 
@@ -189,12 +191,12 @@ See [docs/README.md](docs/README.md) for the documentation index and [docs/plan.
 - Social integration for this release is mock-only: mock accounts, metrics and publishing remain; live provider APIs, OAuth and live publishing are deferred until a platform and authorized access are selected.
 - Hono handles HTTP routes. Socket.IO is attached to the Node HTTP server separately for realtime events and revalidates the same Clerk session token for protected events.
 - Registration creates only normal user accounts; admin management is not exposed publicly.
-- Sign-in, sign-up, email verification, recovery and session lifecycle are delegated to Clerk. Nexus maps verified Clerk identities to its own stable UUID user records. Live Clerk production configuration and authenticated browser verification remain deployment prerequisites.
+- Sign-in, sign-up, email verification, recovery and session lifecycle are delegated to Clerk. Nexus maps verified Clerk identities to its own stable UUID user records. Local Clerk testing is separate from Production verification. Production Clerk session restoration is currently blocked by the unavailable custom-domain/DNS configuration; see the Phase 13 status report.
 - Chat message/typing rate limits are in-memory and single-process; production multi-replica deployment requires a shared limiter.
 
 ## License
 
-TBD.
+No license file is currently published in this repository. Reuse and redistribution permissions have not been declared.
 
 ### Content and image links
 
