@@ -111,13 +111,15 @@ Schema and API validation were checked against fresh isolated PostgreSQL migrati
 
 The Phase 12 E2E runner uses the same disposable PostgreSQL/browser infrastructure as Phase 11 but writes a separate Phase 12 log. It restarts the isolated API between spec files and browser projects to reset only process-local test rate-limit buckets. The regular registration/login rate limits remain enabled; the normal developer database is not used or reset. Responsive checks cover five viewport widths across five authenticated routes in both browser engines.
 
-## Phase 13 — Production deployment and operational evidence (updated 18 December 2026)
+## Phase 13 — Production deployment and operational evidence (updated 19 December 2026)
 
-- Both Vercel projects are deployed: the frontend at https://nexus-web-green.vercel.app and the Hono API/Socket.IO backend at https://nexus-api-vert.vercel.app. Current deployment details and verification boundaries are recorded in [deployment architecture](../phase-13/deployment-architecture.md).
-- Neon PostgreSQL 17 is provisioned in Singapore. All 11 committed Drizzle migrations are applied; the database contains 12 application tables plus the Drizzle migration journal. No connection strings or credentials are recorded here.
-- Production checks recorded in the deployment report include frontend routes, API `/health`, Neon-backed `/health/ready`, same-origin API proxy routing, and a Socket.IO handshake reaching authentication middleware. Invalid tokens are rejected.
-- The 17 December scheduled worker invocation reached the authenticated publishing endpoint and returned HTTP success with `processed: 0`. This verifies invocation/secret wiring only; a due mock post has not yet been demonstrated as published.
-- Remaining release gates are authenticated production-browser E2E, verified Resend sender/password-reset delivery, a safe due-job processing demonstration, durable backup retention and restore/Vercel rollback rehearsal, final demo evidence and the internship report.
+- Both Vercel projects are deployed: the frontend at https://nexus-web-green.vercel.app and the Hono API/Socket.IO backend at https://nexus-api-vert.vercel.app. Current details are in [deployment architecture](../phase-13/deployment-architecture.md) and the [current Production status report](../phase-13/current-production-status-2026-12-19.md).
+- Neon PostgreSQL 17 is provisioned in Singapore. All 11 committed Drizzle migrations are applied; the database contains 12 application tables plus the Drizzle migration journal. No connection strings or credentials are archived.
+- Web root/login, API health/readiness and same-origin unauthenticated profile routing have been verified. The unauthenticated profile request returns HTTP 401 as expected.
+- Worker manual run #23 returned HTTP 200 with `processed: 0`; a separate controlled mock due-job run completed with one persisted successful attempt.
+- Clerk authentication PR #1 and documentation PRs #2/#3 are merged. Production migration 0011 preserves existing user rows, password hashes, legacy sessions and the reset-token table.
+- Production Clerk session restoration is not verified. The owner-provided Production screenshot shows the app stuck on “Restoring your workspace”; the live publishable key embeds `clerk.nexus-web-green.vercel.app`, and no owner-controlled custom domain is available. Clerk Production requires an owner-controlled domain and DNS records.
+- Remaining gates: a supported Clerk Production domain; authenticated Production profile/session/Socket.IO journeys; final walkthrough evidence; official department report template and approvals. The owner waived a separately managed backup/restore workflow, recorded as an accepted risk.
 
 ### Neon database verification
 
@@ -137,7 +139,7 @@ The Phase 12 E2E runner uses the same disposable PostgreSQL/browser infrastructu
 
 | Evidence ID | Item | Date | Location | What it proves |
 | ----------- | ---- | ---- | -------- | -------------- |
-| E-047 | Clerk Production deployment and additive migration verification | 2026-12-19 | [Production smoke addendum](phase-13-production-smoke-2026-12-18.md) | Clerk PR #1 merged; migration 0011 applied and journaled; six users and twelve legacy sessions preserved; web/API Vercel deployments READY; web, login, API health and DB readiness smoke checks returned HTTP 200; post-merge CI #46 and Secret Scan #107 passed. This does not claim a real user Clerk sign-in was tested. |
+| E-047 | Clerk Production deployment and additive migration verification | 2026-12-19 | [Production smoke addendum](phase-13-production-smoke-2026-12-18.md) | Clerk PR #1 merged; migration 0011 applied and journaled; six users and twelve legacy sessions preserved; web/API deployments READY; HTTP smoke checks passed. Owner-reported login is not an automated verification and the later session-restoration screenshot reopens the Production auth gate. |
 
 The project owner waived a separately managed backup/restore workflow (accepted operational risk). Clerk handles authentication-related email delivery, so no Nexus Resend credentials are required for Clerk verification/password-reset.
 
@@ -149,3 +151,11 @@ The project owner waived a separately managed backup/restore workflow (accepted 
 | E-048 | Production auth boundary smoke and isolated Clerk/chat backend integration suite | 2026-12-19 / 69cbf35 | `phase-13-production-auth-verification-2026-12-19.md` | Production health/readiness returned HTTP 200; unauthenticated API and Socket.IO requests were rejected; read-only Neon query found 6 legacy users and 0 Clerk links; isolated PostgreSQL 17 API suite passed 43/43. Actual authenticated Production account linking, profile/session and chat journeys remain pending. |
 
 E-048 deliberately separates test-environment integration coverage from Production user-flow evidence. The deterministic auth tests use an injected test authenticator; they are not live Clerk token tests. No Production data was modified.
+
+## Phase 13 — Production Clerk session restoration investigation (19 December 2026)
+
+| Evidence ID | Item | Date | Location | What it proves |
+| --- | --- | --- | --- | --- |
+| E-049 | Production Clerk Frontend API domain and session-restoration investigation | 2026-12-19 | [Current Production status report](../phase-13/current-production-status-2026-12-19.md); owner-provided browser screenshot in the 19 December conversation | Production page is stuck at “Restoring your workspace”; the deployed live publishable key decodes to `clerk.nexus-web-green.vercel.app`; the project owner has no custom domain; Vercel web-origin `/api/v1/users/me` proxy returns the expected unauthenticated 401. This establishes the current configuration blocker and the verification boundary; it does not capture the precise failing Clerk network request. |
+
+The screenshot was supplied in the conversation and is not yet stored as a repository evidence image. The API log review did not show an authenticated profile request for the observed session. Browser console/network capture, a supported Clerk Production domain and an authenticated browser run are still required to close E-049.
