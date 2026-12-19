@@ -99,3 +99,28 @@ This addendum records follow-up actions after the 18 December Production smoke a
 - Complete the coordinated Clerk Production cutover and verify existing-user linking, sign-in, logout/session restoration, API authorization and Socket.IO.
 - Capture final demo evidence and complete the official internship report.
 - Obtain explicit approval before deleting the three synthetic Production E2E identities and associated records.
+
+## Addendum — Clerk Production cutover (19 December 2026)
+
+### Merge, schema and deployments
+
+- Clerk authentication PR #1 was merged into `main` as commit `b445becad81ebd44146e1526ebc773cafdc725e7`.
+- Production migration 0011 was applied to Neon main and recorded in `drizzle.__drizzle_migrations` with its migration-file SHA-256. It adds nullable unique `users.clerk_user_id`, relaxes the legacy `password_hash` NOT NULL constraint, and does not drop or clear any existing password hashes, users, sessions or reset-token tables.
+- Post-migration aggregate verification: 6 users, 6 awaiting Clerk linking, 0 null password hashes, 12 legacy session rows, 0 password-reset-token rows, and 12 Drizzle migration-journal records. No Production user rows were modified by the migration.
+- Production API deployment `dpl_EbTFgkYU1vFbT2VdoeGmNDjLYoZD` and web deployment `dpl_E7ywMcxsuy8vtXxr79LsfH8hGWZL` both reached `READY` on the merged commit. Production aliases are `nexus-api-vert.vercel.app` and `nexus-web-green.vercel.app`.
+- Live smoke checks from the connected development machine returned HTTP 200 for API `/health`, API `/health/ready` (database `ok`), web `/` and web `/login`.
+- GitHub post-merge CI run #46 and Secret Scan #107 passed.
+- The Production web publishable key matches the API publishable key, and the API has a live Clerk secret key configured. No key values are included in this evidence.
+
+### Verification boundary
+
+- Existing Production browser E2E **34/34** was run before the Clerk cutover against the legacy-auth application. It must not be represented as Clerk Production E2E.
+- Clerk Preview/browser coverage and the 43/43 API/database suite passed during migration validation. Post-merge CI also passed migration, type-check, build, API/database tests and formatting.
+- A real Production Clerk sign-in, verified-email linking of an existing account, session restoration/logout and authenticated Socket.IO check still requires a project-controlled mailbox/account. No real user sign-in was simulated and no test user was created for this post-cutover smoke.
+
+### Decisions and remaining items
+
+- The project owner explicitly waived a separately managed backup/restore workflow. This is an accepted operational risk; no independent retained backup is claimed. Migration 0011 was deliberately kept non-destructive and preserves legacy auth data.
+- Clerk manages authentication-related verification and password-reset email delivery. No Nexus Resend sender or `RESEND_API_KEY`/`MAIL_FROM` is required for these auth flows.
+- The three synthetic Production E2E identities and related test-only records remain pending explicit cleanup approval; no cleanup was performed.
+- Remaining Phase 13 work: complete the real account sign-in/linking check, capture final demo evidence, and complete the official internship report and handover.
