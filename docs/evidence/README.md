@@ -133,7 +133,7 @@ The Phase 12 E2E runner uses the same disposable PostgreSQL/browser infrastructu
 
 | Evidence ID | Item | Date | Location | What it proves |
 |---|---|---|---|---|
-| E-046 | Phase 1 technical reconciliation and CI validation | 2026-12-18 | `phase-1-ci-validation-2026-12-18.md` | 153/153 design-artifact checks passed; database migrations, workspace type-check, production build, API/database integration tests, focused formatting and secret scan passed. Formal stakeholder approval remains pending. |
+| E-052 | Phase 1 technical reconciliation and CI validation | 2026-12-18 | `phase-1-ci-validation-2026-12-18.md` | 153/153 design-artifact checks passed; database migrations, workspace type-check, production build, API/database integration tests, focused formatting and secret scan passed. Formal stakeholder approval remains pending. |
 
 ## Phase 13 — Clerk Production cutover evidence (19 December 2026)
 

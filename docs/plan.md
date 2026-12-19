@@ -3,7 +3,7 @@
 **Plan version:** 1.0  
 **Created:** 30 November 2026  
 **Project context:** Internship project; final project report will be submitted to the academic department.  
-**Current baseline (19 December 2026):** Phases 0 and 2–12 are verified within their recorded test boundaries. Phase 1 external approvals/report inputs remain pending. Phase 13 web/API/Neon is deployed; the Vercel Production-target app now uses matching Clerk Development keys for a hosted demo, with HTTP and DB smoke checks passing. Signed-in hosted browser verification and academic handover remain. See [hosted demo verification](../evidence/phase-13-hosted-demo-check-2026-12-19.md).
+**Current baseline (19 December 2026):** Phases 0 and 2–12 are verified within their recorded test boundaries. Phase 1 technical documentation and its CI validator are reconciled (153/153 design checks passed); external approvals and department report inputs remain pending. Phase 13 web/API/Neon is deployed; the Vercel Production-target app uses matching Clerk Development keys for a hosted demo, with HTTP and database smoke checks passing. Signed-in hosted browser verification and academic handover remain. See [hosted demo verification](../evidence/phase-13-hosted-demo-check-2026-12-19.md) and [Phase 1 CI evidence](../evidence/phase-1-ci-validation-2026-12-18.md).
 
 This is the execution plan for the project. Follow phases in order unless a dependency clearly allows parallel work. Update the status, development log, test log, feature-status matrix, decision log, and evidence register as each phase progresses.
 
