@@ -1,3 +1,27 @@
+import { Alert as ShadcnAlert, AlertDescription, AlertTitle } from "./ui/alert";
+import { Badge as ShadcnBadge } from "./ui/badge";
+import { Button as ShadcnButton } from "./ui/button";
+import { Card, CardContent, CardTitle } from "./ui/card";
+import {
+  Dialog as ShadcnDialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "./ui/dialog";
+import { Input } from "./ui/input";
+import { Label } from "./ui/label";
+import { Skeleton } from "./ui/skeleton";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "./ui/table";
+import { Sparkles } from "lucide-react";
+import { cn } from "../lib/utils";
 import {
   useEffect,
   useId,
@@ -8,18 +32,28 @@ import {
 } from "react";
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
-  variant?: "primary" | "secondary" | "ghost" | "danger";
+  variant?: "primary" | "secondary" | "outline" | "ghost" | "danger";
   size?: "sm" | "md";
+  asChild?: boolean;
 };
+
 export function Button({
   variant = "secondary",
   size = "md",
-  className = "",
   ...props
 }: ButtonProps) {
+  const shadcnVariant = {
+    primary: "default",
+    secondary: "secondary",
+    outline: "outline",
+    ghost: "ghost",
+    danger: "destructive",
+  } as const;
+
   return (
-    <button
-      className={`button button-${variant} button-${size} ${className}`.trim()}
+    <ShadcnButton
+      variant={shadcnVariant[variant]}
+      size={size === "md" ? "default" : "sm"}
       {...props}
     />
   );
@@ -29,15 +63,31 @@ type TextFieldProps = InputHTMLAttributes<HTMLInputElement> & {
   label: string;
   hint?: string;
 };
-export function TextField({ label, hint, id, ...props }: TextFieldProps) {
+
+export function TextField({
+  label,
+  hint,
+  id,
+  className,
+  ...props
+}: TextFieldProps) {
   const fieldId = id || label.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-  const hintId = hint ? `${fieldId}-hint` : undefined;
+  const hintId = hint ? fieldId + "-hint" : undefined;
+
   return (
-    <div className="field">
-      <label htmlFor={fieldId}>{label}</label>
-      <input id={fieldId} aria-describedby={hintId} {...props} />
+    <div className="grid gap-2">
+      <Label htmlFor={fieldId}>{label}</Label>
+      <Input
+        id={fieldId}
+        aria-describedby={hintId}
+        className={className}
+        {...props}
+      />
       {hint && (
-        <p className="field-hint" id={hintId}>
+        <p
+          className="text-xs leading-relaxed text-muted-foreground"
+          id={hintId}
+        >
           {hint}
         </p>
       )}
@@ -48,12 +98,29 @@ export function TextField({ label, hint, id, ...props }: TextFieldProps) {
 export function Badge({
   children,
   tone = "neutral",
+  variant = "outline",
+  className,
 }: {
   children: ReactNode;
   tone?: "neutral" | "success" | "warning" | "accent";
+  variant?:
+    "default" | "secondary" | "destructive" | "outline" | "ghost" | "link";
+  className?: string;
 }) {
-  return <span className={`badge badge-${tone}`}>{children}</span>;
+  const toneClass = {
+    neutral: "border-border/80 bg-muted/55 text-muted-foreground",
+    success: "border-emerald-400/25 bg-emerald-400/10 text-emerald-300",
+    warning: "border-amber-400/25 bg-amber-400/10 text-amber-200",
+    accent: "border-primary/30 bg-primary/10 text-primary",
+  }[tone];
+
+  return (
+    <ShadcnBadge variant={variant} className={cn(toneClass, className)}>
+      {children}
+    </ShadcnBadge>
+  );
 }
+
 export function Alert({
   children,
   tone = "error",
@@ -61,15 +128,29 @@ export function Alert({
   children: ReactNode;
   tone?: "error" | "success" | "info";
 }) {
+  const toneClass = {
+    error: "border-destructive/30 bg-destructive/10 text-destructive",
+    success: "border-emerald-400/25 bg-emerald-400/10 text-emerald-200",
+    info: "border-primary/25 bg-primary/10 text-primary",
+  }[tone];
+
   return (
-    <div
-      className={`alert alert-${tone}`}
-      role={tone === "error" ? "alert" : "status"}
+    <ShadcnAlert
+      variant={tone === "error" ? "destructive" : "default"}
+      className={"alert-banner " + toneClass}
     >
-      {children}
-    </div>
+      <AlertTitle>
+        {tone === "error"
+          ? "Something needs attention"
+          : tone === "success"
+            ? "Done"
+            : "Heads up"}
+      </AlertTitle>
+      <AlertDescription>{children}</AlertDescription>
+    </ShadcnAlert>
   );
 }
+
 export function Panel({
   children,
   className = "",
@@ -77,8 +158,9 @@ export function Panel({
   children: ReactNode;
   className?: string;
 }) {
-  return <section className={`panel ${className}`.trim()}>{children}</section>;
+  return <Card className={("panel " + className).trim()}>{children}</Card>;
 }
+
 export function PageHeader({
   eyebrow,
   title,
@@ -92,7 +174,7 @@ export function PageHeader({
 }) {
   return (
     <header className="page-header">
-      <div>
+      <div className="page-heading-copy">
         <p className="eyebrow">{eyebrow}</p>
         <h1>{title}</h1>
         <p className="page-description">{description}</p>
@@ -101,8 +183,8 @@ export function PageHeader({
     </header>
   );
 }
+
 export function EmptyState({
-  icon = "◇",
   title,
   description,
   action,
@@ -113,16 +195,19 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="empty-state">
-      <span className="empty-icon" aria-hidden="true">
-        {icon}
-      </span>
-      <h3>{title}</h3>
-      <p>{description}</p>
-      {action}
-    </div>
+    <Card className="empty-state-card">
+      <CardContent className="empty-state">
+        <span className="empty-icon" aria-hidden="true">
+          <Sparkles />
+        </span>
+        <CardTitle as="h3">{title}</CardTitle>
+        <p>{description}</p>
+        {action}
+      </CardContent>
+    </Card>
   );
 }
+
 export function LoadingScreen({
   message = "Restoring your workspace",
 }: {
@@ -130,10 +215,14 @@ export function LoadingScreen({
 }) {
   return (
     <main className="loading-screen" aria-live="polite" aria-busy="true">
-      <span className="brand-mark">N</span>
-      <div className="loading-indicator" />
+      <span className="loading-brand-mark">N</span>
+      <span className="loading-indicator" />
       <h1>{message}</h1>
       <p>Checking your secure session…</p>
+      <div className="loading-skeletons">
+        <Skeleton className="h-2 w-40" />
+        <Skeleton className="h-2 w-28" />
+      </div>
     </main>
   );
 }
@@ -150,35 +239,36 @@ export function DataTable<T>({
   caption: string;
 }) {
   return (
-    <div className="table-wrap">
-      <table>
+    <div className="overflow-hidden rounded-xl border border-border/80">
+      <Table>
         <caption className="sr-only">{caption}</caption>
-        <thead>
-          <tr>
+        <TableHeader>
+          <TableRow>
             {columns.map((column) => (
-              <th key={column.key} scope="col">
-                {column.header}
-              </th>
+              <TableHead key={column.key}>{column.header}</TableHead>
             ))}
-          </tr>
-        </thead>
-        <tbody>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {rows.map((row) => (
-            <tr key={getRowKey(row)}>
+            <TableRow key={getRowKey(row)}>
               {columns.map((column) => (
-                <td key={column.key}>{column.render(row)}</td>
+                <TableCell key={column.key}>{column.render(row)}</TableCell>
               ))}
-            </tr>
+            </TableRow>
           ))}
           {rows.length === 0 && (
-            <tr>
-              <td colSpan={columns.length} className="table-empty">
+            <TableRow>
+              <TableCell
+                colSpan={columns.length}
+                className="h-24 text-center text-muted-foreground"
+              >
                 No records to display.
-              </td>
-            </tr>
+              </TableCell>
+            </TableRow>
           )}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </div>
   );
 }
@@ -196,42 +286,25 @@ export function Dialog({
   onClose: () => void;
   children: ReactNode;
 }) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
   const dialogId = useId();
+  const wasOpen = useRef(open);
+
   useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    if (open && !dialog.open) dialog.showModal();
-    if (!open && dialog.open) dialog.close();
+    wasOpen.current = open;
   }, [open]);
+
   return (
-    <dialog
-      ref={dialogRef}
-      className="dialog"
-      aria-labelledby={`${dialogId}-title`}
-      aria-describedby={description ? `${dialogId}-description` : undefined}
-      onClose={onClose}
+    <ShadcnDialog
+      open={open}
+      onOpenChange={(nextOpen) => !nextOpen && onClose()}
     >
-      <div className="dialog-content">
-        <div className="dialog-heading">
-          <h2 id={`${dialogId}-title`}>{title}</h2>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={onClose}
-            aria-label="Close dialog"
-          >
-            ×
-          </Button>
-        </div>
-        {description && (
-          <p id={`${dialogId}-description`} className="muted">
-            {description}
-          </p>
-        )}
+      <DialogContent aria-labelledby={dialogId + "-title"}>
+        <DialogHeader>
+          <DialogTitle id={dialogId + "-title"}>{title}</DialogTitle>
+          {description && <DialogDescription>{description}</DialogDescription>}
+        </DialogHeader>
         {children}
-      </div>
-    </dialog>
+      </DialogContent>
+    </ShadcnDialog>
   );
 }

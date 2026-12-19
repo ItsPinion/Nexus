@@ -7,6 +7,8 @@ import {
 } from "react";
 import { io, type Socket } from "socket.io-client";
 import { useAuth } from "../auth/AuthContext";
+import { Input } from "../components/ui/input";
+import { Textarea } from "../components/ui/textarea";
 import { ApiError, apiRequest } from "../api/client";
 import {
   Alert,
@@ -201,6 +203,28 @@ export function ChatPage() {
   useEffect(() => {
     void loadConversations();
   }, [loadConversations]);
+
+  useEffect(() => {
+    const handleOffline = () => {
+      setConnection("disconnected");
+      socketRef.current?.disconnect();
+    };
+    const handleOnline = () => {
+      const socket = socketRef.current;
+      if (!socket) return;
+      setConnection("connecting");
+      socket.connect();
+    };
+
+    window.addEventListener("offline", handleOffline);
+    window.addEventListener("online", handleOnline);
+    if (!navigator.onLine) handleOffline();
+
+    return () => {
+      window.removeEventListener("offline", handleOffline);
+      window.removeEventListener("online", handleOnline);
+    };
+  }, []);
 
   useEffect(() => {
     if (!accessToken) return;
@@ -746,7 +770,7 @@ export function ChatPage() {
                 <label className="sr-only" htmlFor="chat-message-image-url">
                   External image URL
                 </label>
-                <input
+                <Input
                   id="chat-message-image-url"
                   type="url"
                   maxLength={2048}
@@ -755,7 +779,7 @@ export function ChatPage() {
                   placeholder="Optional image URL (https://…)"
                   disabled={connection !== "connected"}
                 />
-                <textarea
+                <Textarea
                   id="chat-message"
                   value={draft}
                   onChange={(event) => handleDraftChange(event.target.value)}
