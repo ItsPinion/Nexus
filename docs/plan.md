@@ -3,7 +3,7 @@
 **Plan version:** 1.0  
 **Created:** 30 November 2026  
 **Project context:** Internship project; final project report will be submitted to the academic department.  
-**Current baseline:** Phases 0–11 are implemented and verified within their stated scope and mock/provider boundaries. Phase 1 formal stakeholder approval remains pending.
+**Current baseline:** Phases 0 and 2–12 are implemented and verified within their stated scope and mock/provider boundaries. Phase 1 technical documentation has been reconciled; formal stakeholder approval and department report inputs remain pending.
 
 This is the execution plan for the project. Follow phases in order unless a dependency clearly allows parallel work. Update the status, development log, test log, feature-status matrix, decision log, and evidence register as each phase progresses.
 
@@ -22,7 +22,7 @@ This is the execution plan for the project. Follow phases in order unless a depe
 | Phase | Name                                            | Current status                                                                                                                 | Main output                                                             |
 | ----- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------- |
 | 0     | Project foundation and documentation            | Complete — 20/20 automated checks passed                                                                                       | Reproducible monorepo and project record                                |
-| 1     | Requirements and design finalization            | In progress — 152 design checks passed; formal approvals pending                                                               | Approved scope, acceptance criteria, architecture and data-flow designs |
+| 1     | Requirements and design finalization            | In progress — 153/153 design checks passed in CI on 18 Dec; formal approvals/report inputs pending                              | Approved scope, acceptance criteria, architecture and data-flow designs |
 | 2     | Development environment and database foundation | Complete — 20/20 verification gates and 19/19 automated tests passed                                                           | Working PostgreSQL environment, migrations and backend configuration    |
 | 3     | Authentication and user management              | Complete — 20 verification gates and 30 automated tests passed                                                                 | Secure registration, login, sessions, profiles and Socket.IO identity   |
 | 4     | Frontend application shell                      | Complete — 28/28 checks passed                                                                                                 | Navigable, consistent application interface                             |
@@ -71,32 +71,33 @@ This is the execution plan for the project. Follow phases in order unless a depe
 
 ## Phase 1 — Requirements and design finalization
 
-**Goal:** Turn the initial concept into a bounded, testable specification before implementing product features.
+**Goal:** Maintain a bounded, testable and formally reviewable specification for the Nexus release.
 
-**Status:** Design baseline prepared and updated on 1 December 2026. The Phase 1 design-artifact validator previously reported **146 passed, 0 failed**; it validates documentation coverage and consistency only, not runtime feature behavior. The working report title, internship details, recommended MVP order, text content with optional external image URLs policy, provider-neutral mock strategy and TLS/at-rest security baseline are now recorded. Phase 1 remains in progress because the department template/deadline, formal project-head/department approval, some role/governance decisions, live provider selection/access and deployment encryption verification are still pending.
+**Status (18 December 2026):** The reconciled Phase 1 design-artifact validator passed **153/153 checks** in GitHub Actions. The full CI run also passed database migrations, workspace type-checking, production builds, API/database integration tests and focused formatting checks; the separate GitHub Secret Scan passed. The evidence is recorded in [phase-1-ci-validation-2026-12-18.md](evidence/phase-1-ci-validation-2026-12-18.md). The technical documents now align with the implemented mock-only social scope, user/owner group governance, actual Drizzle schema, provider-managed encryption boundary, Node/browser support, bounded operational smoke criteria and proposed retention policy. Phase 1 remains **in progress** because formal project-head/department approval, the official report template/deadline, D-12 retention approval and verification of internship metadata against official records are still open.
 
 **Design artifacts:** [Phase 1 index](phase-1/README.md), [acceptance criteria](phase-1/acceptance-criteria.md), [proposed scope](phase-1/proposed-scope.md), [roles and permissions](phase-1/roles-permissions.md), [ER model](phase-1/data-model.md), [architecture diagram](phase-1/architecture.mmd), [REST API contract](phase-1/api-contract.md), [Socket.IO contract](phase-1/socket-contract.md), [use cases](phase-1/use-cases.mmd), [risk register](phase-1/risk-register.md), and [open decisions](phase-1/open-decisions.md).
 
-**Tasks:**
+**Completed reconciliation work:**
 
-- [x] Select a working report title: Nexus: Design and Development of a Unified Social Media Management and Real-Time Team Collaboration Web Application. Department-required wording remains to be checked.
-- [ ] Obtain the department's report format, expected chapters, formatting rules, and deadline.
-- [x] Record the supplied internship organization, designation, named supervisor/contact, location/mode, reporting line and dates in the report-preparation notes; verify formal labels against official records before submission.
-- [x] Select a recommended working MVP order: authentication/application shell/direct and group chat first; mock social workflows second; live integrations later. Project-head sign-off remains pending.
-- [x] Draft user roles and permission matrix; detailed admin/group governance remains pending approval.
-- [x] Draft functional and non-functional acceptance criteria for FR-01 through FR-14 and NFR-01 through NFR-08.
-- [x] Select text posts with optional external image URLs/drafts for the first release. No uploads or dedicated media storage; external image URLs are optional references.
-- [x] Select provider-neutral adapters and mock social accounts/data for the MVP; live platform selection, permissions and API access remain deferred.
-- [x] Record the recommended security baseline: TLS in transit and deployment-managed encryption at rest; E2EE is excluded from the MVP. Verify the production deployment before making at-rest claims.
-- [x] Draft the initial ER diagram, relationships, constraints, index recommendations and retention questions; final data decisions remain pending.
-- [x] Draft REST API conventions and Socket.IO event contracts.
-- [x] Record initial risks, assumptions, dependencies and out-of-scope items.
+- [x] Reconcile the documented social-provider scope with the implemented mock-only release; live OAuth, live analytics and live publishing are deferred.
+- [x] Align the role/permission document with implemented user ownership, owner-managed groups and the absence of an admin console/global admin bypass.
+- [x] Record D-12 as an explicit proposed retention boundary without representing it as approved policy.
+- [x] Record the deployed provider-managed HTTPS/TLS and database at-rest encryption boundary; explicitly exclude E2EE claims.
+- [x] Record the tested Node.js/browser matrix and responsive viewport coverage.
+- [x] Record the Phase 12 health/readiness load-smoke threshold and explain that it is not a production SLO or capacity benchmark.
 
-**Deliverables:** Recommended MVP scope and backlog, acceptance criteria, role/permission matrix, ER diagram, API outline, realtime event outline, use-case diagram, risk register, open-decision register, internship metadata and updated decision log. Department template and formal stakeholder approval remain pending.
+**External inputs and approvals still required:**
 
-**Exit criteria:** The design validator confirms that every declared functional requirement has at least one acceptance scenario, non-functional criteria are present, and important unresolved decisions are explicitly recorded. **Formal Phase 1 exit remains pending** until the project-head/department reviews the working scope and security/media defaults, the department report format/deadline are known, and the remaining stakeholder-dependent decisions are closed.
+- [ ] Obtain the department's official internship report template, formatting rules, mandatory chapters and submission deadline.
+- [ ] Confirm formal project/report title and verify internship organization, role, supervisor, reporting line and dates against official records.
+- [ ] Obtain project-head/department approval of the MVP scope, mock-only social boundary, media policy, role/group governance and security claims.
+- [ ] Obtain project-head/department approval of the D-12 data-retention/account-deletion boundary.
+- [ ] Confirm whether Node.js 22+, Chromium and Firefox are sufficient for the required submission compatibility matrix.
+- [ ] Confirm the local health/readiness smoke gate is sufficient as a regression check; do not infer production SLOs from it.
 
-**Report evidence:** [Phase 1 design test report](evidence/phase-1-design-test-results.log), acceptance matrix, role/permission matrix, ER diagram, REST/socket contracts, use-case flowchart and risk register.
+**Exit criteria:** The design artifacts and technical reconciliation are complete, but Phase 1 can be marked **Complete** only after the required stakeholder review/sign-off and department report inputs are received, D-12 is approved, official internship metadata is verified, and the Phase 1 validator passes again on the final reviewed documents.
+
+**Report evidence:** [Phase 1 design test report](evidence/phase-1-design-test-results.log), acceptance matrix, role/permission matrix, ER diagram, REST/socket contracts, use-case flowchart, risk register, Phase 12 verification evidence and the Phase 13 deployment/security record.
 
 ## Phase 2 — Development environment and database foundation
 

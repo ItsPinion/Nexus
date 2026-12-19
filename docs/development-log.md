@@ -415,3 +415,14 @@ Nexus is confirmed as a platform with its own posts and messaging persisted in P
 - The first full test run used the local Production database and exposed that the Production schema does not yet contain `clerk_user_id`; the test was stopped before any migration was applied there. All subsequent database-backed migration tests were directed to `nexus_preview`.
 - The chat integration suite originally crossed the fixed 60-second rate-limit window because it sent network-backed test messages sequentially. Added injectable clock support for test instances, deterministic limiter boundary coverage, and isolated the chat test limiter; production defaults remain unchanged.
 - Local commit `feat(auth): migrate Nexus authentication to Clerk` was created. The local desktop's GitHub HTTPS push has no credential helper, so the branch is being published through the authenticated GitHub connection. No Production deployment or Production schema migration has been performed.
+
+## 2026-12-18 — Phase 1 technical baseline reconciled
+
+- Reviewed Phase 1 requirements, acceptance criteria, role/permission model, conceptual data model, open decisions and the phase execution plan against the implemented Nexus schema and the current release scope.
+- Clarified that live social-provider OAuth, metrics and publishing are deferred; this release uses deterministic mock-provider behavior.
+- Reconciled the permissions baseline with implemented user ownership and owner-managed group membership; no admin console or global admin bypass is included in the release.
+- Added an implementation ER diagram and mapped conceptual entities to actual Drizzle tables, including the distinction between mock-derived metrics, JSONB post targets, publishing jobs/attempts, receipt-derived unread state and Socket.IO adapter infrastructure.
+- Documented the Vercel HTTPS and Neon TLS/AES-256 at-rest provider boundary; no application-layer message encryption/E2EE is claimed.
+- Recorded the tested runtime/browser matrix and local health/readiness smoke threshold without presenting it as a production SLA.
+- Corrected stale Phase 1 validator assumptions and added `corepack pnpm test:phase1` to CI. The revised validator passed **153/153 checks**; full CI and secret scan passed.
+- Updated the evidence register and retained the work on branch `docs/phase-1-technical-review` in [PR #2](https://github.com/ItsPinion/Nexus/pull/2). The PR remains open because stakeholder approvals are still required.

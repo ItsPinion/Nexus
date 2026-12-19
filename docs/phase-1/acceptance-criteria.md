@@ -177,7 +177,7 @@
 
 ## Non-functional acceptance criteria
 
-These are proposed engineering gates. Numeric thresholds and formal test environments must be agreed before release.
+These are proposed engineering gates. The compatibility matrix and a bounded operational smoke threshold are now recorded from existing verification. They are project verification baselines, not production service-level objectives.
 
 | ID     | Quality attribute | Proposed acceptance criterion                                                                                                                              |
 | ------ | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -189,6 +189,14 @@ These are proposed engineering gates. Numeric thresholds and formal test environ
 | NFR-06 | Usability         | Main journeys have loading, empty, success and failure states; keyboard labels and responsive views are checked.                                           |
 | NFR-07 | Compatibility     | Supported browser list and Node runtime are declared; smoke checks run on each supported target.                                                           |
 | NFR-08 | Observability     | Structured logs include event/request identifiers and error context without credentials or message bodies.                                                 |
+
+## Compatibility and operational smoke baseline
+
+- **Runtime:** Node.js 22 or newer, matching the repository requirement.
+- **Browser engines tested:** Chromium and Firefox. Safari/WebKit is not claimed as verified.
+- **Responsive widths tested:** 360, 390, 768, 1024 and 1440 CSS pixels across the principal authenticated routes.
+- **Operational smoke threshold:** 400 liveness/readiness requests at concurrency 10, zero failed requests, and p95 below 1,000 ms for each endpoint in the isolated local test environment. The Phase 12 evidence records the measured results.
+- **Interpretation:** This health/readiness smoke test is a regression gate only. It does not define interactive API/chat latency, expected user concurrency, production capacity or an availability SLA. Those require a representative workload and an explicitly approved target.
 
 ## Scope and approval note
 
