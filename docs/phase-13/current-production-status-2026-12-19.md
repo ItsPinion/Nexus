@@ -1,9 +1,9 @@
-# Nexus — Production status and Clerk domain blocker
+# Nexus — Production and hosted demo status
 
 **Updated:** 19 December 2026  
 **Repository:** `ItsPinion/Nexus`  
 **Branch:** `main`  
-**Status:** Application/API infrastructure is deployed. Production Clerk session restoration is blocked by the current Frontend API domain configuration. This is not a verified Production authentication release.
+**Status (19 December 2026, latest):** The web and API are deployed on Vercel and Neon readiness passes. Both Vercel Production-target environments now use the same Clerk Development instance for the hosted demo; web/API redeployments are READY. This resolves the mixed-key configuration that caused the previous startup issue. The hosted signed-in browser flow has not yet been independently verified. This is a hosted demo/test setup, not Clerk Production authentication.
 
 ## 1. Git and release baseline
 
@@ -126,3 +126,32 @@ Do not replace Production credentials with Development credentials and describe 
 - Social account connections, metrics and publishing remain deterministic mock-provider features. No live social OAuth or real publishing is claimed.
 - Existing legacy auth rows/tables are retained. Any future destructive cleanup requires a separately reviewed change and explicit approval.
 - Presence and typing state and initial rate-limit state are process-local; multi-instance shared coordination is not claimed.
+
+
+## 9. Hosted Vercel demo correction and live verification — 19 December 2026
+
+The project owner chose to use Clerk Development credentials for the Vercel-hosted demo so the project can continue without purchasing a custom domain. Inspection found that the API's Production Vercel environment already had the Development key pair, but the web project's Production `VITE_CLERK_PUBLISHABLE_KEY` still contained the previous live key. The mixed-instance configuration was the concrete mismatch.
+
+The web Production publishable key was updated to the exact Development publishable key already configured on the API. The deployed bundle was then inspected and confirmed to contain a `pk_test_` key whose Frontend API host is `main-sawfly-3461.clerk.accounts.dev`.
+
+Both projects were redeployed from `main` commit `335070b61c7c9250cfbec0c5c53a1cb1273663d8`:
+
+- Web deployment `dpl_6iuAoVn9sLGFsVkHEoUck1WzGZvh`: READY, alias `nexus-web-green.vercel.app`.
+- API deployment `dpl_4dqxxaZRdNxDahCEEQzML4K7XLxG`: READY, alias `nexus-api-vert.vercel.app`.
+
+Live smoke results after redeployment:
+
+| Check | Result |
+| --- | --- |
+| Web `/`, `/login`, `/register` | HTTP 200 |
+| API `/health` | HTTP 200 |
+| API `/health/ready` | HTTP 200; Neon database `ok` |
+| Same-origin profile route without token | HTTP 401 `UNAUTHENTICATED` (expected) |
+| Same-origin conversations route without token | HTTP 401 `UNAUTHENTICATED` (expected) |
+| Vercel runtime error summary | No errors in the selected 30-minute window |
+
+The web HTTP base remains blank to preserve the same-origin `/api/*` rewrite. Socket.IO uses `https://nexus-api-vert.vercel.app`; the API's `WEB_ORIGIN` remains `https://nexus-web-green.vercel.app`.
+
+**Important distinction:** Vercel's deployment target is named Production, but its Clerk credentials now point to the Clerk Development instance. It is a hosted demo/test environment. Clerk documents Development instances as having a relaxed security posture and not being suitable for real production workloads. Do not use this configuration for real users or represent it as Clerk Production. A real Clerk Production rollout still requires an owner-controlled domain and the DNS configuration Clerk supplies.
+
+The smoke checks above do not constitute an authenticated browser test. A signed-in run is still required to verify Clerk initialization, verified-email account linking, profile persistence, session restoration/logout and authenticated Socket.IO/chat. The previous E-049 screenshot is historical evidence of the mixed-key session-restoration failure before this correction. E-050 records the post-correction infrastructure smoke and its limits.
