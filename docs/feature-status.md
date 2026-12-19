@@ -1,16 +1,16 @@
 # Feature and Implementation Status
 
 **Last reviewed:** 19 December 2026  
-**Source baseline:** `main` commit `9c5d90840aafa9f388665da1b5325bb2eaf54536`  
-**Repository checks:** CI #63 passed (Phase 1 validator, database migrations, workspace type-check/build and API/database tests); Secret Scan #130 passed. These ran against the documentation baseline commit; application source was unchanged by the documentation pass.  
+**Source baseline:** `main` commit `335070b61c7c9250cfbec0c5c53a1cb1273663d8`  
+**Repository checks:** CI #65 passed (Phase 1 validator, migrations, workspace type-check/build and API/database tests); Secret Scan #132 passed on the documentation baseline commit. The hosted demo redeploy was built from the same application source; subsequent changes in this documentation refresh do not modify application code.  
 **Interpretation:** *Implemented* means code exists. *Verified* means a documented test/check passed in the stated environment. Local, Preview and Production evidence are not interchangeable.
 
 ## Current release summary
 
 - The React/Vite web application, Hono API, Socket.IO function and Neon PostgreSQL database are deployed to Vercel/Neon.
 - Clerk authentication is merged into `main`; Production migration 0011 is applied and preserves the existing Nexus user records, password hashes, legacy sessions and reset-token table.
-- Production Clerk session restoration is currently blocked. The live publishable key embeds `clerk.nexus-web-green.vercel.app`, while the project owner has no custom domain/DNS control. Clerk's Production deployment guidance requires a domain the owner controls. The observed Production page remains on “Restoring your workspace”. See [current Production status](phase-13/current-production-status-2026-12-19.md).
-- Local Clerk test journeys and isolated API tests pass, but they do not verify Production Clerk browser behavior.
+- The Vercel Production-target web and API environments now use the same Clerk Development instance for the hosted demo. The web publishable key was corrected to match the API key; both projects were redeployed and reached READY. Live web/API/Neon smoke checks pass. This is a hosted demo/test configuration, not Clerk Production.
+- The local Clerk Chromium journey passed 10/10 and the isolated API suite passed 43/43. The hosted Vercel demo has not yet had its signed-in browser journey independently rerun; the current live check proves key alignment, route delivery and database readiness only.
 - Live social-provider OAuth, provider metrics and real publishing are not part of this release; social account data and publishing remain mock-based.
 
 ## Authentication migration — 19 December 2026
@@ -21,7 +21,7 @@
 - The isolated PostgreSQL 17 API integration suite passed **43/43 tests**, including identity-linking rules, protected routes, Socket.IO authorization and chat integration. Deterministic test authentication is used; this is not a live Clerk Production token test.
 - The local Chromium Clerk journey passed **10/10 checks**. This is local test-instance evidence, not Production E2E.
 - Production web and API deployments reached READY; web routes and API health/readiness passed smoke checks. The Production browser screenshot later showed the session-restoration spinner. Authenticated Production profile/session/chat verification remains open.
-- Clerk's Development instance is suitable for local and controlled Preview testing, not a substitute for a supported Production domain. Production credentials must be configured only after a Clerk-supported domain is available.
+- Clerk Development has a relaxed security posture and is only for local/controlled demo testing, not real production workloads. A later Clerk Production rollout still needs an owner-controlled domain and DNS records.
 
 ## Project foundation and platform
 
@@ -39,9 +39,9 @@
 
 | Feature | State | Notes |
 | --- | --- | --- |
-| Sign-in and sign-up | Implemented; locally verified | Clerk UI; Production session restoration currently blocked by domain configuration |
-| Session lifecycle | Clerk-managed | Local verification only; Production restore/logout remains unverified |
-| Nexus profile | Implemented; locally verified | Verified-email identity mapping; profile update is self-scoped |
+| Sign-in and sign-up | Implemented; locally verified | Clerk UI; hosted Vercel demo is configured with matching Development keys; signed-in hosted E2E is still pending |
+| Session lifecycle | Clerk-managed | Local verification passed; hosted Vercel restore/logout journey remains unverified |
+| Nexus profile | Implemented; locally verified | Verified-email identity mapping; profile update is self-scoped; hosted persistence check remains pending |
 | Direct and group chat | Implemented; integration verified | Persistent messages, member authorization and cursor history |
 | Presence and typing | Implemented; integration verified | Process-local state; not a multi-instance coordination guarantee |
 | Delivery/read receipts | Implemented; integration verified | Persisted per recipient |
@@ -75,7 +75,7 @@
 | 10 — Scheduling/mock publishing | Complete | 22 gates and 40 API/database/provider/security tests in the final recorded suite |
 | 11 — Integration consolidation | Complete | 8/8 browser E2E tests across Chromium and Firefox |
 | 12 — Quality hardening | Complete for defined local scope | 18/18 browser tests, 40 API tests, 400-request isolated load smoke, axe, dependency audit and Gitleaks evidence |
-| 13 — Deployment/handover | In progress | Web/API/Neon deployed; Clerk Production domain/auth issue, final authenticated Production journeys and handover evidence remain |
+| 13 — Deployment/handover | In progress | Vercel web/API and Neon deployed; hosted demo uses matching Clerk Development keys and passes HTTP/DB smoke; signed-in browser E2E and handover remain |
 
 ## Production data and operations
 
@@ -96,8 +96,8 @@ The project owner waived a separately managed backup/restore workflow. This is a
 
 ## Remaining release work
 
-1. Obtain a domain controlled by the project owner and configure Clerk Production DNS, or keep Production Clerk authentication explicitly blocked.
-2. Capture successful Clerk initialization and authenticated `GET /api/v1/users/me` in the Production browser.
-3. Verify existing-user linking, original Nexus UUID/role preservation, profile persistence, session restoration/logout and authenticated Socket.IO/chat.
-4. Capture sanitized demo evidence and update the evidence register.
+1. Run a signed-in browser journey against the hosted Vercel demo using the Clerk Development instance: sign-in, verified-email identity mapping, profile update/reload, session restoration/logout and Socket.IO/chat.
+2. Capture the sanitized browser/network evidence and update the E-050 status after that run.
+3. Keep the current hosted app labelled as a demo/test environment. Do not use Clerk Development for real production users.
+4. For a future Clerk Production release, obtain a domain controlled by the project owner, configure the Clerk DNS records, use matching `pk_live_` / `sk_live_` keys and repeat the authenticated browser checks.
 5. Obtain the official department report template, formatting rules and deadline; complete the academic report and external approvals without inventing missing information.
