@@ -68,7 +68,7 @@ Before enabling real users:
 - Live Nexus API test with apps/api/.env.neon: /health returned HTTP 200; /health/ready returned HTTP 200 with database status ok.
 - The runtime and direct connection strings are stored only in apps/api/.env.neon and packages/db/.env.neon, ignored by Git and chmod 600. They are not embedded in this guide.
 
-The hosted database is connected and ready for the Nexus API and Socket.IO Postgres adapter. Both Vercel projects are deployed and live-verified. Remaining Phase 13 work is limited to configuring scheduled-worker and Resend credentials, completing authenticated browser E2E, and rehearsing backup/restore and rollback.
+The hosted database is connected and ready for the deployed Hono API and Socket.IO Postgres adapter. Both Vercel projects are deployed. Current release state, including the Clerk Production domain blocker and accepted backup risk, is recorded in [current Production status](current-production-status-2026-12-19.md).
 
 ## Production Clerk schema update — 19 December 2026
 
@@ -77,3 +77,15 @@ Drizzle migration 0011 is now applied on Neon Production and recorded in the mig
 Post-migration read-only verification returned: six users, six users with no Clerk identity linked yet, zero users with a null legacy password hash, twelve legacy session rows, zero password-reset-token rows, and twelve migration-journal entries.
 
 The project owner waived a separately managed backup/restore workflow (accepted operational risk). Clerk manages authentication-related email delivery, so no Nexus Resend sender is required for sign-up verification or password reset. A real Production Clerk sign-in and verified-email link check remains outstanding and requires a project-controlled mailbox.
+
+## Current Production state — 19 December 2026
+
+The hosted database is connected and ready for the deployed Hono API. All 11 committed Drizzle migrations are applied. Migration 0011 adds nullable unique `users.clerk_user_id` and makes `users.password_hash` nullable for new Clerk-provisioned users while preserving existing hashes, user rows, legacy sessions and the password-reset-token table.
+
+The last read-only Production counts were six users, zero Clerk-linked users, six awaiting Clerk linking, six preserved password hashes, twelve legacy session rows and zero reset-token rows. The owner waived a separately managed backup/restore workflow; this is an accepted operational risk.
+
+Clerk manages authentication-related verification and recovery email. A Nexus Resend sender is not required for Clerk sign-up or recovery flows.
+
+Production Clerk session restoration is currently blocked. The deployed live publishable key embeds `clerk.nexus-web-green.vercel.app`, and the project owner has no custom domain or DNS control. Clerk's Production deployment requires a domain the owner controls and DNS records. Do not treat the current Production browser as authenticated or switch Development credentials into the Production environment as a workaround. See [current Production status](current-production-status-2026-12-19.md).
+
+The worker endpoint secret is synchronized. Manual run #23 returned authenticated HTTP 200 with `processed: 0`; a separate controlled mock due-job run persisted one successful attempt.
