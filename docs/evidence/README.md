@@ -140,3 +140,12 @@ The Phase 12 E2E runner uses the same disposable PostgreSQL/browser infrastructu
 | E-047 | Clerk Production deployment and additive migration verification | 2026-12-19 | [Production smoke addendum](phase-13-production-smoke-2026-12-18.md) | Clerk PR #1 merged; migration 0011 applied and journaled; six users and twelve legacy sessions preserved; web/API Vercel deployments READY; web, login, API health and DB readiness smoke checks returned HTTP 200; post-merge CI #46 and Secret Scan #107 passed. This does not claim a real user Clerk sign-in was tested. |
 
 The project owner waived a separately managed backup/restore workflow (accepted operational risk). Clerk handles authentication-related email delivery, so no Nexus Resend credentials are required for Clerk verification/password-reset.
+
+
+## Phase 13 — Production authentication verification (19 December 2026)
+
+| Evidence ID | Item | Date / commit | Location | What it proves |
+| --- | --- | --- | --- | --- |
+| E-048 | Production auth boundary smoke and isolated Clerk/chat backend integration suite | 2026-12-19 / 69cbf35 | `phase-13-production-auth-verification-2026-12-19.md` | Production health/readiness returned HTTP 200; unauthenticated API and Socket.IO requests were rejected; read-only Neon query found 6 legacy users and 0 Clerk links; isolated PostgreSQL 17 API suite passed 43/43. Actual authenticated Production account linking, profile/session and chat journeys remain pending. |
+
+E-048 deliberately separates test-environment integration coverage from Production user-flow evidence. The deterministic auth tests use an injected test authenticator; they are not live Clerk token tests. No Production data was modified.
