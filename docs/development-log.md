@@ -447,3 +447,13 @@ Nexus is confirmed as a platform with its own posts and messaging persisted in P
 - Verified the same-origin web `/api/*` rewrite reaches the Hono API. An unauthenticated `GET /api/v1/users/me` returns the expected HTTP 401. The API runtime log review contained no authenticated profile request for the observed session.
 - Reconciled the deployment architecture, Production runbook, feature status, plan, evidence register, README and documentation index. Added `docs/phase-13/current-production-status-2026-12-19.md` as the current source of truth for deployment, database state, authentication blocker and open gates.
 - Preserved the accepted project-owner decision to waive separately managed backups. No Production accounts, identity links, database rows, credentials or environment variables were modified by this documentation pass.
+
+
+## 2026-12-19 — Hosted Vercel demo Clerk Development key alignment
+
+- Verified Vercel Production-scoped Clerk variables without exposing secret values. The API project already used a Clerk Development `pk_test_`/`sk_test_` pair, but the web project's Production publishable key was still `pk_live_`.
+- Updated the web Production `VITE_CLERK_PUBLISHABLE_KEY` to the exact Development publishable key configured on the API. Confirmed the published Vite bundle embeds the Development Frontend API host `main-sawfly-3461.clerk.accounts.dev`.
+- Redeployed web and API from the same `main` commit `335070b61c7c9250cfbec0c5c53a1cb1273663d8`. Both deployments reached READY and retained the project aliases.
+- Verified web `/`, `/login` and `/register` return HTTP 200; API `/health` and Neon-backed `/health/ready` return HTTP 200; unauthenticated profile/conversation routes return the expected 401. Selected 30-minute Vercel runtime error summaries returned no errors.
+- No application source, database schema, Production records or credentials were changed. The web's public publishable key was aligned; server-side secret values were not exposed in documentation.
+- Recorded E-050. This is a hosted demo/test configuration because the Vercel Production target deliberately uses Clerk Development. A signed-in hosted browser journey remains open; no live Clerk Production user-flow verification is claimed.
