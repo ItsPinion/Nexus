@@ -68,3 +68,34 @@ The API runtime-error summary included four 300-second /api/socket-io timeout en
 5. Approve cleanup of the three synthetic E2E test identities and their related test-only records still present in Production.
 
 [executed on device: prottoy-pc (e2d79a0a-6a9d-46e8-bde9-bb02e51fa3f3)]
+
+## Addendum — 19 December 2026
+
+This addendum records follow-up actions after the 18 December Production smoke audit. Earlier sections remain a historical snapshot of what was observed on 18 December.
+
+### Publishing worker
+
+- The GitHub Actions repository secret was synchronized with the Vercel API Production worker secret by the project owner.
+- Manual workflow run #23 completed successfully on 19 December. The authenticated request returned HTTP 200 with `processed: 0`; no jobs were due at the time of that invocation.
+- A controlled mock publishing job had already been processed successfully through the authenticated endpoint, with one succeeded publishing attempt persisted in Neon. The mock provider reported `liveApi=false` and `publishing=false`; no real social provider was contacted.
+
+### Clerk migration and Production data boundary
+
+- PR #1 (`feat/clerk-auth-migration`) was synchronized with current `main`. The preceding synchronized commit passed GitHub CI, Secret Scan, 153/153 Phase 1 design checks, workspace type-check/build, 43/43 API/database tests on a disposable PostgreSQL 17 database, and web/API Preview deployment checks.
+- A read-only Production schema/data check confirmed that the Clerk identity column had not yet been applied. Aggregate counts were six user rows, twelve legacy session rows and zero password-reset-token rows. No Production user rows or auth records were modified by this inspection.
+- Migration 0011 was revised to be additive-only: it adds a nullable `users.clerk_user_id` column and a unique constraint. It does not drop the existing password hash column, legacy sessions table or password-reset-token table.
+- The first Clerk sign-in links an existing Nexus account only via a verified Clerk primary email, preserving the Nexus UUID and role. New verified Clerk identities can be provisioned as new Nexus users; duplicate identity claims are rejected.
+- The latest additive-only migration commit is `c88bc517f643f5e438d7c14443d0adb38a69304f`. Its own CI/Secret Scan and refreshed Preview checks are pending at the time of this addendum. Production still runs the legacy auth implementation; no Clerk Production migration or deployment has occurred.
+
+### Owner decisions
+
+- On 19 December, the project owner explicitly waived a separately managed backup/restore workflow. This is an accepted operational risk, not a claim that a backup or restore copy exists. The initial Clerk migration is kept additive-only to avoid destructive database changes.
+- Clerk is the selected authentication provider and will manage sign-up verification and password-reset email delivery. No Nexus Resend sender, `RESEND_API_KEY` or `MAIL_FROM` is required for those authentication flows.
+- The three synthetic Production E2E test identities and associated test-only records remain pending cleanup approval; no cleanup was performed.
+
+### Remaining handover gates
+
+- Complete fresh CI, Secret Scan and Vercel Preview checks for the latest additive-only migration commit.
+- Complete the coordinated Clerk Production cutover and verify existing-user linking, sign-in, logout/session restoration, API authorization and Socket.IO.
+- Capture final demo evidence and complete the official internship report.
+- Obtain explicit approval before deleting the three synthetic Production E2E identities and associated records.
