@@ -131,3 +131,40 @@ Clerk manages sign-up verification and authentication-related password recovery.
 Social accounts, metrics and publishing are deterministic mock-provider features. Presence, typing and initial rate limiting are process-local. Live provider OAuth, live metrics, real publishing, multi-node presence/rate limiting, E2EE and a formal security certification are not claimed.
 
 Phase 13 remains in progress until Production Clerk authentication works under a supported domain, authenticated profile/chat journeys are recorded, and final demonstration evidence is captured. The academic report remains dependent on the department's official template, formatting instructions and deadline.
+
+## 9. Routing, origin and CORS checks
+
+Keep the HTTP and realtime paths distinct:
+
+- Browser HTTP calls use `https://nexus-web-green.vercel.app/api/*`; the web Vercel rewrite forwards them to Hono.
+- Socket.IO connects directly to `https://nexus-api-vert.vercel.app/api/socket-io` using a Clerk session token in the Socket.IO handshake. It uses WebSocket transport and the exact configured `WEB_ORIGIN`.
+- Keep `VITE_API_URL` blank on the hosted web app. The direct API origin belongs in `VITE_SOCKET_URL`, not as the general HTTP base.
+
+The 18 December Production smoke record includes a CORS OPTIONS preflight from the web origin returning HTTP 204 with the exact allowed origin and credential-related headers. A preflight response alone does not prove an authenticated browser session or profile call succeeds. The 19 December hosted-demo smoke independently reconfirmed the same-origin protected-route behavior by receiving the expected 401 without a bearer token.
+
+The original HTTP same-origin proxy decision was made while Nexus still used a SameSite=Lax refresh-cookie flow. Clerk now manages browser session state and the API receives a bearer token; do not copy legacy refresh-cookie assumptions into the Clerk design. The current same-origin HTTP route remains the configured and verified topology.
+
+## 10. Neon recovery evidence and limits
+
+A manual snapshot/restore smoke was completed on 11 December 2026. A snapshot of Production `main` was restored to a temporary isolated Neon branch. The branch reached `ready` with `restore_status: restored`, and its twelve application tables plus the Drizzle migration journal matched the source inventory. The temporary snapshot and restore branch expired on 12 December 2026; they are not retained recovery copies.
+
+The project owner later waived a separately managed backup/restore workflow. This is an accepted risk, not a tested ongoing backup service. Do not claim a currently retained independent backup or full disaster-recovery readiness. The Neon plan's historical point-in-time window and the one-time restore smoke do not replace a durable retention policy. Vercel deployment rollback does not reverse PostgreSQL writes or migrations.
+
+The initial Clerk database migration 0011 is additive and preserves existing user rows, password hashes, legacy sessions and the reset-token table. Any destructive legacy-data cleanup or future non-additive migration requires a separately reviewed change.
+
+## 11. Worker, monitoring and deployment evidence boundaries
+
+The five-minute GitHub Actions publishing trigger is best-effort. Manual run #23 returned HTTP 200 with `processed: 0`; that verifies the worker secret and endpoint invocation. A separate controlled mock due-job run completed with one persisted successful publishing attempt. Neither result represents real social-network publishing.
+
+The 30-minute Vercel warning/error query after the hosted demo redeployment returned no runtime error clusters for the web/API projects. Hobby runtime log retention is limited, and the selected time window is not continuous monitoring or an availability guarantee. A historical Socket.IO timeout group belonged to a Preview deployment, not the currently reviewed Production deployment; do not report it as a confirmed current Production incident.
+
+## 12. Evidence and acceptance checklist
+
+- [x] Web and API deployments from the same reviewed `main` commit both reached READY.
+- [x] Web root, login and registration routes returned HTTP 200 after Clerk Development key alignment.
+- [x] API liveness and Neon-backed readiness returned HTTP 200.
+- [x] Same-origin protected profile and conversations routes returned the expected unauthenticated HTTP 401 without a token.
+- [x] Deployed web bundle was inspected and contains the Clerk Development publishable key/Frontend API host that matches the API environment.
+- [x] GitHub CI #78 and Secret Scan #145 passed on the documentation branch reconciliation baseline before the subsequent reconciliation-only commits. A fresh run is required on the final reconciliation commit.
+- [ ] Complete the signed-in hosted Vercel browser journey: sign-in, verified-email link, profile update/reload, session restoration/logout and authenticated REST.
+- [ ] Verify authenticated Socket.IO connect, direct/group messaging, receipts and reconnect in the hosted browser.
