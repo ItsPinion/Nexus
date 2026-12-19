@@ -15,6 +15,7 @@ type AuthContextValue = {
   status: AuthStatus;
   user: User | null;
   accessToken: string | null;
+  errorMessage: string | null;
   logout: () => Promise<boolean>;
   updateProfile: (displayName: string) => Promise<void>;
   refreshAccessToken: () => Promise<string | null>;
@@ -29,6 +30,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [profileStatus, setProfileStatus] = useState<
     "loading" | "ready" | "error"
   >("loading");
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -43,6 +45,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!isSignedIn || !userId) {
       setUser(null);
       setAccessToken(null);
+      setErrorMessage(null);
       setProfileStatus("ready");
       return () => {
         active = false;
@@ -59,11 +62,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (!active) return;
         setAccessToken(token);
         setUser(result);
+        setErrorMessage(null);
         setProfileStatus("ready");
-      } catch {
+      } catch (error) {
         if (!active) return;
         setUser(null);
         setAccessToken(null);
+        setErrorMessage(
+          error instanceof Error
+            ? error.message
+            : "The Nexus API could not load your workspace profile.",
+        );
         setProfileStatus("error");
       }
     })();
@@ -85,6 +94,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await signOut();
       setUser(null);
       setAccessToken(null);
+      setErrorMessage(null);
       setProfileStatus("ready");
       return true;
     } catch {
@@ -118,11 +128,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       status,
       user,
       accessToken,
+      errorMessage,
       logout,
       updateProfile,
       refreshAccessToken,
     }),
-    [status, user, accessToken, logout, updateProfile, refreshAccessToken],
+    [
+      status,
+      user,
+      accessToken,
+      errorMessage,
+      logout,
+      updateProfile,
+      refreshAccessToken,
+    ],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
