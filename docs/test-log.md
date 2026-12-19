@@ -605,3 +605,28 @@ The UI was type-checked and production-built but not exercised through browser a
 | Secret Scan | #130 | Passed |
 
 CI #63 completed the Phase 1 design-artifact validator, database migration step, workspace TypeScript check, workspace production build and API/database test step successfully. Secret Scan #130 completed successfully. The tested commit changed documentation only; this result does not claim a new application-code or Production Clerk browser verification. Follow-up metadata-only documentation changes are committed after this tested baseline and trigger their own GitHub Actions runs.
+
+
+## 19 December 2026 — Hosted Vercel demo smoke after Clerk Development key alignment
+
+**Commit:** `main` application/documentation baseline `335070b61c7c9250cfbec0c5c53a1cb1273663d8`.  
+**Vercel:** web `dpl_6iuAoVn9sLGFsVkHEoUck1WzGZvh`; API `dpl_4dqxxaZRdNxDahCEEQzML4K7XLxG`. Both deployments reached READY.
+
+The web Production publishable key initially remained `pk_live_` while the API Production publishable/secret keys were already `pk_test_`/`sk_test_`. Updated the web Production `VITE_CLERK_PUBLISHABLE_KEY` to the exact Development publishable key used by the API and redeployed both projects. The deployed JavaScript bundle contains a `pk_test_` key embedding `main-sawfly-3461.clerk.accounts.dev`.
+
+| Smoke check | Result |
+| --- | --- |
+| Web root, `/login`, `/register` | HTTP 200 |
+| API `/health` | HTTP 200 |
+| API `/health/ready` | HTTP 200; Neon database `ok` |
+| Same-origin `GET /api/v1/users/me`, no bearer token | HTTP 401 `UNAUTHENTICATED` (expected) |
+| Same-origin `GET /api/v1/conversations`, no bearer token | HTTP 401 `UNAUTHENTICATED` (expected) |
+| Vercel runtime error summaries, selected 30-minute window | No runtime errors returned |
+
+Vercel runtime logs confirmed the smoke requests reached the new API deployment. The unauthenticated 401s are authorization-boundary checks, not successful authenticated profile requests.
+
+**Not run in this pass:** signed-in browser sign-in, verified-email account linking, profile update/reload, session restore/logout, authenticated REST, and Socket.IO/chat. These remain open; no signed-in browser or Clerk token was available to this Vercel HTTP-fetch smoke harness.
+
+**Environment classification:** The Vercel deployment target is Production, but the configured Clerk instance is Development. This is a hosted demonstration/test configuration only. Clerk Development has a relaxed security posture and is not suitable for real production workloads. A separate Clerk Production rollout still needs an owner-controlled domain and DNS records.
+
+**Data safety:** No database migration or Production user/profile/session/identity-link write was performed.
