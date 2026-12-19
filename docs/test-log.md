@@ -593,3 +593,15 @@ The UI was type-checked and production-built but not exercised through browser a
 **Data safety:** No Production records, accounts, sessions, identity mappings or environment variables were changed during this investigation. No manual `clerk_user_id` update or synthetic-user cleanup was performed.
 
 **Follow-up required:** Use a supported owner-controlled domain for Clerk Production, redeploy matching Clerk keys, then capture successful browser initialization, authenticated profile access, verified-email identity linking, session restoration/logout and Socket.IO/chat behavior. The documentation-only commits that follow this entry must pass the repository CI and Secret Scan workflows; no application test result is inferred from this documentation change.
+
+
+## 19 December 2026 — Documentation baseline CI and secret-scan result
+
+**Tested documentation baseline:** `main` commit `9c5d90840aafa9f388665da1b5325bb2eaf54536`.
+
+| Workflow | Run | Result |
+| --- | ---: | --- |
+| CI | #63 | Passed |
+| Secret Scan | #130 | Passed |
+
+CI #63 completed the Phase 1 design-artifact validator, database migration step, workspace TypeScript check, workspace production build and API/database test step successfully. Secret Scan #130 completed successfully. The tested commit changed documentation only; this result does not claim a new application-code or Production Clerk browser verification. Follow-up metadata-only documentation changes are committed after this tested baseline and trigger their own GitHub Actions runs.
