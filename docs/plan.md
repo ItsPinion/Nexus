@@ -3,7 +3,7 @@
 **Plan version:** 1.0  
 **Created:** 30 November 2026  
 **Project context:** Internship project; final project report will be submitted to the academic department.  
-**Current baseline:** Phases 0 and 2–12 are implemented and verified within their stated scope and mock/provider boundaries. Phase 1 technical documentation has been reconciled; formal stakeholder approval and department report inputs remain pending.
+**Current baseline (19 December 2026):** Phases 0 and 2–12 are implemented and verified within their stated test boundaries. Phase 1 documentation is reconciled, but external stakeholder approval and official department report inputs remain pending. Phase 13 infrastructure is deployed; Clerk Production session restoration is blocked by the current Frontend API domain setup. See [current Production status](phase-13/current-production-status-2026-12-19.md).
 
 This is the execution plan for the project. Follow phases in order unless a dependency clearly allows parallel work. Update the status, development log, test log, feature-status matrix, decision log, and evidence register as each phase progresses.
 
@@ -34,7 +34,7 @@ This is the execution plan for the project. Follow phases in order unless a depe
 | 10    | Scheduling and publishing workflow              | Complete — mock publishing queue verified                                                                                      | Reliable scheduled jobs and mock publishing flow                        |
 | 11    | Integration consolidation                       | Complete — 8/8 browser tests passed across Chromium and Firefox; password recovery verified; mock-only provider scope recorded | Cross-module verification, release-scope decision and evidence archive  |
 | 12    | Integration testing and quality hardening       | Complete — 18/18 browser tests; 40 API tests; reconnect/soak, axe, Gitleaks and local load checks passed                       | Cross-module verification, security review and reliability evidence     |
-| 13    | Deployment, handover and internship report      | In progress — Vercel frontend configured; API container and worker smoke-tested locally; cloud resources pending               | Demonstrable release, technical handover and final department report    |
+| 13    | Deployment, handover and internship report      | In progress — Vercel web/API and Neon are live; Clerk Production domain/session restoration is blocked; authenticated Production journeys and final handover remain | Demonstrable release, technical handover and final department report |
 
 ---
 
@@ -406,39 +406,47 @@ This is the execution plan for the project. Follow phases in order unless a depe
 
 ## Phase 13 — Deployment, handover and internship report
 
-**Goal:** Package the completed work, demonstrate it, and prepare an accurate academic submission.
+**Goal:** Deploy the application, verify its production behavior, organize the technical handover, and prepare an accurate academic submission.
 
-**Status (18 December 2026):** The production frontend and Hono API remain deployed on Vercel with Neon readiness verified. The Clerk migration branch is pushed at `273a932`; both Vercel Preview deployments (`nexus-web` and `nexus-api`) are READY and their GitHub status checks succeeded. Branch-scoped Preview `WEB_ORIGIN`, `VITE_API_URL` and `VITE_SOCKET_URL` are configured, and the isolated Neon `nexus_preview` database has the Clerk schema and 12 migrations. Preview HTTP liveness/readiness and unauthenticated REST rejection are verified. The local Clerk Chromium suite passed 10/10 against local Docker PostgreSQL, but authenticated E2E against the deployed Preview (including actual WebSocket reconnect/message delivery and Clerk session lifecycle) remains pending. The 17 December scheduled worker run returned `processed: 0`, so a due-job run remains to be demonstrated. Resend sender verification, durable backup/restore and rollback rehearsal, final evidence, and the department report also remain. See [deployment architecture and current status](phase-13/deployment-architecture.md).
+**Status (19 December 2026):** Vercel web and API deployments are READY, Neon is connected, migration 0011 is applied, the same-origin HTTP API proxy works, and the scheduled mock publishing worker has been exercised. The Clerk migration is merged into `main`. However, the Production browser remains on “Restoring your workspace / Checking your secure session…”. The Production publishable key embeds `clerk.nexus-web-green.vercel.app`, and the project owner has no custom domain or DNS control. Clerk's Production deployment requires a domain the owner controls. Production Clerk authentication must remain unverified until a supported domain is available and authenticated browser journeys pass. See [current Production status](phase-13/current-production-status-2026-12-19.md), [deployment architecture](phase-13/deployment-architecture.md), and [operations runbook](phase-13/operations-runbook.md).
 
-**Tasks:**
+**Completed work:**
 
-- [x] Select Neon PostgreSQL with Drizzle ORM as the hosted database direction; keep API/worker compute hosting as a separate decision.
-- [x] Create and configure the Vercel Hobby frontend project (nexus-web) with the apps/web root, Vite framework, Node.js 22.x, monorepo source access and SPA fallback routing.
-- [x] Add an API container image and one-shot publishing-worker entry point; build the Docker image, smoke-test API liveness, and run the worker against a disposable PostgreSQL database.
-- [x] Prepare Drizzle runtime/migration configuration for Neon pooled and direct connection URLs; add environment validation and tests.
-- [x] Create the Neon project and securely configure local pooled runtime and direct migration connection strings; apply all 10 Drizzle migrations and verify the live API database readiness.
-- [x] Select Vercel Functions for the API/Socket.IO runtime and GitHub Actions as the scheduled worker trigger; no separate Azure/container host is required for the current topology.
-- [x] Confirm the assigned Vercel production domains are sufficient for the current frontend/API authentication topology; a custom domain is optional.
-- [x] Configure production database/runtime/CORS and matching Vercel/GitHub worker secrets; configure Resend credentials and a verified sender separately before enabling production email.
-- [x] Deploy frontend, API, Neon database configuration, Socket.IO function and scheduled worker trigger.
-- [x] Verify HTTPS, frontend/API allowed-origin routing and operational logs.
-- [ ] Define durable database backups and retention, then rehearse restore and Vercel rollback.
-- [x] Verify production liveness/readiness and API proxy routing.
-- [x] Publish the Clerk migration branch and deploy both Vercel Preview projects; verify READY status and branch-scoped origins.
-- [ ] Complete authenticated Clerk browser E2E against the Vercel Preview and Neon `nexus_preview` (verified-email linking, session restoration/renewal, profile persistence, logout, authenticated REST and WebSocket-only Socket.IO reconnect/message delivery).
-- [ ] Prepare README setup instructions and user/developer handover notes.
-- [ ] Capture final screenshots and demonstrations in the evidence register.
-- [ ] Update all requirement, feature, development, test, and decision records.
-- [ ] Assemble the department report using the official template.
-- [ ] Verify every report claim against code, test output, screenshots, or approved internship records.
-- [ ] Proofread, check formatting, references, captions, and appendices.
+- [x] Select Neon PostgreSQL with Drizzle ORM for hosted persistence.
+- [x] Select Vercel Functions for web, Hono API and Socket.IO; GitHub Actions triggers the scheduled publishing endpoint.
+- [x] Deploy the Vite web project and Hono API project with their Production aliases.
+- [x] Configure web-origin `/api/*` rewrites and direct API Socket.IO routing.
+- [x] Configure Neon pooled runtime and direct Socket.IO/migration endpoints using separate roles.
+- [x] Apply all 11 committed Drizzle migrations, including migration 0011 for Clerk identity mapping.
+- [x] Verify Production web routes, API liveness/readiness and same-origin unauthenticated profile routing.
+- [x] Verify the publishing worker endpoint secret and a controlled mock due-job execution with a persisted attempt.
+- [x] Merge Clerk migration PR #1 and Phase 1/Phase 13 documentation PRs #2 and #3 into `main`.
+- [x] Run the isolated PostgreSQL 17 API integration suite: 43/43 passed.
+- [x] Keep legacy user rows, password hashes, session rows and reset-token table during the Clerk migration.
+- [x] Record the owner decision to waive a separately managed backup/restore workflow as an accepted operational risk.
 
-**Deliverables:** Demonstrable release, deployment/runbook notes, source-code handover, evidence archive, and final internship report.
+**Open work:**
 
-**Exit criteria:** The application can be demonstrated, setup and limitations are documented, evidence is organized, and the final report follows the department's requirements.
+- [ ] Obtain a domain controlled by the project owner and configure the DNS records required by Clerk Production. Until then, do not claim Production Clerk auth is operational or replace Production credentials with Development credentials as a production workaround.
+- [ ] Capture successful Clerk initialization and an authenticated Production `GET /api/v1/users/me` request.
+- [ ] Verify existing Nexus account linking using a verified Clerk primary email, preserving the original Nexus UUID and role.
+- [ ] Verify profile persistence, session restoration, logout, authenticated REST and Socket.IO/chat delivery in Production.
+- [ ] Capture sanitized final walkthrough evidence and update the evidence register.
+- [ ] Obtain the official department internship report template, formatting rules and submission deadline.
+- [ ] Complete and proofread the academic report against repository evidence and approved internship records.
+- [ ] Record remaining Phase 1 project-head/department approvals when the required stakeholders provide them.
 
-**Report evidence:** Deployment overview, final feature screenshots, test summary, user guide, source repository reference, and report appendices.
+**Accepted boundaries and risks:**
 
+- The project owner waived a separately managed backup/restore workflow; no independent retained backup is claimed.
+- Neon point-in-time history on the current plan is not a complete disaster-recovery guarantee.
+- Presence, typing and initial rate-limiting state are process-local; multi-instance shared coordination is not claimed.
+- Social-provider accounts, metrics and publishing are mock-only; no live OAuth or real social-network publishing is claimed.
+- Synthetic Production test identities remain untouched. Cleanup requires separate explicit approval.
+
+**Deliverables:** Deployed application, reviewed production configuration, operations runbook, current release-status report, evidence register, source-code handover and final academic report.
+
+**Exit criteria:** Production Clerk initialization and authenticated user journeys pass on a supported domain; final demonstration evidence is captured; repository setup and limitations are documented; and the academic report is checked against the department's actual requirements. External department approval remains a separate dependency.
 ---
 
 ## Cross-phase engineering rules
@@ -466,16 +474,10 @@ This is the execution plan for the project. Follow phases in order unless a depe
 | `docs/requirements.md`    | Scope or acceptance criteria change                                            |
 | This plan                 | A phase/task is completed, reordered, or blocked                               |
 
-## Current next step
+## Current project status — 19 December 2026
 
-**Phases 6–8 are complete.** Phase 13's Production deployment is live: Vercel hosts the frontend and API/Socket.IO functions, Neon provides PostgreSQL, and GitHub Actions invokes the authenticated publishing endpoint. The Clerk migration branch is pushed and both Vercel Preview deployments are READY; Preview-specific origins and the isolated Neon `nexus_preview` schema are verified. Authenticated deployed Preview E2E (including WebSocket reconnect and Clerk session lifecycle) remains outstanding; the local Clerk Chromium suite passes 10/10. The scheduled endpoint has returned HTTP success with zero due jobs, so end-to-end processing of a real due mock job remains to be demonstrated. Remaining release work includes Resend sender verification, backup/restore and rollback rehearsal, final evidence, and the academic report. Phase 1 remains in progress pending department/project-head approvals and remaining design inputs; implementation defaults remain provisional developer working decisions, not external stakeholder sign-off. Phase 9 — Content management and calendar — is complete. Phase 10 — Scheduling and publishing workflow — is complete. Phase 11 — Integration consolidation — is complete (8/8 browser E2E checks passed across Chromium and Firefox; password recovery verified; screenshots captured; mock-only social-provider release scope recorded). Phase 7 uses deterministic mock providers; live OAuth and platform access are deferred for this release and are not needed for password recovery. Keep D-11 deployment verification and D-12 retention visible.
+Phases 0 and 2–12 are complete within their recorded local/integration test boundaries. Phase 1 remains in progress because formal project-head/department approvals and the official internship report template, format and deadline have not been supplied. Phase 13 remains in progress because Clerk Production session restoration is blocked by the unavailable custom-domain/DNS setup and authenticated Production profile/chat journeys are not verified.
 
-## Phase 13 status update — 19 December 2026 (supersedes earlier deployment status)
+All three existing pull requests (#1 Clerk migration, #2 Phase 1 baseline and #3 Phase 13 handover) are already merged into `main`; the repository has no open PRs. Do not merge the remaining diverged historical branch refs a second time. Current deployment evidence and the Clerk domain blocker are recorded in [the Production status report](phase-13/current-production-status-2026-12-19.md).
 
-Clerk authentication PR #1 has been merged into `main` as `b445becad81ebd44146e1526ebc773cafdc725e7`. Production migration 0011 is applied and recorded in Drizzle's journal. It adds nullable unique `users.clerk_user_id` and relaxes the legacy `password_hash` NOT NULL constraint for Clerk-provisioned users without deleting existing hashes, user rows, sessions or password-reset tables. Production counts after migration: six users, six awaiting Clerk linking, zero null password hashes, twelve legacy sessions and zero password-reset-token rows.
-
-Both Production Vercel deployments from the merged commit reached READY. Live smoke checks returned HTTP 200 for web `/` and `/login`, API `/health` and `/health/ready` (database `ok`). GitHub post-merge CI #46 and Secret Scan #107 passed. The earlier 34/34 Production browser E2E was executed before Clerk cutover against legacy auth; it is not Clerk Production E2E. Clerk Preview browser checks and the 43/43 API/database suite passed during migration validation.
-
-The publishing worker secret is synchronized; manual GitHub Actions run #23 returned authenticated HTTP 200 with `processed: 0`, and a separate controlled mock due-job run succeeded with one persisted attempt. The project owner waived a separately managed backup/restore workflow (accepted risk); Clerk handles auth-related email delivery, so no Nexus Resend sender is required.
-
-**Remaining Phase 13 acceptance:** the project owner confirmed that the Production Clerk login test succeeded on 19 December 2026 (owner-reported smoke result). Separately verify existing-user linking through the verified primary email, profile persistence, logout/session restoration, authenticated profile/API access and Socket.IO; capture final demo evidence; complete README/handover and the official internship report. Three synthetic Production E2E identities remain pending cleanup approval and were not deleted.
+The next engineering milestone is to obtain a supported Clerk Production domain, configure its DNS records and complete authenticated Production verification. Academic completion then depends on obtaining the department's official report requirements and external approvals.
