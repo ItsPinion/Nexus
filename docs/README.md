@@ -11,6 +11,11 @@ This directory is the project record for Nexus and the source material for the i
 5. Capture screenshots and other evidence when a feature or test produces a meaningful result. Add a descriptive entry to the evidence register.
 6. Keep credentials, access tokens, private user data, and real secrets out of documentation and screenshots.
 
+## Release documents
+
+- [v1.0.0 release record](release-v1.0.0.md) — release scope, deployment, verification summary, accepted limitations and deferred work.
+- [Changelog](../CHANGELOG.md) — user-visible changes and release history.
+
 ## Documents
 
 - [Phase-by-phase development plan](plan.md) — ordered phases, tasks, deliverables, dependencies, exit criteria, and report evidence.
@@ -22,7 +27,7 @@ This directory is the project record for Nexus and the source material for the i
 - [Phase 11 live-integration readiness](phase-11/live-integration-readiness.md) — provider onboarding, security groundwork and live-integration decision gates.
 - [Phase 12 test matrix](phase-12/test-matrix.md) — cross-browser journeys, responsive matrix, load-smoke workload and current test boundaries.
 - [Phase 12 security review](phase-12/security-review.md) — authentication/authorization review, dependency audit findings and residual risks.
-- [Current Phase 13 Production status](phase-13/current-production-status-2026-12-19.md) — Git merge reconciliation, deployment topology, Neon state, Clerk domain blocker, verified checks and open gates.
+- [Current Phase 13 deployment status](phase-13/current-production-status-2026-12-19.md) — deployment topology, Neon state, Clerk environment classification and verification boundaries.
 - [Phase 13 hosted demo verification](evidence/phase-13-hosted-demo-check-2026-12-19.md) — Development key alignment, Vercel redeployments, live HTTP smoke results and the authenticated-browser verification boundary.
 - [Main-branch reconciliation](evidence/main-branch-reconciliation-2026-12-19.md) — Remote branch inventory, merged PR state, blob-level source checks and reconciliation of historical Phase 13 documentation.
 - [Phase 13 deployment architecture](phase-13/deployment-architecture.md) — current Vercel, Neon, API proxy, Socket.IO and Clerk environment topology.

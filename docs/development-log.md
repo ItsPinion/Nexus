@@ -392,7 +392,6 @@ Nexus is confirmed as a platform with its own posts and messaging persisted in P
 - Ran pnpm rebuild for both packages locally, verified argon2 hash/verify behavior, and reran the full workspace type-check successfully.
 - The first 5d62a52 Vercel deployments were still in the build/deploy queue when the correction was prepared; a follow-up commit will trigger the corrected builds.
 
-
 ## 2026-12-17 — Publishing worker reliability and CI hardening
 
 - Reviewed the deployed Nexus API, Socket.IO function, Neon integration, scheduled publishing workflow and current repository checks.
@@ -402,7 +401,6 @@ Nexus is confirmed as a platform with its own posts and messaging persisted in P
 - Enforced the documented 32-character minimum for the scheduled publishing worker bearer secret and added coverage for a missing or weak secret.
 - Added GitHub Actions CI for frozen pnpm installation, PostgreSQL 17 migrations, workspace type-check, production build, API/database tests and focused formatting checks.
 - Refreshed Phase 13 plan, feature-status and deployment notes to reflect the live Vercel/Neon topology and the successful scheduled endpoint call. A zero-job result confirms endpoint authentication and invocation; it is not evidence that a real due post was published.
-
 
 ## 2026-12-17 — Clerk migration staging and isolated Preview environment
 
@@ -425,7 +423,7 @@ Nexus is confirmed as a platform with its own posts and messaging persisted in P
 - Documented the Vercel HTTPS and Neon TLS/AES-256 at-rest provider boundary; no application-layer message encryption/E2EE is claimed.
 - Recorded the tested runtime/browser matrix and local health/readiness smoke threshold without presenting it as a production SLA.
 - Corrected stale Phase 1 validator assumptions and added `corepack pnpm test:phase1` to CI. The revised validator passed **153/153 checks**; full CI and secret scan passed.
-- Updated the evidence register and retained the work on branch `docs/phase-1-technical-review` in [PR #2](https://github.com/ItsPinion/Nexus/pull/2). The PR remains open because stakeholder approvals are still required. 
+- Updated the evidence register and retained the work on branch `docs/phase-1-technical-review` in [PR #2](https://github.com/ItsPinion/Nexus/pull/2). The PR remains open because stakeholder approvals are still required.
 
 ## 2026-12-19 — Clerk Production cutover and release verification
 
@@ -438,7 +436,6 @@ Nexus is confirmed as a platform with its own posts and messaging persisted in P
 - The project owner waived a separately managed backup/restore workflow; this is an accepted operational risk and no independent backup is claimed. Clerk manages authentication email delivery; no Nexus Resend sender is required for Clerk verification or password reset.
 - The project owner confirmed on 19 December 2026 that the Production Clerk login test completed successfully. This is owner-reported sign-in smoke evidence; no screenshot, browser trace or independent automation artifact was supplied. The existing 34/34 Production browser E2E was run before Clerk cutover against legacy auth and is not Clerk Production E2E. Verified-email account linking, profile persistence, logout/session restoration and authenticated Socket.IO remain separate checks unless explicitly confirmed.
 
-
 ## 2026-12-19 — Main-branch reconciliation and documentation refresh
 
 - Reviewed the GitHub pull-request inventory for `ItsPinion/Nexus`. PR #1 (Clerk migration), PR #2 (Phase 1 requirements/design baseline) and PR #3 (Phase 13 handover) are merged into `main`; there are no open pull requests. Remaining historical branch refs are not additional open PR work and were not force-merged or deleted.
@@ -447,7 +444,6 @@ Nexus is confirmed as a platform with its own posts and messaging persisted in P
 - Verified the same-origin web `/api/*` rewrite reaches the Hono API. An unauthenticated `GET /api/v1/users/me` returns the expected HTTP 401. The API runtime log review contained no authenticated profile request for the observed session.
 - Reconciled the deployment architecture, Production runbook, feature status, plan, evidence register, README and documentation index. Added `docs/phase-13/current-production-status-2026-12-19.md` as the current source of truth for deployment, database state, authentication blocker and open gates.
 - Preserved the accepted project-owner decision to waive separately managed backups. No Production accounts, identity links, database rows, credentials or environment variables were modified by this documentation pass.
-
 
 ## 2026-12-19 — Hosted Vercel demo Clerk Development key alignment
 
@@ -458,7 +454,6 @@ Nexus is confirmed as a platform with its own posts and messaging persisted in P
 - No application source, database schema, Production records or credentials were changed. The web's public publishable key was aligned; server-side secret values were not exposed in documentation.
 - Recorded E-050. This is a hosted demo/test configuration because the Vercel Production target deliberately uses Clerk Development. A signed-in hosted browser journey remains open; no live Clerk Production user-flow verification is claimed.
 
-
 ## 2026-12-19 — Full remote branch reconciliation
 
 - Enumerated all remote refs in `ItsPinion/Nexus`: `main`, `docs/phase-1-technical-review`, `feat/clerk-auth-migration` and `phase-13-production-readiness`.
@@ -467,3 +462,11 @@ Nexus is confirmed as a platform with its own posts and messaging persisted in P
 - Reviewed the Phase 13 branch's older deployment architecture/runbook/Neon files. Rather than merge stale deployment snapshots over newer main content, restored still-valid details to the current main documents: Vercel route/function mechanics, PostgreSQL connection-role/pool split, Socket.IO function boundaries, CORS/routing notes, and the dated 11 December isolated Neon snapshot restore evidence.
 - Added `docs/evidence/main-branch-reconciliation-2026-12-19.md` and indexed it as E-051.
 - Did not force-push, delete or overwrite historical branches. The divergence/ahead counts from GitHub compare are documented as commit-graph differences after PR integration; they are not missing-file counts.
+
+## 2026-12-20 — Nexus v1.0.0 release preparation
+
+- Standardized the root, web, API, database and shared workspace package versions at 1.0.0.
+- Reworked the README and feature-status document around the agreed MVP/demo release scope; added a dedicated v1.0.0 release record and changelog.
+- Updated the development plan, Phase 13 status and operations runbook to distinguish release-complete work from explicitly deferred Clerk Production, live-provider, hosted authenticated-browser and expanded operations work.
+- Preserved the evidence boundary: local integration tests and infrastructure smoke checks are not described as a successful hosted authenticated-user journey.
+- Prepared the release tag v1.0.0 on the consolidated main branch. No feature branches or application behavior changes are part of the release preparation.

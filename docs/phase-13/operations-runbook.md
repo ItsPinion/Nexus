@@ -3,7 +3,7 @@
 **Updated:** 19 December 2026  
 **Production web:** https://nexus-web-green.vercel.app  
 **Production API:** https://nexus-api-vert.vercel.app  
-**Current release state:** The Vercel Production-target web/API deployments now use matching Clerk Development credentials for the hosted demo; both deployments are READY and HTTP/Neon smoke checks pass. This is not a Clerk Production configuration. A signed-in hosted browser flow remains to be verified. See [hosted demo verification](../evidence/phase-13-hosted-demo-check-2026-12-19.md).
+**Current release state (v1.0.0, 20 December 2026):** The hosted MVP/demo release is complete within its declared scope. The Vercel web/API deployments are READY, use matching Clerk Development credentials, and pass HTTP/Neon readiness smoke checks. This is not a Clerk Production configuration. Hosted authenticated browser acceptance and live provider integrations are explicitly deferred beyond v1.0.0. See [the release record](../release-v1.0.0.md) and [hosted demo verification](../evidence/phase-13-hosted-demo-check-2026-12-19.md).
 
 ## 1. Pre-release checks
 
@@ -109,18 +109,18 @@ No live social provider was contacted. Mock publishing is the release boundary.
 
 ## 7. Environment-variable ownership
 
-| Variable | Project | Purpose |
-| --- | --- | --- |
-| `VITE_CLERK_PUBLISHABLE_KEY` | Web | Browser publishable key; no secret value |
-| `VITE_API_URL` | Web | Blank in Production to use same-origin `/api` rewrite |
-| `VITE_SOCKET_URL` | Web | Direct API origin for Socket.IO |
-| `CLERK_PUBLISHABLE_KEY` | API | Matching publishable key for token verification/config |
-| `CLERK_SECRET_KEY` | API | Server-only Clerk Backend API credential |
-| `WEB_ORIGIN` | API | Exact web origin accepted by CORS/auth policy |
-| `DATABASE_URL` | API | Neon pooled runtime connection |
-| `DATABASE_URL_DIRECT` | API | Neon direct runtime-role connection for Socket.IO LISTEN/NOTIFY |
-| `MIGRATION_DATABASE_URL` | Trusted migration environment | Direct owner-role connection; never put on the frontend |
-| `WORKER_SECRET` | API | Authenticated worker endpoint secret |
+| Variable                     | Project                       | Purpose                                                         |
+| ---------------------------- | ----------------------------- | --------------------------------------------------------------- |
+| `VITE_CLERK_PUBLISHABLE_KEY` | Web                           | Browser publishable key; no secret value                        |
+| `VITE_API_URL`               | Web                           | Blank in Production to use same-origin `/api` rewrite           |
+| `VITE_SOCKET_URL`            | Web                           | Direct API origin for Socket.IO                                 |
+| `CLERK_PUBLISHABLE_KEY`      | API                           | Matching publishable key for token verification/config          |
+| `CLERK_SECRET_KEY`           | API                           | Server-only Clerk Backend API credential                        |
+| `WEB_ORIGIN`                 | API                           | Exact web origin accepted by CORS/auth policy                   |
+| `DATABASE_URL`               | API                           | Neon pooled runtime connection                                  |
+| `DATABASE_URL_DIRECT`        | API                           | Neon direct runtime-role connection for Socket.IO LISTEN/NOTIFY |
+| `MIGRATION_DATABASE_URL`     | Trusted migration environment | Direct owner-role connection; never put on the frontend         |
+| `WORKER_SECRET`              | API                           | Authenticated worker endpoint secret                            |
 
 Never copy actual secret values into this runbook, commits, screenshots, tickets or chat.
 
@@ -130,7 +130,7 @@ Clerk manages sign-up verification and authentication-related password recovery.
 
 Social accounts, metrics and publishing are deterministic mock-provider features. Presence, typing and initial rate limiting are process-local. Live provider OAuth, live metrics, real publishing, multi-node presence/rate limiting, E2EE and a formal security certification are not claimed.
 
-Phase 13 remains in progress until Production Clerk authentication works under a supported domain, authenticated profile/chat journeys are recorded, and final demonstration evidence is captured. The academic report remains dependent on the department's official template, formatting instructions and deadline.
+Phase 13 is complete for the v1.0.0 hosted MVP/demo scope. A Clerk Production cutover and expanded authenticated hosted-browser acceptance are deferred beyond this release; they are not represented as completed. The academic report remains a separate deliverable dependent on the department's official template, formatting instructions and deadline.
 
 ## 9. Routing, origin and CORS checks
 
@@ -156,7 +156,7 @@ The initial Clerk database migration 0011 is additive and preserves existing use
 
 The five-minute GitHub Actions publishing trigger is best-effort. Manual run #23 returned HTTP 200 with `processed: 0`; that verifies the worker secret and endpoint invocation. A separate controlled mock due-job run completed with one persisted successful publishing attempt. Neither result represents real social-network publishing.
 
-The 30-minute Vercel warning/error query after the hosted demo redeployment returned no runtime error clusters for the web/API projects. Hobby runtime log retention is limited, and the selected time window is not continuous monitoring or an availability guarantee. A historical Socket.IO timeout group belonged to a Preview deployment, not the currently reviewed Production deployment; do not report it as a confirmed current Production incident.
+The 30-minute Vercel warning/error query after the hosted demo redeployment returned no runtime error clusters for the web/API projects. Hobby runtime log retention is limited, and the selected time window is not continuous monitoring or an availability guarantee. A historical Socket.IO timeout group is attributed by Vercel to the earlier Production API deployment dpl_6Q7AhqeQ5qjPNLjCefvbxRqiqCRH (main commit f728698), not the currently reviewed release deployment. Treat it as a historical timeout on the previous Production deployment, not as proof of a current-release timeout. The current release still requires normal authenticated chat observation.
 
 ## 12. Evidence and acceptance checklist
 
@@ -168,3 +168,11 @@ The 30-minute Vercel warning/error query after the hosted demo redeployment retu
 - [x] GitHub CI #86 and Secret Scan #153 passed on the branch-reconciliation baseline commit `f90d9827b45ca1e89d5cb969998a37cb20429387`. CI completed Phase 1 validation, PostgreSQL migrations, workspace type-check/build, API/database tests and formatting. A later documentation-only commit to this runbook/test log will trigger its own checks.
 - [ ] Complete the signed-in hosted Vercel browser journey: sign-in, verified-email link, profile update/reload, session restoration/logout and authenticated REST.
 - [ ] Verify authenticated Socket.IO connect, direct/group messaging, receipts and reconnect in the hosted browser.
+
+## 13. v1.0.0 release operating profile
+
+The v1.0.0 release is the hosted MVP/demo scope accepted by the project owner. The Vercel aliases are intended for demonstration/testing with Clerk Development credentials; do not represent this as a Clerk Production deployment or onboard real production users.
+
+The release includes the current implemented application features and mock social workflow. The operational boundaries in this runbook remain part of the release contract: presence/typing/rate-limit state is process-local, live social-provider integrations are not enabled, and no separately managed retained backup/restore service is claimed. The user-facing feature list and deferred scope are in [the release notes](../release-v1.0.0.md).
+
+No follow-up work is required to call the declared v1.0.0 MVP/demo scope released. Any change to the accepted environment, live-provider, scale or recovery boundaries belongs to a separately planned release.

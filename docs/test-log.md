@@ -568,23 +568,22 @@ The UI was type-checked and production-built but not exercised through browser a
 - This confirms the Production login flow was usable after the Clerk deployment. Existing-user verified-primary-email linking, profile persistence, logout/session restoration and authenticated API/Socket.IO behavior remain separate acceptance checks unless confirmed as part of the owner-run test.
 - The earlier 34/34 Production Chromium E2E predates the Clerk cutover and must not be attributed to the Clerk application.
 
-
 ## 19 December 2026 — Production Clerk session-restoration investigation
 
 **Environment:** Vercel Production web/API and Production Neon database.  
 **Application revision examined:** `main` commit `2006eba0b1d36336347aa0f4a7fa8fac7177c30d`.  
 **Browser evidence:** Owner-provided screenshot from `https://nexus-web-green.vercel.app`.
 
-| Check | Result | Meaning |
-| --- | --- | --- |
-| Vercel Production web deployment | READY | Web deployment is available |
-| Vercel Production API deployment | READY | API deployment is available |
-| Web `/api/v1/users/me`, no bearer token | HTTP 401 `UNAUTHENTICATED` | Expected protected-route behavior; same-origin proxy reaches Hono |
-| Clerk publishable key Frontend API host | `clerk.nexus-web-green.vercel.app` | Host extracted from the deployed `pk_live_` key |
-| Vercel web project custom domains | Only `nexus-web-green.vercel.app` | No custom domain is configured on the web project |
-| Production browser session restore | Stuck on loading screen | Clerk session restoration did not complete in the observed session |
-| Authenticated profile request in selected API logs | Not observed | Does not prove the authenticated API stage was reached |
-| Production runtime error query | No error clusters returned in the selected window | Does not rule out a client-side Clerk/FAPI failure |
+| Check                                              | Result                                            | Meaning                                                            |
+| -------------------------------------------------- | ------------------------------------------------- | ------------------------------------------------------------------ |
+| Vercel Production web deployment                   | READY                                             | Web deployment is available                                        |
+| Vercel Production API deployment                   | READY                                             | API deployment is available                                        |
+| Web `/api/v1/users/me`, no bearer token            | HTTP 401 `UNAUTHENTICATED`                        | Expected protected-route behavior; same-origin proxy reaches Hono  |
+| Clerk publishable key Frontend API host            | `clerk.nexus-web-green.vercel.app`                | Host extracted from the deployed `pk_live_` key                    |
+| Vercel web project custom domains                  | Only `nexus-web-green.vercel.app`                 | No custom domain is configured on the web project                  |
+| Production browser session restore                 | Stuck on loading screen                           | Clerk session restoration did not complete in the observed session |
+| Authenticated profile request in selected API logs | Not observed                                      | Does not prove the authenticated API stage was reached             |
+| Production runtime error query                     | No error clusters returned in the selected window | Does not rule out a client-side Clerk/FAPI failure                 |
 
 **Conclusion:** Clerk Production authentication is not verified. The current key points at a Frontend API hostname under `vercel.app`, while the owner has no domain/DNS control. Clerk's official Production instructions require a domain the owner controls. The exact failed Clerk network request remains unconfirmed because a browser console/network trace was not captured.
 
@@ -594,18 +593,16 @@ The UI was type-checked and production-built but not exercised through browser a
 
 **Follow-up required:** Use a supported owner-controlled domain for Clerk Production, redeploy matching Clerk keys, then capture successful browser initialization, authenticated profile access, verified-email identity linking, session restoration/logout and Socket.IO/chat behavior. The documentation-only commits that follow this entry must pass the repository CI and Secret Scan workflows; no application test result is inferred from this documentation change.
 
-
 ## 19 December 2026 — Documentation baseline CI and secret-scan result
 
 **Tested documentation baseline:** `main` commit `9c5d90840aafa9f388665da1b5325bb2eaf54536`.
 
-| Workflow | Run | Result |
-| --- | ---: | --- |
-| CI | #63 | Passed |
+| Workflow    |  Run | Result |
+| ----------- | ---: | ------ |
+| CI          |  #63 | Passed |
 | Secret Scan | #130 | Passed |
 
 CI #63 completed the Phase 1 design-artifact validator, database migration step, workspace TypeScript check, workspace production build and API/database test step successfully. Secret Scan #130 completed successfully. The tested commit changed documentation only; this result does not claim a new application-code or Production Clerk browser verification. Follow-up metadata-only documentation changes are committed after this tested baseline and trigger their own GitHub Actions runs.
-
 
 ## 19 December 2026 — Hosted Vercel demo smoke after Clerk Development key alignment
 
@@ -614,14 +611,14 @@ CI #63 completed the Phase 1 design-artifact validator, database migration step,
 
 The web Production publishable key initially remained `pk_live_` while the API Production publishable/secret keys were already `pk_test_`/`sk_test_`. Updated the web Production `VITE_CLERK_PUBLISHABLE_KEY` to the exact Development publishable key used by the API and redeployed both projects. The deployed JavaScript bundle contains a `pk_test_` key embedding `main-sawfly-3461.clerk.accounts.dev`.
 
-| Smoke check | Result |
-| --- | --- |
-| Web root, `/login`, `/register` | HTTP 200 |
-| API `/health` | HTTP 200 |
-| API `/health/ready` | HTTP 200; Neon database `ok` |
-| Same-origin `GET /api/v1/users/me`, no bearer token | HTTP 401 `UNAUTHENTICATED` (expected) |
-| Same-origin `GET /api/v1/conversations`, no bearer token | HTTP 401 `UNAUTHENTICATED` (expected) |
-| Vercel runtime error summaries, selected 30-minute window | No runtime errors returned |
+| Smoke check                                               | Result                                |
+| --------------------------------------------------------- | ------------------------------------- |
+| Web root, `/login`, `/register`                           | HTTP 200                              |
+| API `/health`                                             | HTTP 200                              |
+| API `/health/ready`                                       | HTTP 200; Neon database `ok`          |
+| Same-origin `GET /api/v1/users/me`, no bearer token       | HTTP 401 `UNAUTHENTICATED` (expected) |
+| Same-origin `GET /api/v1/conversations`, no bearer token  | HTTP 401 `UNAUTHENTICATED` (expected) |
+| Vercel runtime error summaries, selected 30-minute window | No runtime errors returned            |
 
 Vercel runtime logs confirmed the smoke requests reached the new API deployment. The unauthenticated 401s are authorization-boundary checks, not successful authenticated profile requests.
 
@@ -636,14 +633,14 @@ Vercel runtime logs confirmed the smoke requests reached the new API deployment.
 **Repository:** `ItsPinion/Nexus`  
 **Target:** `main`
 
-| Area | Compared file contents | Result |
-| --- | --- | --- |
-| Phase 1 | Data model, role/permission model, acceptance criteria, open decisions, proposed scope, Phase 1 README, Socket.IO contract, Phase 1 evidence, CI workflow and Phase 1 validator | Matching file blob SHAs on main and `docs/phase-1-technical-review` |
-| Clerk API | Auth middleware/service/tests, chat socket, publishing routes, social routes and API server | Matching file blob SHAs on main and `feat/clerk-auth-migration` |
-| Clerk data model | Migration 0011 and Drizzle user schema | Matching file blob SHAs |
-| Clerk web | Auth context, auth page, app bootstrap, app router, API client and app shell | Matching file blob SHAs |
-| Clerk E2E | Playwright config, helper, auth/chat/security specs | Matching file blob SHAs |
-| Phase 13 | Deployment architecture, operations runbook, Neon setup and Production smoke report | Historical branch files are older snapshots; current main documents are newer and have been reconciled with valid implementation details |
+| Area             | Compared file contents                                                                                                                                                          | Result                                                                                                                                   |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Phase 1          | Data model, role/permission model, acceptance criteria, open decisions, proposed scope, Phase 1 README, Socket.IO contract, Phase 1 evidence, CI workflow and Phase 1 validator | Matching file blob SHAs on main and `docs/phase-1-technical-review`                                                                      |
+| Clerk API        | Auth middleware/service/tests, chat socket, publishing routes, social routes and API server                                                                                     | Matching file blob SHAs on main and `feat/clerk-auth-migration`                                                                          |
+| Clerk data model | Migration 0011 and Drizzle user schema                                                                                                                                          | Matching file blob SHAs                                                                                                                  |
+| Clerk web        | Auth context, auth page, app bootstrap, app router, API client and app shell                                                                                                    | Matching file blob SHAs                                                                                                                  |
+| Clerk E2E        | Playwright config, helper, auth/chat/security specs                                                                                                                             | Matching file blob SHAs                                                                                                                  |
+| Phase 13         | Deployment architecture, operations runbook, Neon setup and Production smoke report                                                                                             | Historical branch files are older snapshots; current main documents are newer and have been reconciled with valid implementation details |
 
 **PR state:** PR #1, #2 and #3 are merged; GitHub reports zero open PRs. Four remote branches are present including `main`.
 
@@ -651,14 +648,34 @@ Vercel runtime logs confirmed the smoke requests reached the new API deployment.
 
 No local working tree was force-pushed or overwritten. No historical branch was deleted.
 
-
 ## 19 December 2026 — Main-branch reconciliation CI
 
 **Verified baseline commit:** `f90d9827b45ca1e89d5cb969998a37cb20429387`.
 
-| Workflow | Run | Result |
-| --- | ---: | --- |
-| CI | #86 | Passed |
+| Workflow    |  Run | Result |
+| ----------- | ---: | ------ |
+| CI          |  #86 | Passed |
 | Secret Scan | #153 | Passed |
 
 CI #86 completed Phase 1 design validation, PostgreSQL migration application, workspace type-check, production build, API/database integration tests and the focused formatting check. Secret Scan #153 completed successfully. This verifies the branch-reconciliation documentation baseline; it does not replace the pending signed-in hosted Clerk browser journey.
+
+## 20 December 2026 — v1.0.0 release validation
+
+**Scope:** Release documentation and version metadata on top of the consolidated main application baseline. No application runtime behavior or database schema was changed for this release-preparation pass.
+
+| Check                                   | Command / method                                                                                                 | Result                                                                                                                                                                                                                                    |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Workspace version alignment             | Inspect root, web, API, DB and shared package manifests                                                          | All five packages report version 1.0.0.                                                                                                                                                                                                   |
+| Lockfile consistency                    | corepack pnpm install --lockfile-only --ignore-scripts; corepack pnpm install --frozen-lockfile --ignore-scripts | Completed; frozen install reports the lockfile is up to date.                                                                                                                                                                             |
+| Changed-file formatting                 | Prettier check on all release-touched Markdown and package manifests                                             | Passed.                                                                                                                                                                                                                                   |
+| Workspace type-check                    | corepack pnpm typecheck                                                                                          | Passed for web, API, DB and shared packages.                                                                                                                                                                                              |
+| Production build                        | corepack pnpm build                                                                                              | Passed for web, API, DB and shared packages. The Vite build reports the existing large-chunk advisory; it does not fail the build.                                                                                                        |
+| Phase 1 design validator                | corepack pnpm test:phase1                                                                                        | 153 passed, 0 failed.                                                                                                                                                                                                                     |
+| Phase 2 isolated database/API harness   | ARCHIVE_PHASE2_RESULTS=1 corepack pnpm test:phase2                                                               | 20 gates passed, 0 failed. Fresh disposable PostgreSQL; full migrations applied; no schema drift; seed stayed empty; reset safety guards passed; API health/readiness and Socket.IO smoke passed; graceful shutdown passed.               |
+| Nested API/database integration suite   | Executed by the Phase 2 harness                                                                                  | 43 passed, 0 failed. Includes Clerk identity-link rules, protected routes, Socket.IO authentication, chat membership/history/receipts, worker recovery and provider security primitives.                                                  |
+| Cleanup                                 | Phase 2 harness cleanup                                                                                          | Temporary database container, volume, network and API process removed.                                                                                                                                                                    |
+| Repository-wide optional format command | corepack pnpm run format:check                                                                                   | Reports 24 formatting warnings in older existing files, including files outside this release diff. This optional whole-repository command is not the CI formatting gate. All files changed for v1.0.0 passed the targeted Prettier check. |
+
+**Live hosted smoke recheck:** the deployed web root returned HTTP 200; API /health returned HTTP 200; API /health/ready returned HTTP 200 with database status ok. An invalid Socket.IO token was rejected with UNAUTHENTICATED. Both Vercel Production deployment records were READY from the same consolidated main source baseline. These checks are infrastructure/auth-boundary evidence, not a hosted signed-in browser acceptance test.
+
+**CI baseline:** the consolidated main commit 563390a had successful GitHub CI and Secret Scan runs. CI completed Phase 1 validation, migrations, workspace type-check/build, API/database tests and the workflow's focused Prettier check. The release changes are documentation/version metadata only; GitHub Actions will run again on the release push.

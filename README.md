@@ -2,7 +2,15 @@
 
 A unified workspace for social media analytics, content scheduling, and real-time team messaging.
 
-**Current status (19 December 2026):** Nexus is deployed on Vercel with Neon PostgreSQL. The hosted Vercel demo now uses the same Clerk Development instance in both web and API projects; infrastructure smoke checks pass. This is a demo/test configuration, not Clerk Production authentication. A full signed-in hosted browser journey remains to be verified. See [hosted demo verification](docs/evidence/phase-13-hosted-demo-check-2026-12-19.md) and [current Production status](docs/phase-13/current-production-status-2026-12-19.md).
+**Release:** **v1.0.0 — 20 December 2026.** Nexus v1.0.0 is the first consolidated release of the agreed MVP/demo scope. The web app and API are deployed on Vercel with Neon PostgreSQL. The hosted deployment uses matching Clerk Development credentials and is intended for demonstration/testing, not real production-user authentication. See the [v1.0.0 release notes](docs/release-v1.0.0.md) and [hosted deployment verification](docs/evidence/phase-13-hosted-demo-check-2026-12-19.md).
+
+## v1.0.0 release scope
+
+This release delivers the current MVP: Clerk-backed identity integration, Nexus profiles and roles, direct/group messaging, realtime presence and receipts, post drafts, a content planner, mock social analytics, and scheduled mock publishing. The feature and test boundaries are documented rather than implied.
+
+The following are intentionally outside the v1.0.0 scope: Clerk Production credentials/domain, live social-provider OAuth/data/publishing, a public admin console, binary media uploads, message edit/delete, end-to-end encryption, horizontally shared presence/rate limiting, and a separately managed backup service. The hosted Vercel deployment uses Clerk Development credentials; do not use it to onboard real production users. These boundaries do not prevent the scoped MVP/demo release.
+
+Release details and the exact verification evidence are in [docs/release-v1.0.0.md](docs/release-v1.0.0.md) and [CHANGELOG.md](CHANGELOG.md).
 
 This is an internship project. The repository maintains a technical documentation trail under `docs/` for the eventual department project report.
 

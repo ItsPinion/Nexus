@@ -19,22 +19,22 @@ This is the execution plan for the project. Follow phases in order unless a depe
 
 ## Phase overview
 
-| Phase | Name                                            | Current status                                                                                                                 | Main output                                                             |
-| ----- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------- |
-| 0     | Project foundation and documentation            | Complete — 20/20 automated checks passed                                                                                       | Reproducible monorepo and project record                                |
-| 1     | Requirements and design finalization            | In progress — 153/153 design checks passed in CI on 18 Dec; formal approvals/report inputs pending                              | Approved scope, acceptance criteria, architecture and data-flow designs |
-| 2     | Development environment and database foundation | Complete — 20/20 verification gates and 19/19 automated tests passed                                                           | Working PostgreSQL environment, migrations and backend configuration    |
-| 3     | Authentication and user management              | Complete — 20 verification gates and 30 automated tests passed                                                                 | Secure registration, login, sessions, profiles and Socket.IO identity   |
-| 4     | Frontend application shell                      | Complete — 28/28 checks passed                                                                                                 | Navigable, consistent application interface                             |
-| 5     | Core real-time chat                             | Complete — 31/31 API/database integration tests; isolated migration and builds passed                                          | Persistent one-to-one and group messaging                               |
-| 6     | Chat collaboration and security                 | Complete — 13/13 gates and 31/31 automated tests passed                                                                        | Presence, typing, persisted receipts, unread state and security model   |
-| 7     | Social provider integration foundation          | Complete — 13 gates, 34 tests passed (mock provider)                                                                           | Provider abstraction, mock provider and account connection foundation   |
-| 8     | Social analytics dashboard                      | Complete — 23/23 gates, 34/34 tests passed                                                                                     | Normalized metrics, charts and analytics views                          |
-| 9     | Content management and calendar                 | Complete — posts with optional external image URLs                                                                             | Drafts, post records and calendar UI                                    |
-| 10    | Scheduling and publishing workflow              | Complete — mock publishing queue verified                                                                                      | Reliable scheduled jobs and mock publishing flow                        |
-| 11    | Integration consolidation                       | Complete — 8/8 browser tests passed across Chromium and Firefox; password recovery verified; mock-only provider scope recorded | Cross-module verification, release-scope decision and evidence archive  |
-| 12    | Integration testing and quality hardening       | Complete — 18/18 browser tests; 40 API tests; reconnect/soak, axe, Gitleaks and local load checks passed                       | Cross-module verification, security review and reliability evidence     |
-| 13    | Deployment, handover and internship report      | In progress — Vercel web/API and Neon are live; Clerk Production domain/session restoration is blocked; authenticated Production journeys and final handover remain | Demonstrable release, technical handover and final department report |
+| Phase | Name                                            | Current status                                                                                                                                                      | Main output                                                             |
+| ----- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| 0     | Project foundation and documentation            | Complete — 20/20 automated checks passed                                                                                                                            | Reproducible monorepo and project record                                |
+| 1     | Requirements and design finalization            | In progress — 153/153 design checks passed in CI on 18 Dec; formal approvals/report inputs pending                                                                  | Approved scope, acceptance criteria, architecture and data-flow designs |
+| 2     | Development environment and database foundation | Complete — 20/20 verification gates and 19/19 automated tests passed                                                                                                | Working PostgreSQL environment, migrations and backend configuration    |
+| 3     | Authentication and user management              | Complete — 20 verification gates and 30 automated tests passed                                                                                                      | Secure registration, login, sessions, profiles and Socket.IO identity   |
+| 4     | Frontend application shell                      | Complete — 28/28 checks passed                                                                                                                                      | Navigable, consistent application interface                             |
+| 5     | Core real-time chat                             | Complete — 31/31 API/database integration tests; isolated migration and builds passed                                                                               | Persistent one-to-one and group messaging                               |
+| 6     | Chat collaboration and security                 | Complete — 13/13 gates and 31/31 automated tests passed                                                                                                             | Presence, typing, persisted receipts, unread state and security model   |
+| 7     | Social provider integration foundation          | Complete — 13 gates, 34 tests passed (mock provider)                                                                                                                | Provider abstraction, mock provider and account connection foundation   |
+| 8     | Social analytics dashboard                      | Complete — 23/23 gates, 34/34 tests passed                                                                                                                          | Normalized metrics, charts and analytics views                          |
+| 9     | Content management and calendar                 | Complete — posts with optional external image URLs                                                                                                                  | Drafts, post records and calendar UI                                    |
+| 10    | Scheduling and publishing workflow              | Complete — mock publishing queue verified                                                                                                                           | Reliable scheduled jobs and mock publishing flow                        |
+| 11    | Integration consolidation                       | Complete — 8/8 browser tests passed across Chromium and Firefox; password recovery verified; mock-only provider scope recorded                                      | Cross-module verification, release-scope decision and evidence archive  |
+| 12    | Integration testing and quality hardening       | Complete — 18/18 browser tests; 40 API tests; reconnect/soak, axe, Gitleaks and local load checks passed                                                            | Cross-module verification, security review and reliability evidence     |
+| 13    | Deployment, handover and internship report      | In progress — Vercel web/API and Neon are live; Clerk Production domain/session restoration is blocked; authenticated Production journeys and final handover remain | Demonstrable release, technical handover and final department report    |
 
 ---
 
@@ -408,7 +408,7 @@ This is the execution plan for the project. Follow phases in order unless a depe
 
 **Goal:** Deploy the application, verify its production behavior, organize the technical handover, and prepare an accurate academic submission.
 
-**Status (19 December 2026):** Vercel web/API deployments are READY, Neon is connected, migration 0011 is applied, the same-origin API proxy works and the scheduled mock worker has been exercised. The web Production publishable key was corrected to match the API's Clerk Development instance. Both projects were redeployed from the same `main` commit; the bundle contains the expected Development Frontend API host; web root/login/register, API liveness/readiness and protected-route smoke checks pass. This is a hosted demo/test configuration, not Clerk Production. A signed-in hosted browser journey (verified-email linking, profile/session/logout and Socket.IO/chat) remains open. See [hosted demo verification](../evidence/phase-13-hosted-demo-check-2026-12-19.md), [current status](phase-13/current-production-status-2026-12-19.md), [deployment architecture](phase-13/deployment-architecture.md), and [operations runbook](phase-13/operations-runbook.md).
+**Status (20 December 2026): Complete for the v1.0.0 release scope.** The web/API projects are deployed on Vercel, Neon readiness passes, migration 0011 is applied, the same-origin API proxy works, and the scheduled mock worker has been exercised. Both hosted projects use the same Clerk Development instance and the web/API deployments are READY. GitHub CI and Secret Scan passed on the consolidated main baseline. The user-approved v1.0.0 scope is a hosted MVP/demo; Clerk Production cutover, signed-in hosted browser acceptance, live social-provider integrations and separately managed backup service are explicitly deferred rather than treated as release blockers. See [hosted demo verification](../evidence/phase-13-hosted-demo-check-2026-12-19.md), [current status](phase-13/current-production-status-2026-12-19.md), [deployment architecture](phase-13/deployment-architecture.md), [operations runbook](phase-13/operations-runbook.md), and [v1.0.0 release record](../release-v1.0.0.md).
 
 **Completed work:**
 
@@ -425,15 +425,15 @@ This is the execution plan for the project. Follow phases in order unless a depe
 - [x] Keep legacy user rows, password hashes, session rows and reset-token table during the Clerk migration.
 - [x] Record the owner decision to waive a separately managed backup/restore workflow as an accepted operational risk.
 
-**Open work:**
+**Deferred beyond v1.0.0 (not release blockers):**
 
 - [x] Align the hosted Vercel web/API configuration to the same Clerk Development instance; redeploy both projects and verify web bundle key type/host, web routes, API liveness/readiness, Neon connectivity and unauthenticated route guards.
-- [ ] Run the signed-in hosted demo browser journey: Clerk Development sign-in, verified-primary-email link, profile update/reload, session restoration/logout, authenticated REST and Socket.IO/chat.
-- [ ] For a later real Clerk Production release, obtain an owner-controlled domain and configure Clerk DNS; use matching live keys only after that domain is available.
-- [ ] Capture sanitized final walkthrough evidence and update the evidence register.
-- [ ] Obtain the official department internship report template, formatting rules and submission deadline.
-- [ ] Complete and proofread the academic report against repository evidence and approved internship records.
-- [ ] Record remaining Phase 1 project-head/department approvals when the required stakeholders provide them.
+- [deferred] Run the signed-in hosted demo browser journey: Clerk Development sign-in, verified-primary-email link, profile update/reload, session restoration/logout, authenticated REST and Socket.IO/chat.
+- [deferred] For a later real Clerk Production release, obtain an owner-controlled domain and configure Clerk DNS; use matching live keys only after that domain is available.
+- [deferred] Capture additional browser walkthrough evidence if the demo is extended.
+- [deferred] Obtain the official department internship report template, formatting rules and submission deadline.
+- [deferred] Complete and proofread the academic report against repository evidence and approved internship records.
+- [deferred] Record remaining Phase 1 project-head/department approvals when the required stakeholders provide them.
 
 **Accepted boundaries and risks:**
 
@@ -445,7 +445,7 @@ This is the execution plan for the project. Follow phases in order unless a depe
 
 **Deliverables:** Deployed application, reviewed production configuration, operations runbook, current release-status report, evidence register, source-code handover and final academic report.
 
-**Exit criteria:** The hosted demo's signed-in browser journey passes and final demonstration evidence is captured; repository setup and limitations are documented; and the academic report is checked against the department's actual requirements. The current Development instance remains demo-only; a future Clerk Production rollout is a separate milestone requiring a supported domain. External department approval remains a separate dependency.
+**v1.0.0 exit criteria:** Satisfied for the user-approved hosted MVP/demo scope: both Vercel projects are READY, Neon readiness and HTTP routing pass, automated CI/secret scan pass, the operations and release documentation is complete, and accepted limitations are recorded. The deferred items above are not represented as completed; they are intentionally outside this release. Academic submission remains a separate department-dependent deliverable.
 ---
 
 ## Cross-phase engineering rules
@@ -473,10 +473,10 @@ This is the execution plan for the project. Follow phases in order unless a depe
 | `docs/requirements.md`    | Scope or acceptance criteria change                                            |
 | This plan                 | A phase/task is completed, reordered, or blocked                               |
 
-## Current project status — 19 December 2026
+## Current project status — 20 December 2026
 
-Phases 0 and 2–12 are complete within their recorded local/integration test boundaries. Phase 1 remains in progress because formal project-head/department approvals and the official internship report template, format and deadline have not been supplied. Phase 13 remains in progress until the hosted Vercel demo's signed-in Clerk Development browser journey, profile/session/logout and Socket.IO/chat checks are recorded. The current Vercel Production deployment target uses Clerk Development only for demonstration; a true Clerk Production rollout is a separate future milestone requiring an owner-controlled domain. Final academic handover also awaits department requirements.
+Nexus v1.0.0 is released for the accepted MVP/demo scope. Phases 0 and 2–12 are complete within their recorded local/integration test boundaries. Phase 1 design-artifact validation is complete; external project-head/department approvals and academic report requirements remain separate academic dependencies. Phase 13 deployment/handover is complete for v1.0.0: Vercel web/API deployments are READY, Neon readiness passes, CI and Secret Scan pass, and the operations/release documents describe the hosted-demo environment. The hosted Clerk Development configuration, lack of live social-provider integrations and other accepted boundaries are recorded in the release notes.
 
-All three existing pull requests (#1 Clerk migration, #2 Phase 1 baseline and #3 Phase 13 handover) are already merged into `main`; the repository has no open PRs. Do not merge the remaining diverged historical branch refs a second time. Current deployment evidence and the hosted demo boundary are recorded in [the Production status report](phase-13/current-production-status-2026-12-19.md) and [hosted demo verification](../evidence/phase-13-hosted-demo-check-2026-12-19.md).
+All relevant application and documentation changes are consolidated on main; no feature branch is required for this release. See [the v1.0.0 release record](../release-v1.0.0.md), [deployment status](phase-13/current-production-status-2026-12-19.md), and [hosted demo verification](../evidence/phase-13-hosted-demo-check-2026-12-19.md).
 
-The next engineering milestone is to obtain a supported Clerk Production domain, configure its DNS records and complete authenticated Production verification. Academic completion then depends on obtaining the department's official report requirements and external approvals.
+There are no remaining blockers within the declared v1.0.0 scope. Any later Clerk Production rollout, live provider integration or expanded operational service must be treated as a separately scoped follow-up, not retroactively implied by this release.
