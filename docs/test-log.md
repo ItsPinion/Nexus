@@ -650,3 +650,15 @@ Vercel runtime logs confirmed the smoke requests reached the new API deployment.
 **Important interpretation:** GitHub compare ahead/behind numbers describe commit ancestry after branch divergence; they are not a file-level statement that those PR changes are absent from main. Direct blob comparisons of the source/Phase 1 files listed above confirm that the main branch already contains those changes.
 
 No local working tree was force-pushed or overwritten. No historical branch was deleted.
+
+
+## 19 December 2026 — Main-branch reconciliation CI
+
+**Verified baseline commit:** `f90d9827b45ca1e89d5cb969998a37cb20429387`.
+
+| Workflow | Run | Result |
+| --- | ---: | --- |
+| CI | #86 | Passed |
+| Secret Scan | #153 | Passed |
+
+CI #86 completed Phase 1 design validation, PostgreSQL migration application, workspace type-check, production build, API/database integration tests and the focused formatting check. Secret Scan #153 completed successfully. This verifies the branch-reconciliation documentation baseline; it does not replace the pending signed-in hosted Clerk browser journey.
