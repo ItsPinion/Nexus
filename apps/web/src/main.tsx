@@ -3,6 +3,7 @@ import ReactDOM from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import { ClerkProvider } from "@clerk/react";
 import App from "./App";
+import { TooltipProvider } from "./components/ui/tooltip";
 import { AuthProvider } from "./auth/AuthContext";
 import "./styles.css";
 
@@ -30,11 +31,13 @@ if (!publishableKey) {
   root.render(
     <React.StrictMode>
       <ClerkProvider publishableKey={publishableKey}>
-        <BrowserRouter>
-          <AuthProvider>
-            <App />
-          </AuthProvider>
-        </BrowserRouter>
+        <TooltipProvider>
+          <BrowserRouter>
+            <AuthProvider>
+              <App />
+            </AuthProvider>
+          </BrowserRouter>
+        </TooltipProvider>
       </ClerkProvider>
     </React.StrictMode>,
   );
