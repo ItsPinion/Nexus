@@ -100,3 +100,51 @@ Presence, typing and the initial rate-limit state are process-local. Multi-repli
 - [ ] Complete the academic report after obtaining the official department template and requirements.
 
 Phase 1 also remains in progress until external department/project-head approvals and official report inputs are recorded.
+
+## 9. Vercel routing and function implementation
+
+The current monorepo deployment is implemented as two Vercel projects with separate roots:
+
+- Web project: `nexus-web`, root `apps/web`, Vite/React SPA, Node.js 22.
+- API project: `nexus-api`, root `apps/api`, Hono HTTP function and dedicated Socket.IO function, Node.js 22.
+
+The routing configuration is source-controlled:
+
+- `apps/web/vercel.json` rewrites the web origin's `/api/:path*` to the API origin's matching `/api/:path*`, then sends other SPA routes to `/index.html`.
+- `apps/api/vercel.json` rewrites `/api/v1/:path*` to Hono's `/v1/:path*`. This avoids the Vercel reserved `/api/*` function namespace when serving versioned Hono API routes.
+- API functions include compiled `@nexus/db` and `@nexus/shared` workspace artifacts. The API source entry point is `apps/api/src/server.ts`.
+- Socket.IO is deployed separately from `apps/api/api/socket-io.ts`, at `/api/socket-io`, using WebSocket transport and the exact `WEB_ORIGIN` allowlist.
+
+The browser's HTTP API base remains empty in the web Production environment. This is intentional: HTTP requests use the same-origin web proxy. The direct API origin is only used for Socket.IO. Do not point `VITE_API_URL` at the separate API domain without redesigning and testing the browser-origin/session model.
+
+## 10. Neon connection roles and pool budgets
+
+The current implementation uses three distinct database connection purposes:
+
+| Purpose | Variable | Endpoint / role | Runtime behavior |
+| --- | --- | --- | --- |
+| Normal API queries | `DATABASE_URL` | Neon pooled endpoint, restricted `nexus_app` role | Postgres.js/Drizzle, `prepare: false`, max 5 connections per process |
+| Socket.IO Postgres adapter | `DATABASE_URL_DIRECT` | Direct endpoint, restricted `nexus_app` role | PostgreSQL LISTEN/NOTIFY, max 2 connections in the adapter pool |
+| Schema migrations | `MIGRATION_DATABASE_URL` | Direct endpoint, `nexus_owner` role | Trusted one-off migration environment only |
+
+The source implementation is in `packages/db/src/index.ts` and `apps/api/api/socket-io.ts`. The pooled Drizzle client disables named prepared statements to remain compatible with Neon's transaction pooling. API/worker processes and Socket.IO's adapter pool must be counted together when reviewing the database connection budget. Do not give the API's normal runtime owner-level migration privileges.
+
+Migration commands are deliberate release steps. Review pending SQL and apply migrations once using `corepack pnpm db:migrate` with the trusted migration environment. Do not run migrations at API startup.
+
+## 11. Publishing trigger and serverless boundaries
+
+The GitHub Actions workflow `.github/workflows/nexus-publishing-worker.yml` triggers the authenticated `POST /internal/publishing` endpoint every five minutes and can also be dispatched manually. The worker secret must match between Vercel API `WORKER_SECRET` and GitHub Actions `NEXUS_WORKER_SECRET`.
+
+The recorded manual run #23 returned authenticated HTTP 200 with `processed: 0`, meaning no job was due. A separate controlled mock due-job execution persisted one successful attempt. No real social provider was contacted. A scheduled GitHub Actions trigger is best-effort; it is not a precision scheduler.
+
+The Socket.IO function configuration explicitly sets `maxDuration: 300`. The presence/typing expiry and initial rate-limit state are process-local; do not assume distributed coordination across function instances. Authenticated reconnect behavior reloads durable conversation/message state from the API.
+
+## 12. Historical recovery verification and accepted posture
+
+A dated Neon snapshot/restore smoke was completed on 11 December 2026: a manual snapshot of the production `main` branch was restored to an isolated, expiring Neon branch. The restored branch reached `ready` with `restore_status: restored`; its twelve application tables and Drizzle migration journal matched the production inventory. The temporary snapshot and test branch expired on 12 December 2026. Production `main` was not replaced or modified.
+
+This is historical evidence that the restore path was exercised once. It is **not** a currently retained backup, a durable retention policy or a complete disaster-recovery/rollback rehearsal. The project owner later waived a separately managed backup/restore workflow; record that as an accepted operational risk. Vercel code rollback does not reverse database changes.
+
+## 13. Monitoring evidence boundaries
+
+A 30-minute Vercel runtime warning/error query after the hosted demo redeployment returned no runtime errors for either web or API project. This is a limited time-window observation, not continuous monitoring, an uptime SLA or proof that authenticated user flows work. Vercel Hobby runtime-log retention is limited; preserve meaningful release evidence in the repository rather than relying on long-term runtime log availability.
