@@ -105,7 +105,7 @@ Hobby runtime-log retention is limited; an attempted query beyond the available 
 
 ## 9. Remaining handover items
 
-- [x] Authenticated Production browser E2E: registration/login, HttpOnly refresh cookie, rotation, logout revocation, chat, persisted message history and Socket.IO reconnect.
+- [x] Authenticated Production browser E2E on the existing legacy-auth flow: registration/login, HttpOnly refresh cookie, rotation, logout revocation, chat, persisted message history and Socket.IO reconnect (34/34 checks). This is not Clerk Production evidence.
 - [x] Synchronise GitHub Actions NEXUS_WORKER_SECRET with Vercel API Production WORKER_SECRET and verify a successful manual run (#23, 19 December 2026).
 - [x] Process a controlled due mock publishing job and verify its persisted successful attempt record through the authenticated worker endpoint.
 - [x] Record the owner's decision to waive separately managed backups; retain this as an accepted operational risk, not an outstanding gate.
