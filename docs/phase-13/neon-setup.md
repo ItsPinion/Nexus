@@ -89,3 +89,26 @@ Clerk manages authentication-related verification and recovery email. A Nexus Re
 Production Clerk session restoration is currently blocked. The deployed live publishable key embeds `clerk.nexus-web-green.vercel.app`, and the project owner has no custom domain or DNS control. Clerk's Production deployment requires a domain the owner controls and DNS records. Do not treat the current Production browser as authenticated or switch Development credentials into the Production environment as a workaround. See [current Production status](current-production-status-2026-12-19.md).
 
 The worker endpoint secret is synchronized. Manual run #23 returned authenticated HTTP 200 with `processed: 0`; a separate controlled mock due-job run persisted one successful attempt.
+
+## Provisioned Neon implementation details — 19 December 2026
+
+The existing hosted project is:
+
+| Property | Provisioned state |
+| --- | --- |
+| Project | `nexus` |
+| Region | AWS Asia Pacific (Singapore), `aws-ap-southeast-1` |
+| PostgreSQL | 17 |
+| Primary branch | `main` |
+| Database | `nexus` |
+| Runtime role | `nexus_app`, restricted application read/write |
+| Migration role | `nexus_owner`, used only by the trusted Drizzle migration step |
+| Migration history | 11 committed migrations applied, including `0011_clerk_auth` |
+
+The DB package uses Postgres.js with `prepare: false` for transaction-pool compatibility and a maximum of five connections per normal API/worker process. `DATABASE_URL_DIRECT` is kept separate for Socket.IO PostgreSQL LISTEN/NOTIFY and uses the restricted runtime role. `MIGRATION_DATABASE_URL` is a direct connection using the owner role and must not be placed in the web app or ordinary API runtime. Real connection strings are intentionally not recorded here.
+
+## Historical isolated restore test — 11 December 2026
+
+A manual snapshot of Neon Production `main` was restored into a temporary isolated branch. The restored branch reached `ready` with `restore_status: restored`; twelve application tables and the Drizzle migration journal matched the source inventory. The temporary snapshot and restore branch expired on 12 December 2026. Production `main` was not replaced or modified.
+
+This test proves that a one-time isolated restore path worked at that date. It is not a current retained snapshot or a durable backup policy. The project owner later waived separately managed backup/restore as an accepted risk. Do not claim independent retained backup or complete disaster recovery.
