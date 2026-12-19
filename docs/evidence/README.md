@@ -167,3 +167,10 @@ The screenshot was supplied in the conversation and is not yet stored as a repos
 | E-050 | Hosted Vercel demo key alignment, redeployment and HTTP/Neon smoke | 2026-12-19 / `335070b` | `phase-13-hosted-demo-check-2026-12-19.md` | Web Production publishable key aligned to the API's Clerk Development instance; new web/API deployments READY; deployed bundle contains the Development FAPI host; web root/login/register returned 200; API liveness/readiness returned 200 with Neon `ok`; unauthenticated profile/conversation routes returned expected 401; selected 30-minute Vercel runtime error summaries were empty. Signed-in hosted browser flow remains unverified. |
 
 E-050 is hosted-demo/test evidence. Vercel's Production deployment target uses Clerk Development credentials; this is not a Clerk Production authentication release. The earlier E-049 screenshot predates the key correction and is retained as historical evidence of the mixed-key state.
+
+
+## Repository integration — main-branch reconciliation (19 December 2026)
+
+| Evidence ID | Item | Date / commit | Location | What it proves |
+| --- | --- | --- | --- | --- |
+| E-051 | Remote branch and PR reconciliation | 2026-12-19 / `f728698` | `main-branch-reconciliation-2026-12-19.md` | Four remote branches inventoried; PRs #1, #2 and #3 are merged; zero open PRs; core Phase 1 design/CI files and Clerk application/migration/E2E files were compared by blob SHA against main; the older Phase 13 branch docs were reconciled into current architecture, Neon and operations docs rather than reintroduced as stale snapshots. |
