@@ -3,7 +3,7 @@
 **Updated:** 19 December 2026  
 **Production web:** https://nexus-web-green.vercel.app  
 **Production API:** https://nexus-api-vert.vercel.app  
-**Current release state:** Deployed infrastructure is available. Production Clerk session restoration is blocked by the current Frontend API domain configuration. See [current Production status](current-production-status-2026-12-19.md).
+**Current release state:** The Vercel Production-target web/API deployments now use matching Clerk Development credentials for the hosted demo; both deployments are READY and HTTP/Neon smoke checks pass. This is not a Clerk Production configuration. A signed-in hosted browser flow remains to be verified. See [hosted demo verification](../evidence/phase-13-hosted-demo-check-2026-12-19.md).
 
 ## 1. Pre-release checks
 
@@ -40,20 +40,34 @@ Expected behavior:
 
 A 401 from the protected profile endpoint is not an authenticated profile test. Never remove authorization merely to make this smoke request return 200.
 
-## 3. Current Clerk Production blocker
+## 3. Hosted Clerk Development demo mode
 
-The Production page supplied on 19 December displays “Restoring your workspace / Checking your secure session…” indefinitely.
+The project owner has chosen to use the Clerk Development instance for the hosted Vercel demo because no custom domain is available.
 
-The current frontend waits for Clerk's `isLoaded` before proceeding. After a signed-in identity and token are available, it requests the protected Nexus profile. The browser screenshot and the absence of an authenticated profile request in the selected API logs place the observed failure before the authenticated profile-fetch stage; a browser console/network trace is still needed to identify the exact failed call.
+A mixed-instance configuration was found: the API's Production Vercel variables were Development keys (`pk_test_` / `sk_test_`), while the web's Production publishable key remained `pk_live_`. The web key was changed to the same Development publishable key as the API. Both Vercel projects were redeployed from the same `main` commit and reached READY.
 
-The Production bundle's `pk_live_` key embeds the Frontend API hostname `clerk.nexus-web-green.vercel.app`. The project owner has confirmed that no custom domain is available. Clerk's official [Production deployment guide](https://clerk.com/docs/guides/development/deployment/production) requires a domain the owner controls and DNS access. Clerk's [Vercel guide](https://clerk.com/docs/guides/development/deployment/vercel) says `*.vercel.app` cannot be used as a Clerk Production domain.
+Current non-secret configuration:
 
-Operational rule:
+- Web Production `VITE_CLERK_PUBLISHABLE_KEY`: Development `pk_test_`.
+- API Production `CLERK_PUBLISHABLE_KEY`: same Development `pk_test_`.
+- API Production `CLERK_SECRET_KEY`: Development `sk_test_`; server-side only.
+- Web `VITE_API_URL`: blank, so HTTP uses the same-origin `/api` rewrite.
+- Web `VITE_SOCKET_URL`: `https://nexus-api-vert.vercel.app`.
+- API `WEB_ORIGIN`: `https://nexus-web-green.vercel.app`.
 
-- Do not mark Clerk Production sign-in as verified while this domain blocker remains.
-- Do not replace Production live keys with Development keys and describe that as a production configuration.
-- Local/Preview tests may use the Clerk Development instance with environment-scoped test credentials.
-- Once a supported domain is available, configure the Clerk Frontend API DNS records from the Clerk dashboard, use matching keys in the web and API projects, redeploy and run the authenticated checks.
+The public browser bundle now embeds the Development Frontend API host `main-sawfly-3461.clerk.accounts.dev`.
+
+Live smoke checks after redeployment returned HTTP 200 for web `/`, `/login`, `/register`, API `/health` and Neon-backed `/health/ready`. Unauthenticated profile/conversation requests returned the expected 401 `UNAUTHENTICATED`. No Vercel runtime error clusters were returned in the selected 30-minute window.
+
+**Important:** Vercel labels this deployment target Production, but the Clerk instance is Development. Clerk states that Development instances have a relaxed security posture and are not suitable for production workloads. This setup is only for the hosted demo/test environment. Do not use it for real production users or describe it as a Clerk Production release.
+
+A real Clerk Production instance still requires a domain controlled by the project owner and the DNS records supplied by Clerk. Official guides:
+
+- https://clerk.com/docs/guides/development/deployment/production
+- https://clerk.com/docs/guides/development/deployment/vercel
+- https://clerk.com/docs/guides/development/managing-environments
+
+The current HTTP smoke checks do not prove a signed-in browser journey. Keep the authenticated sign-in, verified-email linking, profile persistence, session restore/logout, REST and Socket.IO checks open until run against the hosted demo. See [the evidence report](../evidence/phase-13-hosted-demo-check-2026-12-19.md).
 
 ## 4. Authentication verification sequence
 
