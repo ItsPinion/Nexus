@@ -165,6 +165,6 @@ The 30-minute Vercel warning/error query after the hosted demo redeployment retu
 - [x] API liveness and Neon-backed readiness returned HTTP 200.
 - [x] Same-origin protected profile and conversations routes returned the expected unauthenticated HTTP 401 without a token.
 - [x] Deployed web bundle was inspected and contains the Clerk Development publishable key/Frontend API host that matches the API environment.
-- [x] GitHub CI #78 and Secret Scan #145 passed on the documentation branch reconciliation baseline before the subsequent reconciliation-only commits. A fresh run is required on the final reconciliation commit.
+- [x] GitHub CI #86 and Secret Scan #153 passed on the branch-reconciliation baseline commit `f90d9827b45ca1e89d5cb969998a37cb20429387`. CI completed Phase 1 validation, PostgreSQL migrations, workspace type-check/build, API/database tests and formatting. A later documentation-only commit to this runbook/test log will trigger its own checks.
 - [ ] Complete the signed-in hosted Vercel browser journey: sign-in, verified-email link, profile update/reload, session restoration/logout and authenticated REST.
 - [ ] Verify authenticated Socket.IO connect, direct/group messaging, receipts and reconnect in the hosted browser.
