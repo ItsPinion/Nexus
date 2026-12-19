@@ -32,7 +32,7 @@ const io = new Server(httpServer, {
   transports: ["websocket"],
   cors: {
     origin: apiEnv.WEB_ORIGIN,
-    credentials: true,
+    credentials: false,
     methods: ["GET", "POST"],
   },
 });

@@ -1,12 +1,11 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { registerUser } from "./helpers";
+import { signInWithClerk } from "./helpers";
 
 test("authenticated application routes have no serious or critical axe violations", async ({
   page,
 }) => {
-  const email = `axe-${Date.now()}@example.test`;
-  await registerUser(page, "Accessibility User", email);
+  await signInWithClerk(page);
 
   const routes = [
     { name: "workspace", path: "/" },
@@ -34,10 +33,16 @@ test("authenticated application routes have no serious or critical axe violation
   }
 });
 
-test("login and password recovery screens have no serious or critical axe violations", async ({
+test("Clerk sign-in and sign-up screens have no serious or critical axe violations", async ({
   page,
 }) => {
-  for (const route of ["/login", "/forgot-password"]) {
+  if (!process.env.VITE_CLERK_PUBLISHABLE_KEY) {
+    test.skip(
+      true,
+      "VITE_CLERK_PUBLISHABLE_KEY is required to render Clerk UI.",
+    );
+  }
+  for (const route of ["/login", "/register"]) {
     await page.goto(route);
     await expect(page.getByRole("main")).toBeVisible();
     const results = await new AxeBuilder({ page })

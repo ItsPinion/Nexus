@@ -24,7 +24,7 @@ export const conversationMemberRole = pgEnum("conversation_member_role", [
 export const users = pgTable("users", {
   id: uuid("id").defaultRandom().primaryKey(),
   email: text("email").notNull().unique(),
-  passwordHash: text("password_hash").notNull(),
+  clerkUserId: text("clerk_user_id").unique(),
   displayName: text("display_name").notNull(),
   role: userRole("role").default("user").notNull(),
   createdAt: timestamp("created_at", { withTimezone: true })
@@ -34,56 +34,6 @@ export const users = pgTable("users", {
     .defaultNow()
     .notNull(),
 });
-
-export const sessions = pgTable(
-  "sessions",
-  {
-    id: uuid("id").defaultRandom().primaryKey(),
-    familyId: uuid("family_id").notNull(),
-    userId: uuid("user_id")
-      .notNull()
-      .references(() => users.id, { onDelete: "cascade" }),
-    accessTokenHash: text("access_token_hash").notNull().unique(),
-    refreshTokenHash: text("refresh_token_hash").notNull().unique(),
-    accessExpiresAt: timestamp("access_expires_at", {
-      withTimezone: true,
-    }).notNull(),
-    refreshExpiresAt: timestamp("refresh_expires_at", {
-      withTimezone: true,
-    }).notNull(),
-    rotatedAt: timestamp("rotated_at", { withTimezone: true }),
-    revokedAt: timestamp("revoked_at", { withTimezone: true }),
-    createdAt: timestamp("created_at", { withTimezone: true })
-      .defaultNow()
-      .notNull(),
-  },
-  (table) => [
-    index("sessions_family_id_idx").on(table.familyId),
-    index("sessions_user_id_idx").on(table.userId),
-    index("sessions_access_expires_at_idx").on(table.accessExpiresAt),
-    index("sessions_refresh_expires_at_idx").on(table.refreshExpiresAt),
-  ],
-);
-
-export const passwordResetTokens = pgTable(
-  "password_reset_tokens",
-  {
-    id: uuid("id").defaultRandom().primaryKey(),
-    userId: uuid("user_id")
-      .notNull()
-      .references(() => users.id, { onDelete: "cascade" }),
-    tokenHash: text("token_hash").notNull().unique(),
-    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
-    usedAt: timestamp("used_at", { withTimezone: true }),
-    createdAt: timestamp("created_at", { withTimezone: true })
-      .defaultNow()
-      .notNull(),
-  },
-  (table) => [
-    index("password_reset_tokens_user_id_idx").on(table.userId),
-    index("password_reset_tokens_expires_at_idx").on(table.expiresAt),
-  ],
-);
 
 export const conversations = pgTable(
   "conversations",

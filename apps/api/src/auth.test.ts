@@ -1,506 +1,121 @@
 import assert from "node:assert/strict";
-import { after, test } from "node:test";
 import { randomUUID } from "node:crypto";
+import { after, test } from "node:test";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
-import { Server as SocketServer } from "socket.io";
-import { io as socketClient } from "socket.io-client";
+import { Server } from "socket.io";
+import { io as createSocketClient } from "socket.io-client";
+import { closeDatabase, db, users } from "@nexus/db";
 import { eq } from "drizzle-orm";
 import {
-  closeDatabase,
-  db,
-  passwordResetTokens,
-  sessions,
-  users,
-} from "@nexus/db";
+  createSocketAuthMiddleware,
+  type AuthenticateToken,
+} from "./auth/middleware.js";
 import { createApp } from "./server.js";
-import { socketAuthMiddleware } from "./auth/middleware.js";
-import { hashOpaqueToken } from "./auth/crypto.js";
-import { InMemoryRateLimiter } from "./auth/rate-limiter.js";
-import type { PublicUser } from "./auth/service.js";
+import { registerChatSocketHandlers } from "./chat/socket.js";
+import { syncClerkUser } from "./auth/service.js";
 
-const ORIGIN = "http://localhost:5173";
-const createdEmails: string[] = [];
-const defaultHeaders = {
-  origin: ORIGIN,
-  "content-type": "application/json",
-};
-
-function makeApp(ip = "192.0.2.10") {
-  return createApp({
-    rateLimiter: new InMemoryRateLimiter(),
-    getClientIp: () => ip,
-  });
-}
-
-async function register(app: ReturnType<typeof makeApp>, email?: string) {
-  const normalizedEmail = email ?? `phase3-${randomUUID()}@example.test`;
-  createdEmails.push(normalizedEmail.toLowerCase());
-  const response = await app.request("/api/v1/auth/register", {
-    method: "POST",
-    headers: defaultHeaders,
-    body: JSON.stringify({
-      displayName: "Nexus Tester",
-      email: normalizedEmail,
-      password: "correct horse battery staple",
-    }),
-  });
-  return { response, email: normalizedEmail.toLowerCase() };
-}
-
-function readRefreshCookie(response: Response): string {
-  const header = response.headers.get("set-cookie") ?? "";
-  const match = /nexus_refresh=([^;]*)/.exec(header);
-  assert.ok(match?.[1], "response must issue a refresh cookie");
-  return match[1];
-}
-
-async function login(app: ReturnType<typeof makeApp>, email: string) {
-  return app.request("/api/v1/auth/login", {
-    method: "POST",
-    headers: defaultHeaders,
-    body: JSON.stringify({
-      email,
-      password: "correct horse battery staple",
-    }),
-  });
-}
-
-async function json<T>(response: Response): Promise<T> {
-  return (await response.json()) as T;
-}
-
-test("registration validates input, normalizes email, and never accepts a public admin role", async () => {
-  const app = makeApp();
-  const email = `  Phase3-${randomUUID()}@Example.Test  `;
-  const response = await app.request("/api/v1/auth/register", {
-    method: "POST",
-    headers: defaultHeaders,
-    body: JSON.stringify({
-      displayName: "Nexus Tester",
-      email,
-      password: "correct horse battery staple",
-      role: "admin",
-    }),
-  });
-  assert.equal(response.status, 400);
-
-  const shortPassword = await app.request("/api/v1/auth/register", {
-    method: "POST",
-    headers: defaultHeaders,
-    body: JSON.stringify({
-      displayName: "Nexus Tester",
-      email: `short-${randomUUID()}@example.test`,
-      password: "12345678901",
-    }),
-  });
-  assert.equal(shortPassword.status, 400);
-
-  const longPassword = await app.request("/api/v1/auth/register", {
-    method: "POST",
-    headers: defaultHeaders,
-    body: JSON.stringify({
-      displayName: "Nexus Tester",
-      email: `long-${randomUUID()}@example.test`,
-      password: "x".repeat(129),
-    }),
-  });
-  assert.equal(longPassword.status, 400);
-
-  const valid = await register(app);
-  assert.equal(valid.response.status, 201);
-  const body = await json<{ data: { user: PublicUser } }>(valid.response);
-  assert.equal(body.data.user.email, valid.email);
-  assert.equal(body.data.user.role, "user");
-  assert.equal("passwordHash" in body.data.user, false);
-
-  const [stored] = await db
-    .select()
-    .from(users)
-    .where(eq(users.email, valid.email));
-  assert.ok(stored?.passwordHash.startsWith("$argon2id$"));
-  assert.notEqual(stored?.passwordHash, "correct horse battery staple");
-
-  const duplicate = await register(app, valid.email);
-  assert.equal(duplicate.response.status, 409);
-  assert.equal(
-    (await json<{ error: { code: string } }>(duplicate.response)).error.code,
-    "EMAIL_ALREADY_REGISTERED",
-  );
-});
-
-test("invalid credentials use one generic error and a valid login creates a short-lived bearer session", async () => {
-  const app = makeApp();
-  const { email } = await register(app);
-  const unknown = await app.request("/api/v1/auth/login", {
-    method: "POST",
-    headers: defaultHeaders,
-    body: JSON.stringify({
-      email: "missing@example.test",
-      password: "incorrect",
-    }),
-  });
-  const wrongPassword = await app.request("/api/v1/auth/login", {
-    method: "POST",
-    headers: defaultHeaders,
-    body: JSON.stringify({ email, password: "wrong-password" }),
-  });
-  assert.equal(unknown.status, 401);
-  assert.equal(wrongPassword.status, 401);
-  const unknownError = (
-    await json<{ error: { code: string; message: string } }>(unknown)
-  ).error;
-  const passwordError = (
-    await json<{ error: { code: string; message: string } }>(wrongPassword)
-  ).error;
-  assert.equal(unknownError.code, passwordError.code);
-  assert.equal(unknownError.message, passwordError.message);
-
-  const response = await login(app, email);
-  assert.equal(response.status, 200);
-  const body = await json<{
-    data: {
-      user: PublicUser;
-      accessToken: string;
-      tokenType: string;
-      expiresAt: string;
+const userId = randomUUID();
+const tokenToIdentity = new Map<
+  string,
+  {
+    user: {
+      id: string;
+      email: string;
+      displayName: string;
+      role: "user" | "admin";
     };
-  }>(response);
-  assert.equal(body.data.user.email, email);
-  assert.equal(body.data.tokenType, "Bearer");
-  assert.equal(response.headers.get("cache-control"), "no-store");
-  assert.ok(body.data.accessToken.length >= 40);
-  assert.ok(Date.parse(body.data.expiresAt) > Date.now());
-  const cookie = readRefreshCookie(response);
-  assert.match(response.headers.get("set-cookie") ?? "", /HttpOnly/i);
-  assert.match(response.headers.get("set-cookie") ?? "", /SameSite=Lax/i);
-  assert.match(
-    response.headers.get("set-cookie") ?? "",
-    /Path=\/api\/v1\/auth/i,
-  );
-  assert.ok(cookie.length >= 40);
-  assert.doesNotMatch(JSON.stringify(body), /refreshToken|passwordHash/);
+    clerkUserId: string;
+    clerkSessionId: string;
+  }
+>();
+
+const authenticate: AuthenticateToken = async (token) =>
+  tokenToIdentity.get(token) ?? null;
+
+function testApp() {
+  return createApp({ authenticate });
+}
+
+after(async () => {
+  tokenToIdentity.clear();
+  await closeDatabase();
 });
 
-test("authenticated profile is self-scoped and only displayName is editable", async () => {
-  const app = makeApp();
-  const first = await register(app);
-  const second = await register(app);
-  const firstLogin = await login(app, first.email);
-  const firstData = await json<{
-    data: { accessToken: string; user: PublicUser };
-  }>(firstLogin);
-  const token = firstData.data.accessToken;
+test("protected API routes reject requests without a Clerk bearer token", async () => {
+  const response = await testApp().request("/api/v1/users/me");
+  assert.equal(response.status, 401);
+  const body = await response.json();
+  assert.equal(body.error.code, "UNAUTHENTICATED");
+});
 
-  const anonymous = await app.request("/api/v1/users/me");
-  assert.equal(anonymous.status, 401);
+test("a verified Clerk identity is attached to the Nexus profile context", async () => {
+  const token = randomUUID();
+  tokenToIdentity.set(token, {
+    user: {
+      id: userId,
+      email: "clerk-user@example.test",
+      displayName: "Clerk User",
+      role: "user",
+    },
+    clerkUserId: "user_test_clerk_123",
+    clerkSessionId: "sess_test_123",
+  });
 
-  const profile = await app.request("/api/v1/users/me", {
+  const response = await testApp().request("/api/v1/users/me", {
     headers: { authorization: `Bearer ${token}` },
   });
-  assert.equal(profile.status, 200);
-  const profileBody = await json<{ data: { user: PublicUser } }>(profile);
-  assert.equal(profileBody.data.user.id, firstData.data.user.id);
-  assert.equal(profileBody.data.user.email, first.email);
-  assert.notEqual(profileBody.data.user.email, second.email);
-
-  const updated = await app.request("/api/v1/users/me", {
-    method: "PATCH",
-    headers: { ...defaultHeaders, authorization: `Bearer ${token}` },
-    body: JSON.stringify({ displayName: "Updated Display Name" }),
+  assert.equal(response.status, 200);
+  const body = (await response.json()) as {
+    data: {
+      user: { id: string; email: string; displayName: string; role: string };
+    };
+  };
+  assert.deepEqual(body.data.user, {
+    id: userId,
+    email: "clerk-user@example.test",
+    displayName: "Clerk User",
+    role: "user",
   });
-  assert.equal(updated.status, 200);
-  assert.equal(
-    (await json<{ data: { user: PublicUser } }>(updated)).data.user.displayName,
-    "Updated Display Name",
-  );
+});
 
-  const badOriginUpdate = await app.request("/api/v1/users/me", {
-    method: "PATCH",
-    headers: {
-      "content-type": "application/json",
-      origin: "https://attacker.example",
-      authorization: `Bearer ${token}`,
+test("invalid Clerk credentials are rejected and the old password endpoints are gone", async () => {
+  const invalid = await testApp().request("/api/v1/users/me", {
+    headers: { authorization: "Bearer not-a-valid-clerk-token" },
+  });
+  assert.equal(invalid.status, 401);
+
+  const legacyLogin = await testApp().request("/api/v1/auth/login", {
+    method: "POST",
+  });
+  assert.equal(legacyLogin.status, 404);
+});
+
+test("Socket.IO accepts mapped Clerk sessions and rejects missing or invalid tokens", async () => {
+  const token = randomUUID();
+  tokenToIdentity.set(token, {
+    user: {
+      id: userId,
+      email: "socket-user@example.test",
+      displayName: "Socket User",
+      role: "user",
     },
-    body: JSON.stringify({ displayName: "Cross-site Update" }),
+    clerkUserId: "user_socket_test",
+    clerkSessionId: "sess_socket_test",
   });
-  assert.equal(badOriginUpdate.status, 403);
-
-  const escalation = await app.request("/api/v1/users/me", {
-    method: "PATCH",
-    headers: { ...defaultHeaders, authorization: `Bearer ${token}` },
-    body: JSON.stringify({
-      displayName: "Attacker",
-      role: "admin",
-      email: second.email,
-    }),
-  });
-  assert.equal(escalation.status, 400);
-  const invalidToken = await app.request("/api/v1/users/me", {
-    headers: { authorization: "Bearer not-a-valid-token" },
-  });
-  assert.equal(invalidToken.status, 401);
-});
-
-test("refresh rotation invalidates the old access token and replay revokes the entire token family", async () => {
-  const app = makeApp();
-  const { email } = await register(app);
-  const loggedIn = await login(app, email);
-  const firstBody = await json<{ data: { accessToken: string } }>(loggedIn);
-  const oldRefresh = readRefreshCookie(loggedIn);
-
-  const refreshed = await app.request("/api/v1/auth/refresh", {
-    method: "POST",
-    headers: { origin: ORIGIN, cookie: `nexus_refresh=${oldRefresh}` },
-  });
-  assert.equal(refreshed.status, 200);
-  const nextBody = await json<{ data: { accessToken: string } }>(refreshed);
-  const newRefresh = readRefreshCookie(refreshed);
-  assert.notEqual(newRefresh, oldRefresh);
-
-  const oldAccess = await app.request("/api/v1/users/me", {
-    headers: { authorization: `Bearer ${firstBody.data.accessToken}` },
-  });
-  assert.equal(oldAccess.status, 401);
-  const newAccess = await app.request("/api/v1/users/me", {
-    headers: { authorization: `Bearer ${nextBody.data.accessToken}` },
-  });
-  assert.equal(newAccess.status, 200);
-
-  const replay = await app.request("/api/v1/auth/refresh", {
-    method: "POST",
-    headers: { origin: ORIGIN, cookie: `nexus_refresh=${oldRefresh}` },
-  });
-  assert.equal(replay.status, 401);
-
-  const familyAccess = await app.request("/api/v1/users/me", {
-    headers: { authorization: `Bearer ${nextBody.data.accessToken}` },
-  });
-  assert.equal(familyAccess.status, 401);
-  const familyRefresh = await app.request("/api/v1/auth/refresh", {
-    method: "POST",
-    headers: { origin: ORIGIN, cookie: `nexus_refresh=${newRefresh}` },
-  });
-  assert.equal(familyRefresh.status, 401);
-});
-
-test("expired access tokens are rejected while a valid refresh can issue a new token", async () => {
-  const app = makeApp();
-  const { email } = await register(app);
-  const loggedIn = await login(app, email);
-  const body = await json<{ data: { accessToken: string } }>(loggedIn);
-  const refreshCookie = readRefreshCookie(loggedIn);
-
-  await db
-    .update(sessions)
-    .set({ accessExpiresAt: new Date(Date.now() - 1_000) })
-    .where(eq(sessions.refreshTokenHash, hashOpaqueToken(refreshCookie)));
-
-  const expiredAccess = await app.request("/api/v1/users/me", {
-    headers: { authorization: `Bearer ${body.data.accessToken}` },
-  });
-  assert.equal(expiredAccess.status, 401);
-
-  const refreshed = await app.request("/api/v1/auth/refresh", {
-    method: "POST",
-    headers: { origin: ORIGIN, cookie: `nexus_refresh=${refreshCookie}` },
-  });
-  assert.equal(refreshed.status, 200);
-});
-
-test("expired refresh tokens revoke their session family", async () => {
-  const app = makeApp();
-  const { email } = await register(app);
-  const loggedIn = await login(app, email);
-  const body = await json<{ data: { accessToken: string } }>(loggedIn);
-  const refreshCookie = readRefreshCookie(loggedIn);
-
-  await db
-    .update(sessions)
-    .set({ refreshExpiresAt: new Date(Date.now() - 1_000) })
-    .where(eq(sessions.refreshTokenHash, hashOpaqueToken(refreshCookie)));
-
-  const expiredRefresh = await app.request("/api/v1/auth/refresh", {
-    method: "POST",
-    headers: { origin: ORIGIN, cookie: `nexus_refresh=${refreshCookie}` },
-  });
-  assert.equal(expiredRefresh.status, 401);
-  const access = await app.request("/api/v1/users/me", {
-    headers: { authorization: `Bearer ${body.data.accessToken}` },
-  });
-  assert.equal(access.status, 401);
-});
-
-test("logout revokes the current family and expires the refresh cookie", async () => {
-  const app = makeApp();
-  const { email } = await register(app);
-  const loggedIn = await login(app, email);
-  const body = await json<{ data: { accessToken: string } }>(loggedIn);
-  const refreshCookie = readRefreshCookie(loggedIn);
-
-  const logout = await app.request("/api/v1/auth/logout", {
-    method: "POST",
-    headers: { origin: ORIGIN, cookie: `nexus_refresh=${refreshCookie}` },
-  });
-  assert.equal(logout.status, 200);
-  assert.match(logout.headers.get("set-cookie") ?? "", /Max-Age=0/i);
-  assert.deepEqual(
-    (await json<{ data: { loggedOut: boolean } }>(logout)).data,
-    { loggedOut: true },
-  );
-
-  const access = await app.request("/api/v1/users/me", {
-    headers: { authorization: `Bearer ${body.data.accessToken}` },
-  });
-  assert.equal(access.status, 401);
-});
-
-test("password reset is enumeration-safe, single-use, expires old sessions, and updates credentials", async () => {
-  let deliveredUrl = "";
-  let resolveDelivery!: () => void;
-  const delivered = new Promise<void>((resolve) => {
-    resolveDelivery = resolve;
-  });
-  const app = createApp({
-    rateLimiter: new InMemoryRateLimiter(),
-    getClientIp: () => "203.0.113.45",
-    sendResetEmail: async (_email, url) => {
-      deliveredUrl = url;
-      resolveDelivery();
-    },
-  });
-  const { email } = await register(app);
-  const loggedIn = await login(app, email);
-  const oldAccess = (await json<{ data: { accessToken: string } }>(loggedIn))
-    .data.accessToken;
-
-  const requestReset = (address: string) =>
-    app.request("/api/v1/auth/forgot-password", {
-      method: "POST",
-      headers: defaultHeaders,
-      body: JSON.stringify({ email: address }),
-    });
-  const known = await requestReset(email);
-  const unknown = await requestReset("not-registered@example.test");
-  assert.equal(known.status, 200);
-  assert.equal(unknown.status, 200);
-  assert.deepEqual(
-    (await json<{ data: unknown }>(known)).data,
-    (await json<{ data: unknown }>(unknown)).data,
-  );
-  await delivered;
-  assert.ok(
-    deliveredUrl.startsWith("http://localhost:5173/reset-password?token="),
-  );
-  const token = new URL(deliveredUrl).searchParams.get("token");
-  assert.ok(token);
-  const [storedToken] = await db.select().from(passwordResetTokens);
-  assert.ok(storedToken?.tokenHash);
-  assert.notEqual(storedToken?.tokenHash, token);
-
-  const changed = await app.request("/api/v1/auth/reset-password", {
-    method: "POST",
-    headers: defaultHeaders,
-    body: JSON.stringify({
-      token,
-      password: "a much stronger replacement passphrase",
-    }),
-  });
-  assert.equal(changed.status, 200);
-  const replay = await app.request("/api/v1/auth/reset-password", {
-    method: "POST",
-    headers: defaultHeaders,
-    body: JSON.stringify({ token, password: "another replacement passphrase" }),
-  });
-  assert.equal(replay.status, 400);
-
-  const oldSession = await app.request("/api/v1/users/me", {
-    headers: { authorization: `Bearer ${oldAccess}` },
-  });
-  assert.equal(oldSession.status, 401);
-  assert.equal((await login(app, email)).status, 401);
-  const newLogin = await app.request("/api/v1/auth/login", {
-    method: "POST",
-    headers: defaultHeaders,
-    body: JSON.stringify({
-      email,
-      password: "a much stronger replacement passphrase",
-    }),
-  });
-  assert.equal(newLogin.status, 200);
-});
-
-test("cookie-backed authentication routes reject untrusted and missing origins", async () => {
-  const app = makeApp();
-  const badOrigin = await app.request("/api/v1/auth/register", {
-    method: "POST",
-    headers: {
-      "content-type": "application/json",
-      origin: "https://attacker.example",
-    },
-    body: JSON.stringify({
-      displayName: "Nexus Tester",
-      email: `origin-${randomUUID()}@example.test`,
-      password: "correct horse battery staple",
-    }),
-  });
-  assert.equal(badOrigin.status, 403);
-
-  const missingOrigin = await app.request("/api/v1/auth/logout", {
-    method: "POST",
-  });
-  assert.equal(missingOrigin.status, 403);
-});
-
-test("registration and failed-login rate limits return 429 and Retry-After", async () => {
-  const registrationApp = makeApp("198.51.100.9");
-  for (let attempt = 0; attempt < 5; attempt += 1) {
-    const invalid = await registrationApp.request("/api/v1/auth/register", {
-      method: "POST",
-      headers: defaultHeaders,
-      body: JSON.stringify({ displayName: "x" }),
-    });
-    assert.equal(invalid.status, 400);
-  }
-  const limitedRegistration = await registrationApp.request(
-    "/api/v1/auth/register",
-    {
-      method: "POST",
-      headers: defaultHeaders,
-      body: JSON.stringify({ displayName: "x" }),
-    },
-  );
-  assert.equal(limitedRegistration.status, 429);
-  assert.ok(Number(limitedRegistration.headers.get("retry-after")) > 0);
-
-  const loginApp = makeApp("198.51.100.10");
-  const { email } = await register(loginApp);
-  for (let attempt = 0; attempt < 10; attempt += 1) {
-    const failed = await loginApp.request("/api/v1/auth/login", {
-      method: "POST",
-      headers: defaultHeaders,
-      body: JSON.stringify({ email, password: "wrong-password" }),
-    });
-    assert.equal(failed.status, 401);
-  }
-  const limitedLogin = await loginApp.request("/api/v1/auth/login", {
-    method: "POST",
-    headers: defaultHeaders,
-    body: JSON.stringify({ email, password: "wrong-password" }),
-  });
-  assert.equal(limitedLogin.status, 429);
-  assert.ok(Number(limitedLogin.headers.get("retry-after")) > 0);
-});
-
-test("Socket.IO accepts the same valid bearer identity and rejects unauthenticated clients", async () => {
-  const app = makeApp();
-  const { email } = await register(app);
-  const loggedIn = await login(app, email);
-  const body = await json<{ data: { accessToken: string } }>(loggedIn);
 
   const httpServer = createServer();
-  const ioServer = new SocketServer(httpServer, { cors: { origin: ORIGIN } });
-  ioServer.use(socketAuthMiddleware);
+  const ioServer = new Server(httpServer, { transports: ["websocket"] });
+  ioServer.use(createSocketAuthMiddleware(authenticate));
+  registerChatSocketHandlers(ioServer);
+  ioServer.on("connection", (socket) => {
+    socket.emit("identity:ready", {
+      userId: (socket.data.user as { id: string }).id,
+      clerkUserId: socket.data.clerkUserId,
+      clerkSessionId: socket.data.clerkSessionId,
+    });
+  });
+
   await new Promise<void>((resolve) =>
     httpServer.listen(0, "127.0.0.1", resolve),
   );
@@ -508,45 +123,178 @@ test("Socket.IO accepts the same valid bearer identity and rejects unauthenticat
   const url = `http://127.0.0.1:${address.port}`;
 
   try {
-    const accepted = socketClient(url, {
-      auth: { accessToken: body.data.accessToken },
-      timeout: 3_000,
+    const client = createSocketClient(url, {
+      transports: ["websocket"],
+      auth: { token },
       reconnection: false,
     });
-    await new Promise<void>((resolve, reject) => {
-      accepted.once("connect", () => resolve());
-      accepted.once("connect_error", reject);
+    const identity = new Promise<{
+      userId: string;
+      clerkUserId: string;
+      clerkSessionId: string;
+    }>((resolve, reject) => {
+      client.once("identity:ready", resolve);
+      client.once("connect_error", reject);
+      setTimeout(
+        () => reject(new Error("Socket identity timed out")),
+        5_000,
+      ).unref();
     });
-    assert.equal(accepted.connected, true);
-    accepted.disconnect();
+    assert.deepEqual(await identity, {
+      userId,
+      clerkUserId: "user_socket_test",
+      clerkSessionId: "sess_socket_test",
+    });
 
-    const rejected = socketClient(url, {
-      timeout: 3_000,
+    // An established transport must not keep authorizing chat events after
+    // the identity verifier no longer accepts its Clerk session token.
+    tokenToIdentity.delete(token);
+    const disconnected = new Promise<string>((resolve) => {
+      client.once("disconnect", resolve);
+    });
+    const revokedEvent = new Promise<{ ok: false; error: { code: string } }>(
+      (resolve) => {
+        client.emit(
+          "conversation:join",
+          { conversationId: randomUUID() },
+          resolve,
+        );
+      },
+    );
+    assert.equal((await revokedEvent).error.code, "UNAUTHENTICATED");
+    assert.equal(await disconnected, "io server disconnect");
+    client.disconnect();
+
+    const rejected = createSocketClient(url, {
+      transports: ["websocket"],
+      auth: { token: "unknown-token" },
       reconnection: false,
     });
-    const error = await new Promise<Error>((resolve) => {
-      rejected.once("connect_error", resolve);
+    const rejection = new Promise<string>((resolve) => {
+      rejected.once("connect_error", (error) => resolve(error.message));
     });
-    assert.equal(error.message, "UNAUTHENTICATED");
+    assert.equal(await rejection, "UNAUTHENTICATED");
     rejected.disconnect();
   } finally {
     await new Promise<void>((resolve) => ioServer.close(() => resolve()));
+    await new Promise<void>((resolve) => httpServer.close(() => resolve()));
   }
 });
 
-test("rate limiter uses fixed windows and reports retry time", () => {
-  const limiter = new InMemoryRateLimiter();
-  assert.equal(limiter.consume("key", 2, 1_000, 100).allowed, true);
-  assert.equal(limiter.consume("key", 2, 1_000, 200).allowed, true);
-  const limited = limiter.consume("key", 2, 1_000, 300);
-  assert.equal(limited.allowed, false);
-  assert.equal(limited.retryAfterSeconds, 1);
-  assert.equal(limiter.consume("key", 2, 1_000, 1_101).allowed, true);
+test("first Clerk sign-in links a verified email to the existing Nexus UUID and role", async () => {
+  const email = `legacy-${randomUUID()}@example.test`;
+  const [legacy] = await db
+    .insert(users)
+    .values({ email, displayName: "Existing Nexus Profile", role: "admin" })
+    .returning({ id: users.id });
+  assert.ok(legacy);
+
+  const linked = await syncClerkUser({
+    id: `user_${randomUUID()}`,
+    primaryEmailAddressId: "email_primary",
+    emailAddresses: [
+      {
+        id: "email_primary",
+        emailAddress: email,
+        verification: { status: "verified" },
+      },
+    ],
+    firstName: "Clerk",
+    lastName: "Member",
+  });
+
+  assert.equal(linked.id, legacy.id);
+  assert.equal(linked.email, email);
+  assert.equal(linked.displayName, "Existing Nexus Profile");
+  assert.equal(linked.role, "admin");
+
+  const [stored] = await db
+    .select({ clerkUserId: users.clerkUserId })
+    .from(users)
+    .where(eq(users.id, legacy.id))
+    .limit(1);
+  assert.ok(stored?.clerkUserId?.startsWith("user_"));
 });
 
-after(async () => {
-  for (const email of createdEmails) {
-    await db.delete(users).where(eq(users.email, email));
-  }
-  await closeDatabase();
+test("Clerk cannot claim an existing Nexus email unless its primary address is verified", async () => {
+  const email = `unverified-${randomUUID()}@example.test`;
+  await assert.rejects(
+    syncClerkUser({
+      id: `user_${randomUUID()}`,
+      primaryEmailAddressId: "email_primary",
+      emailAddresses: [
+        {
+          id: "email_primary",
+          emailAddress: email,
+          verification: { status: "unverified" },
+        },
+      ],
+      firstName: null,
+      lastName: null,
+    }),
+    /verified primary email/i,
+  );
+});
+
+test("first Clerk sign-in provisions a Nexus profile for a new verified identity", async () => {
+  const email = `new-clerk-${randomUUID()}@example.test`;
+  const clerkUserId = `user_${randomUUID()}`;
+  const created = await syncClerkUser({
+    id: clerkUserId,
+    primaryEmailAddressId: "email_primary",
+    emailAddresses: [
+      {
+        id: "email_primary",
+        emailAddress: email,
+        verification: { status: "verified" },
+      },
+    ],
+    firstName: "New",
+    lastName: "Member",
+  });
+
+  assert.equal(created.email, email);
+  assert.equal(created.displayName, "New Member");
+  assert.equal(created.role, "user");
+  const [stored] = await db
+    .select({ clerkUserId: users.clerkUserId })
+    .from(users)
+    .where(eq(users.id, created.id))
+    .limit(1);
+  assert.equal(stored?.clerkUserId, clerkUserId);
+});
+
+test("a verified email already linked to another Clerk identity cannot be claimed", async () => {
+  const email = `claimed-${randomUUID()}@example.test`;
+  const firstClerkId = `user_${randomUUID()}`;
+  await syncClerkUser({
+    id: firstClerkId,
+    primaryEmailAddressId: "email_primary",
+    emailAddresses: [
+      {
+        id: "email_primary",
+        emailAddress: email,
+        verification: { status: "verified" },
+      },
+    ],
+    firstName: "First",
+    lastName: "Identity",
+  });
+
+  await assert.rejects(
+    syncClerkUser({
+      id: `user_${randomUUID()}`,
+      primaryEmailAddressId: "email_primary",
+      emailAddresses: [
+        {
+          id: "email_primary",
+          emailAddress: email,
+          verification: { status: "verified" },
+        },
+      ],
+      firstName: "Second",
+      lastName: "Identity",
+    }),
+    /already linked to another identity/i,
+  );
 });

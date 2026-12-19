@@ -268,3 +268,18 @@ Phase 11 implementation is provider-specific and requires a selected platform, d
 **Hosting boundary:** Neon replaces the hosted PostgreSQL requirement; it does not host the Hono/Socket.IO API or scheduled publisher. Select and validate those compute targets independently. Azure Container Apps is optional, not a prerequisite for Neon.
 
 **Revisit when:** Neon usage exceeds its selected plan, the backend runtime requires a different connection driver, or the chosen hosting platform imposes a serverless-specific database access model.
+
+### ADR-028 — Delegate application authentication to Clerk
+
+**Status:** Adopted; local implementation and migration verified, production configuration pending
+**Date:** 17 December 2026
+
+**Decision:** Use Clerk as the identity provider for Nexus sign-up, sign-in, account recovery and browser session lifecycle. The Vite/React frontend uses @clerk/react; the Hono API verifies Clerk session tokens with @clerk/backend; Socket.IO authenticates the same Clerk identity at connection time. Nexus remains authoritative for application-owned UUID user IDs, roles, profiles, content, social-account ownership, conversations and messages.
+
+**Data migration:** Add a nullable unique users.clerk_user_id while retaining every existing Nexus users.id and role. Link a Clerk user to an existing Nexus row only when its primary email is verified and exactly matches the existing normalized email. New Clerk identities receive a new Nexus user row. Remove the Nexus password hash and the custom sessions and password_reset_tokens tables. Migration 0011_clerk_auth records this transition.
+
+**Security boundary:** Clerk session tokens are JWTs issued and signed by Clerk; Nexus does not issue its own JWTs or manage refresh-token rotation. The API verifies signature, expiry, subject, session ID and authorized party before attaching the corresponding Nexus user. An unverified email cannot claim an existing Nexus account, and an email already linked to a different Clerk identity cannot be claimed again.
+
+**Rationale:** Delegate credentials, MFA-capable identity flows, account recovery and session lifecycle to a dedicated identity provider, while keeping all product data and authorization policy inside Nexus.
+
+**Cutover requirements:** Configure Clerk keys in local and Vercel environments, set the exact frontend origin as the API authorized party, configure Clerk allowed origins/redirect URLs, provision verified test accounts, and complete authenticated browser tests before production deployment. Existing users must sign in or create a Clerk identity using the same verified email to preserve their existing Nexus account mapping.

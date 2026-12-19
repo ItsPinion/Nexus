@@ -8,7 +8,8 @@ import type { PublicUser } from "./auth/service.js";
 export type ApiVariables = {
   requestId: string;
   currentUser: PublicUser | undefined;
-  sessionFamilyId: string | undefined;
+  clerkUserId: string | undefined;
+  clerkSessionId: string | undefined;
 };
 export type ApiContext = Context<{ Variables: ApiVariables }>;
 

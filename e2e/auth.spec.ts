@@ -1,20 +1,19 @@
 import { test, expect } from "@playwright/test";
-import { captureMobileEvidence, registerUser } from "./helpers";
+import { captureMobileEvidence, signInWithClerk } from "./helpers";
 
-test("registration, profile persistence, session restoration and logout", async ({
+test("Clerk sign-in, profile persistence, session restoration and logout", async ({
   page,
   context,
 }, testInfo) => {
-  const email = `auth-${Date.now()}@example.test`;
-  await registerUser(page, "Nexus Browser User", email);
+  await signInWithClerk(page);
 
   if (testInfo.project.name === "chromium") {
     await page.screenshot({
-      path: "docs/evidence/screenshots/phase-11-workspace-chromium.png",
+      path: "docs/evidence/screenshots/phase-13-clerk-workspace-chromium.png",
     });
     await captureMobileEvidence(
       page,
-      "docs/evidence/screenshots/phase-11-workspace-mobile.png",
+      "docs/evidence/screenshots/phase-13-clerk-workspace-mobile.png",
     );
   }
 
@@ -23,21 +22,23 @@ test("registration, profile persistence, session restoration and logout", async 
   const accountId = await page.locator(".identity-fact code").textContent();
   expect(accountId).toMatch(/^[0-9a-f-]{36}$/i);
 
+  const updatedDisplayName = `Nexus Updated User ${Date.now()}`;
   await page
     .getByLabel("Display name", { exact: true })
-    .fill("Nexus Updated User");
+    .fill(updatedDisplayName);
   await page.getByRole("button", { name: "Save changes" }).click();
   await expect(page.getByText("Your profile has been updated.")).toBeVisible();
 
   await page.reload();
   await expect(
-    page.getByRole("heading", { name: "Nexus Updated User" }),
+    page.getByRole("heading", { name: updatedDisplayName }),
   ).toBeVisible();
 
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL(/\/login$/);
   await page.goto("/");
   await expect(page).toHaveURL(/\/login$/);
+
   const fresh = await context.browser()!.newContext();
   const freshPage = await fresh.newPage();
   await freshPage.goto("/");
@@ -45,56 +46,32 @@ test("registration, profile persistence, session restoration and logout", async 
   await fresh.close();
 });
 
-test("password recovery screens submit a request and complete a reset", async ({
+test("Clerk sign-in and sign-up components render on their dedicated routes", async ({
   page,
 }) => {
-  await page.route("**/api/v1/auth/forgot-password", async (route) => {
-    await route.fulfill({
-      status: 200,
-      contentType: "application/json",
-      body: JSON.stringify({
-        data: {
-          message:
-            "If an account exists for that email, a password reset link will be sent.",
-        },
-        meta: { requestId: "e2e-password-reset" },
-      }),
-    });
-  });
+  if (!process.env.VITE_CLERK_PUBLISHABLE_KEY) {
+    test.skip(
+      true,
+      "VITE_CLERK_PUBLISHABLE_KEY is required to render Clerk UI.",
+    );
+  }
   await page.goto("/login");
   await expect(
-    page.getByRole("link", { name: "Forgot password?" }),
-  ).toHaveAttribute("href", "/forgot-password");
-  await page.goto("/forgot-password");
-  await expect(
-    page.getByRole("heading", { name: "Forgot your password?" }),
+    page.getByRole("heading", { name: "Welcome back" }),
   ).toBeVisible();
-  await page.getByLabel("Email address").fill("recovery@example.test");
-  await page.getByRole("button", { name: "Send reset link" }).click();
   await expect(
-    page.getByText(/If an account exists for that email/),
+    page.locator(".nexus-clerk-panel .nexus-clerk-root"),
   ).toBeVisible();
+  await expect(page.locator('input[name="identifier"]')).toBeVisible();
 
-  await page.unroute("**/api/v1/auth/forgot-password");
-  await page.route("**/api/v1/auth/reset-password", async (route) => {
-    await route.fulfill({
-      status: 200,
-      contentType: "application/json",
-      body: JSON.stringify({
-        data: { passwordReset: true },
-        meta: { requestId: "e2e-password-reset-complete" },
-      }),
-    });
-  });
-  await page.goto("/reset-password?token=0123456789abcdef0123456789abcdef");
-  await page
-    .getByLabel("New password", { exact: true })
-    .fill("A-new-secure-password-2026");
-  await page
-    .getByLabel("Confirm new password")
-    .fill("A-new-secure-password-2026");
-  await page.getByRole("button", { name: "Update password" }).click();
-  await expect(page.getByText("Your password has been updated.")).toBeVisible();
-  await page.getByRole("button", { name: "Go to sign in" }).click();
-  await expect(page).toHaveURL(/\/login$/);
+  await page.goto("/register");
+  await expect(
+    page
+      .getByRole("region", { name: "Create account" })
+      .getByRole("heading", { name: "Create your account", level: 1 }),
+  ).toBeVisible();
+  await expect(
+    page.locator(".nexus-clerk-panel .nexus-clerk-root"),
+  ).toBeVisible();
+  await expect(page.locator('input[name="emailAddress"]')).toBeVisible();
 });

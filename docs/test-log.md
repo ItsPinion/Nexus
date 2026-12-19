@@ -504,7 +504,6 @@ The UI was type-checked and production-built but not exercised through browser a
 - Ran an argon2 hash/verify smoke test from apps/api: passed.
 - Workspace type-check: passed after the package-manager configuration change.
 
-
 ## 2026-12-17 — Publishing worker reliability and CI verification
 
 - New GitHub Actions CI workflow provisions PostgreSQL 17 and applies the committed Drizzle migrations — passed.
@@ -515,6 +514,33 @@ The UI was type-checked and production-built but not exercised through browser a
 - Initial repository-wide Prettier check surfaced 18 pre-existing formatting differences across unrelated application, documentation, generated migration snapshot and lock files. CI formatting validation was scoped to the worker files and workflow touched by this change; a follow-up formatting-only commit corrected the worker implementation. The final focused formatter check is part of the subsequent CI run.
 - GitHub Secret Scan passed on the changes preceding the latest formatting-only commit.
 
+## 2026-12-17 — Clerk migration Preview verification
+
+- `corepack pnpm -r build`: passed after the Clerk migration and test-clock updates.
+- Drizzle migration chain: applied successfully to the isolated Neon `nexus_preview` database, including `0011_clerk_auth`; Production `nexus` was not altered.
+- API/database suite against `nexus_preview`: 41/42 passed on the first run. The only failure was the chat rate-limit boundary assertion after the remote DB-backed setup exceeded the one-minute fixed window.
+- Reworked the chat test to use a dedicated limiter with an injected fixed clock, preserving the real production clock and 60-per-minute policy. Added `rate-limiter.test.ts` for 60 allowed attempts, 61st rejection and window reset.
+- Focused rerun of `chat.test.ts` and `rate-limiter.test.ts` against `nexus_preview`: **2/2 passed**, including 30 reconnect cycles and the 30-second socket keep-alive soak.
+- Deterministic rate-limiter unit test: passed. `git diff --check`: passed. Changed source formatting has been corrected and checked; generated Drizzle snapshots and package lock formatting are not covered by the focused source formatter command.
+- Final full workspace suite after the test-clock change: **43/43 API/database tests passed**, 0 failed, against Neon `nexus_preview`. The chat transport integration test completed its reconnect/keep-alive soak successfully. Vercel Preview deployment verification remains pending.
+
+## 2026-12-17 — Authenticated Clerk browser E2E
+
+- Created two test-only identities in the Clerk development instance and verified both primary emails: `nexus-e2e-primary+clerk_test@example.com` and `nexus-e2e-secondary+clerk_test@example.com`. They are used only with the isolated Neon `nexus_preview` database.
+- Added `@clerk/testing` and project-based `clerkSetup()` Playwright setup. Authenticated tests now use Clerk's short-lived testing sign-in tokens, avoiding new-device verification timing. No passwords are needed by the E2E helper.
+- Workspace TypeScript type-check and focused Prettier checks: passed.
+- Chromium E2E coverage passed: Clerk sign-in/sign-up rendering; profile persistence, session restoration and logout; axe scans on authenticated and auth screens; direct/group chat send, read receipts and reload persistence; planner CRUD, demo social account connection and metrics; owner/other-user authorization boundaries; rejected untrusted origins and anonymous access; keyboard focus; and responsive checks across five viewport widths and five routes.
+- The consolidated Chromium run passed 9 of 10 cases. The remaining planner case was an overly broad Playwright locator after multiple demo accounts had been connected by earlier runs. The selector was made repeatable and the planner spec was rerun successfully (**2/2 including Clerk setup**). All current Chromium E2E cases have therefore passed across the final full-suite run and the targeted planner rerun; the consolidated suite was not rerun after this selector-only correction.
+- No Production database migration or Production deployment was performed.
+
+## 2026-12-18 — Clerk Chromium E2E follow-up
+
+- Re-ran the consolidated Chromium suite against the local Docker PostgreSQL database (12 migrations, including the Clerk schema); Neon `nexus` was not used. Result: **9/10 passed**. Clerk setup, accessibility, auth/session lifecycle, login/register UI, direct/group chat, planner CRUD/analytics, authorization boundaries and keyboard-focus checks passed.
+- The responsive route-matrix test initially timed out waiting for `#main-content` on the final direct navigation while Clerk was still restoring the session. The failure screenshot showed the Overview page after restoration; the issue was an E2E readiness timeout, not a demonstrated layout overflow.
+- Increased the direct-navigation app-shell visibility wait from 10 to 20 seconds. Targeted rerun of the responsive route-matrix test plus Clerk setup: **2/2 passed**, covering 360, 390, 768, 1024 and 1440 CSS px across Overview, Chat, Planner, Social accounts and Analytics with no horizontal document overflow.
+- Corrected the chat E2E helper to account for the API's idempotent direct-conversation behavior: an existing thread is selected with history instead of displaying the empty-thread state. The helper now asserts the expected recipient heading and composer. Updated README E2E instructions to match passwordless Clerk testing-token setup.
+- Final consolidated Chromium run on 18 December 2026: **10/10 passed** in 3.0 minutes, including Clerk setup, authenticated and auth-screen axe scans, sign-in/profile/session restoration/logout, sign-in/sign-up rendering, direct/group chat persistence and realtime read receipts, planner CRUD/mock account/analytics, cross-user authorization and untrusted-origin rejection, the five-width/five-route responsive matrix (360, 390, 768, 1024 and 1440 CSS px), and keyboard focus. Targeted chat rerun: **2/2 passed**, including setup.
+- The run used the local Docker PostgreSQL `nexus` database and the Clerk development test instance. The hosted Neon `nexus_preview` database was not used for this local suite. No Production database migration or deployment was performed.
 
 ## 2026-12-18 — Phase 1 documentation reconciliation and CI verification
 

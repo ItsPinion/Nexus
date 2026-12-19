@@ -13,11 +13,11 @@
     "build:workspace": "corepack pnpm --filter @nexus/shared build && corepack pnpm --filter @nexus/db build"
   },
   "dependencies": {
+    "@clerk/backend": "^3.39.1",
     "@hono/node-server": "^2.1.3",
     "@nexus/db": "workspace:*",
     "@nexus/shared": "workspace:*",
     "@socket.io/postgres-adapter": "^0.5.0",
-    "argon2": "^0.45.2",
     "dotenv": "^18.0.10",
     "drizzle-orm": "^0.45.2",
     "hono": "^4.8.0",

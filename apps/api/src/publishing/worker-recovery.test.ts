@@ -10,17 +10,15 @@ import {
   publishingJobs,
   users,
 } from "@nexus/db";
-import { registerUser } from "../auth/service.js";
 import { processOnePublishingJob } from "./worker.js";
 
 const email = `worker-recovery-${randomUUID()}@example.test`;
 
 test("publishing worker recovers a stale processing lease after an interrupted worker", async () => {
-  const user = await registerUser({
-    displayName: "Worker Recovery Test",
-    email,
-    password: "worker recovery test passphrase",
-  });
+  const [user] = await db
+    .insert(users)
+    .values({ email, displayName: "Worker Recovery Test" })
+    .returning({ id: users.id });
   assert.ok(user);
 
   const now = new Date();

@@ -77,15 +77,24 @@ Run these commands from the repository root.
 
    Do not regenerate migrations just to start an existing checkout.
 
-5. Run the development seed strategy:
+5. Configure a Clerk application before starting the authenticated frontend:
+
+   - Enable the sign-in methods used by the project (email address and password).
+   - Add `http://localhost:5173` as a development allowed origin and set sign-in/sign-up redirect URLs for the local app.
+   - Copy the Clerk secret and publishable keys into `apps/api/.env` as `CLERK_SECRET_KEY` and `CLERK_PUBLISHABLE_KEY`.
+   - Set `WEB_ORIGIN=http://localhost:5173` in the API environment and create `apps/web/.env` from `apps/web/.env.example`, setting `VITE_CLERK_PUBLISHABLE_KEY`.
+
+   Keep the Clerk secret key server-side. Do not prefix it with `VITE_`.
+
+6. Run the development seed strategy:
 
    ```bash
    corepack pnpm db:seed
    ```
 
-   This command intentionally inserts no demo users or default credentials. Create accounts through the registration flow; the database remains empty after migrations until a user registers.
+   This command intentionally inserts no demo users or default credentials. New Nexus profiles are created on first Clerk sign-in; existing profiles are linked when the Clerk primary email is verified and matches the stored Nexus email.
 
-6. Start the web app and API:
+7. Start the web app and API:
 
    ```bash
    corepack pnpm dev
@@ -99,7 +108,7 @@ Run these commands from the repository root.
 
 ## Environment configuration
 
-The API validates `DATABASE_URL`, `API_PORT`, and `WEB_ORIGIN` with Zod before serving requests. The DB package validates the PostgreSQL URL before creating its connection pool. Password reset email delivery uses Resend: set `RESEND_API_KEY` and a verified-sender `MAIL_FROM` value in the API environment before enabling password recovery in production. In local development without these values, the API logs the reset URL to its terminal. Never commit API keys or reset links. Production email delivery requires sender configuration and is a deployment prerequisite; it has not been verified against a production Resend account.
+The API validates `DATABASE_URL`, `API_PORT`, and `WEB_ORIGIN` with Zod before serving requests. The DB package validates the PostgreSQL URL before creating its connection pool. Clerk handles sign-in, sign-up, account recovery and session lifecycle. Configure `CLERK_SECRET_KEY` and `CLERK_PUBLISHABLE_KEY` in the API environment and `VITE_CLERK_PUBLISHABLE_KEY` in the web environment. The API verifies Clerk tokens against the exact `WEB_ORIGIN`. Never commit API keys or add the Clerk secret key to a `VITE_` variable.
 
 Keep the API and DB `DATABASE_URL` values aligned. The DB package's `.env` is also the Compose environment source; Compose interpolates `POSTGRES_HOST_PORT` from it when using the documented `--env-file` command.
 
@@ -155,11 +164,11 @@ ARCHIVE_PHASE0_RESULTS=1 corepack pnpm test:phase0
 ARCHIVE_PHASE1_RESULTS=1 corepack pnpm test:phase1
 ```
 
-The Phase 1 validator checks document coverage and consistency. It does not test runtime application behavior. Phase 3 implements Argon2id password hashing, opaque short-lived access tokens, rotating HttpOnly refresh cookies, self-profile authorization, exact-Origin checks, single-process IP rate limits, and Socket.IO access-token authentication. See [the Phase 3 design](docs/phase-3/authentication-design.md) for API routes, lifetimes, limits, and deferred account workflows.
+The Phase 1 validator checks document coverage and consistency. It does not test runtime application behavior. Application identity is managed by Clerk: the Vite frontend uses Clerk React sign-in/sign-up components, the Hono API verifies Clerk session tokens, and Socket.IO authenticates the same Clerk identity. Nexus retains its own UUID user records, roles, profiles, posts and conversations. The former Nexus-owned password hashes, session lifecycle and password-reset endpoints were removed by migration 0011_clerk_auth. Configure Clerk keys as described in apps/api/.env.example and apps/web/.env.example before running authenticated journeys.
 
 ## Browser end-to-end testing
 
-The Playwright browser suite covers registration, login, session restoration, profile persistence, logout, password recovery, direct/group chat, realtime read receipts, planner CRUD, mock social-account connection, analytics refresh, cross-user authorization, responsive layout, keyboard behavior and axe accessibility scans. `corepack pnpm test:phase12:e2e` runs nine tests in Chromium and nine in Firefox against a fresh isolated PostgreSQL database. The runner restarts only its isolated API between spec files and browser projects so the real in-memory registration rate limit remains enabled without unrelated specs exhausting its allowance. Only the runner's own database resources are removed.
+The Playwright browser suite covers Clerk sign-in/sign-up rendering, session restoration, profile persistence, logout, Clerk-managed account recovery, direct/group chat, realtime read receipts, planner CRUD, mock social-account connection, analytics refresh, cross-user authorization, responsive layout, keyboard behavior and axe accessibility scans. Authenticated browser journeys require Clerk test-instance keys and pre-created test identities. Set `CLERK_E2E_EMAIL` for the primary identity and `CLERK_E2E_SECONDARY_EMAIL` for the second identity used by chat and cross-user authorization. Both accounts must have verified email addresses in the Clerk test instance. The `@clerk/testing` Playwright setup creates short-lived test sign-in tokens through the Clerk Backend API, so E2E passwords are not required. Provide `CLERK_SECRET_KEY`, `CLERK_PUBLISHABLE_KEY` and `VITE_CLERK_PUBLISHABLE_KEY` to the test process; do not commit these values. Tests that require missing configuration are skipped rather than falling back to the removed local registration API.
 
 `corepack pnpm test:phase12` runs a separate isolated API/database load smoke: 400 liveness/readiness requests at concurrency 10 with a 1,000 ms p95 threshold per endpoint. It is a local regression baseline, not a production capacity benchmark.
 
@@ -178,10 +187,10 @@ See [docs/README.md](docs/README.md) for the documentation index and [docs/plan.
 - PostgreSQL is the single application database.
 - No dedicated media/object-storage service is part of the architecture.
 - Social integration for this release is mock-only: mock accounts, metrics and publishing remain; live provider APIs, OAuth and live publishing are deferred until a platform and authorized access are selected.
-- Hono handles HTTP routes. Socket.IO is attached to the Node HTTP server separately for realtime events and uses the same access-token identity verifier.
+- Hono handles HTTP routes. Socket.IO is attached to the Node HTTP server separately for realtime events and revalidates the same Clerk session token for protected events.
 - Registration creates only normal user accounts; admin management is not exposed publicly.
-- Password reset is implemented with expiring single-use tokens, generic account-enumeration-safe responses, and session revocation. Production email delivery requires Resend configuration. Email verification, email changes, account deletion and distributed rate limiting remain deferred.
-- The authentication rate limiter is in-memory and single-process; production multi-replica deployment requires a shared limiter.
+- Sign-in, sign-up, email verification, recovery and session lifecycle are delegated to Clerk. Nexus maps verified Clerk identities to its own stable UUID user records. Live Clerk production configuration and authenticated browser verification remain deployment prerequisites.
+- Chat message/typing rate limits are in-memory and single-process; production multi-replica deployment requires a shared limiter.
 
 ## License
 

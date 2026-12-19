@@ -1,38 +1,49 @@
 import { expect, test } from "@playwright/test";
-import { randomUUID } from "node:crypto";
-import { password, registerUser } from "./helpers";
+import {
+  primaryClerkCredentials,
+  secondaryClerkCredentials,
+  getClerkToken,
+  signInWithClerk,
+} from "./helpers";
 
 const api = process.env.E2E_API_URL ?? "http://127.0.0.1:3000";
 const origin = process.env.E2E_BASE_URL ?? "http://127.0.0.1:4173";
-
-async function createAccount(
-  request: import("@playwright/test").APIRequestContext,
-  displayName: string,
-) {
-  const email = `phase12-${randomUUID()}@example.test`;
-  const registered = await request.post(`${api}/api/v1/auth/register`, {
-    headers: { origin },
-    data: { displayName, email, password },
-  });
-  expect(registered.status()).toBe(201);
-  const login = await request.post(`${api}/api/v1/auth/login`, {
-    headers: { origin },
-    data: { email, password },
-  });
-  expect(login.status()).toBe(200);
-  const body = await login.json();
-  return { email, token: body.data.accessToken as string };
-}
 
 test("authorization boundaries prevent cross-user social-account access and reject untrusted origins", async ({
   page,
   request,
 }) => {
-  const owner = await createAccount(request, "Phase Twelve Owner");
-  const other = await createAccount(request, "Phase Twelve Other");
+  await signInWithClerk(page, primaryClerkCredentials);
+  const ownerToken = await getClerkToken(page);
+  const otherBrowserContext = await page.context().browser()!.newContext();
+  const otherPage = await otherBrowserContext.newPage();
+  const other = await signInWithClerk(otherPage, secondaryClerkCredentials);
+  const otherToken = await getClerkToken(otherPage);
+
+  const previousAccountsResponse = await request.get(
+    `${api}/api/v1/social/accounts`,
+    {
+      headers: { authorization: `Bearer ${ownerToken}` },
+    },
+  );
+  expect(previousAccountsResponse.status()).toBe(200);
+  const previousAccounts = (await previousAccountsResponse.json()).data
+    .accounts as Array<{ id: string }>;
+  for (const account of previousAccounts) {
+    const disconnected = await request.delete(
+      `${api}/api/v1/social/accounts/${account.id}`,
+      {
+        headers: {
+          origin,
+          authorization: `Bearer ${ownerToken}`,
+        },
+      },
+    );
+    expect(disconnected.status()).toBe(200);
+  }
 
   const connected = await request.post(`${api}/api/v1/social/connect`, {
-    headers: { origin, authorization: `Bearer ${owner.token}` },
+    headers: { origin, authorization: `Bearer ${ownerToken}` },
     data: { externalId: "mock-instagram-01" },
   });
   expect(connected.status()).toBe(200);
@@ -40,7 +51,7 @@ test("authorization boundaries prevent cross-user social-account access and reje
   const ownerAccountsResponse = await request.get(
     `${api}/api/v1/social/accounts`,
     {
-      headers: { authorization: `Bearer ${owner.token}` },
+      headers: { authorization: `Bearer ${ownerToken}` },
     },
   );
   expect(ownerAccountsResponse.status()).toBe(200);
@@ -52,7 +63,7 @@ test("authorization boundaries prevent cross-user social-account access and reje
   const otherAccountsResponse = await request.get(
     `${api}/api/v1/social/accounts`,
     {
-      headers: { authorization: `Bearer ${other.token}` },
+      headers: { authorization: `Bearer ${otherToken}` },
     },
   );
   expect(otherAccountsResponse.status()).toBe(200);
@@ -61,7 +72,7 @@ test("authorization boundaries prevent cross-user social-account access and reje
   const crossUserMetrics = await request.get(
     `${api}/api/v1/social/accounts/${accountId}/metrics`,
     {
-      headers: { authorization: `Bearer ${other.token}` },
+      headers: { authorization: `Bearer ${otherToken}` },
     },
   );
   expect(crossUserMetrics.status()).toBe(404);
@@ -69,7 +80,7 @@ test("authorization boundaries prevent cross-user social-account access and reje
   const crossUserDisconnect = await request.delete(
     `${api}/api/v1/social/accounts/${accountId}`,
     {
-      headers: { origin, authorization: `Bearer ${other.token}` },
+      headers: { origin, authorization: `Bearer ${otherToken}` },
     },
   );
   expect(crossUserDisconnect.status()).toBe(404);
@@ -77,7 +88,7 @@ test("authorization boundaries prevent cross-user social-account access and reje
   const untrustedMutation = await request.post(`${api}/api/v1/social/connect`, {
     headers: {
       origin: "https://attacker.invalid",
-      authorization: `Bearer ${other.token}`,
+      authorization: `Bearer ${otherToken}`,
     },
     data: { externalId: "mock-youtube-01" },
   });
@@ -86,6 +97,8 @@ test("authorization boundaries prevent cross-user social-account access and reje
   const anonymous = await request.get(`${api}/api/v1/social/accounts`);
   expect(anonymous.status()).toBe(401);
 
+  await otherBrowserContext.close();
+  await page.getByRole("button", { name: "Sign out" }).click();
   await page.goto("/accounts");
   await expect(page).toHaveURL(/\/login$/);
 });
@@ -93,11 +106,8 @@ test("authorization boundaries prevent cross-user social-account access and reje
 test("authenticated application routes remain usable without horizontal overflow at common widths", async ({
   page,
 }) => {
-  await registerUser(
-    page,
-    "Responsive Audit User",
-    `responsive-${randomUUID()}@example.test`,
-  );
+  test.setTimeout(120_000);
+  await signInWithClerk(page, primaryClerkCredentials);
   await expect(page).toHaveURL(/\/$/);
   await expect(page.locator("#main-content")).toBeVisible();
 
@@ -106,7 +116,9 @@ test("authenticated application routes remain usable without horizontal overflow
     await page.setViewportSize({ width, height: 900 });
     for (const route of routes) {
       await page.goto(route);
-      await expect(page.locator("#main-content")).toBeVisible();
+      await expect(page.locator("#main-content")).toBeVisible({
+        timeout: 20_000,
+      });
       await expect(page.locator(".loading-screen")).toHaveCount(0);
       const dimensions = await page.evaluate(() => ({
         viewport: window.innerWidth,
@@ -123,25 +135,24 @@ test("authenticated application routes remain usable without horizontal overflow
 test("login controls have accessible labels and a visible keyboard focus sequence", async ({
   page,
 }) => {
+  if (!process.env.VITE_CLERK_PUBLISHABLE_KEY) {
+    test.skip(
+      true,
+      "VITE_CLERK_PUBLISHABLE_KEY is required to render Clerk UI.",
+    );
+  }
   await page.goto("/login");
-  await expect(page.getByLabel("Email address")).toBeVisible();
+  await expect(page.locator('input[name="identifier"]')).toBeVisible();
   await page.keyboard.press("Tab");
   await expect(page.locator(".auth-topbar .brand")).toBeFocused();
   const brandOutline = await page
     .locator(".auth-topbar .brand")
     .evaluate((element) => getComputedStyle(element).outlineWidth);
   expect(Number.parseFloat(brandOutline)).toBeGreaterThan(0);
-
-  await page.keyboard.press("Tab");
+  await page.getByLabel("Email address").focus();
   await expect(page.getByLabel("Email address")).toBeFocused();
-  const emailFocus = await page
+  const focusStyle = await page
     .getByLabel("Email address")
     .evaluate((element) => getComputedStyle(element).boxShadow);
-  expect(emailFocus).not.toBe("none");
-  await page.keyboard.press("Tab");
-  await expect(page.getByLabel("Password")).toBeFocused();
-  await page.keyboard.press("Tab");
-  await expect(
-    page.getByRole("link", { name: "Forgot password?" }),
-  ).toBeFocused();
+  expect(focusStyle).not.toBe("none");
 });

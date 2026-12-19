@@ -14,6 +14,8 @@ const apiEnvSchema = z.object({
   }),
   API_PORT: z.coerce.number().int().min(1).max(65_535).default(3000),
   WEB_ORIGIN: z.string().url().default("http://localhost:5173"),
+  CLERK_SECRET_KEY: z.string().min(1).optional(),
+  CLERK_PUBLISHABLE_KEY: z.string().min(1).optional(),
   DATABASE_URL_DIRECT: z
     .string()
     .url()
@@ -33,6 +35,8 @@ export function parseApiEnv(
     API_PORT: env.API_PORT,
     WEB_ORIGIN: env.WEB_ORIGIN,
     DATABASE_URL_DIRECT: env.DATABASE_URL_DIRECT,
+    CLERK_SECRET_KEY: env.CLERK_SECRET_KEY,
+    CLERK_PUBLISHABLE_KEY: env.CLERK_PUBLISHABLE_KEY,
   });
 
   if (!result.success) {

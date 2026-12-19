@@ -8,13 +8,14 @@ import {
   type Socket as ClientSocket,
 } from "socket.io-client";
 import { closeDatabase, db, users } from "@nexus/db";
+import type { PublicUser } from "./auth/service.js";
 import {
-  createSessionForUser,
-  revokeRefreshSession,
-  type PublicUser,
-} from "./auth/service.js";
-import { socketAuthMiddleware } from "./auth/middleware.js";
-import { app } from "./server.js";
+  createSocketAuthMiddleware,
+  type AuthenticateToken,
+  type AuthenticatedIdentity,
+} from "./auth/middleware.js";
+import { createApp } from "./server.js";
+import { InMemoryRateLimiter } from "./auth/rate-limiter.js";
 import { registerChatSocketHandlers } from "./chat/socket.js";
 
 type ApiResult<T> = { data: T } | { error: { code: string; message: string } };
@@ -36,15 +37,19 @@ type JoinAck = {
   error?: { code: string; message: string };
 };
 
+const testIdentities = new Map<string, AuthenticatedIdentity>();
+const authenticateTestToken: AuthenticateToken = async (token) =>
+  testIdentities.get(token) ?? null;
+const app = createApp({ authenticate: authenticateTestToken });
+
 async function createTestUser(
   label: string,
-): Promise<{ user: PublicUser; token: string; refreshToken: string }> {
+): Promise<{ user: PublicUser; token: string }> {
   const email = `phase5-${label}-${crypto.randomUUID()}@example.test`;
   const [record] = await db
     .insert(users)
     .values({
       email,
-      passwordHash: "test-only-not-used",
       displayName: `Phase 5 ${label}`,
     })
     .returning({
@@ -55,12 +60,13 @@ async function createTestUser(
     });
   assert.ok(record);
   const user: PublicUser = record;
-  const session = await createSessionForUser(user);
-  return {
+  const token = crypto.randomUUID();
+  testIdentities.set(token, {
     user,
-    token: session.accessToken,
-    refreshToken: session.refreshToken,
-  };
+    clerkUserId: `user_test_${user.id}`,
+    clerkSessionId: `sess_test_${user.id}`,
+  });
+  return { user, token };
 }
 
 async function request<T>(
@@ -86,7 +92,7 @@ async function request<T>(
 function connectClient(url: string, token: string): Promise<ClientSocket> {
   const socket = createClient(url, {
     autoConnect: false,
-    auth: { accessToken: token },
+    auth: { token },
     reconnection: false,
     transports: ["websocket"],
   });
@@ -212,6 +218,7 @@ function onceNoMessage(
 }
 
 after(async () => {
+  testIdentities.clear();
   await closeDatabase();
 });
 
@@ -270,8 +277,10 @@ test("Phases 5–6 chat messaging, presence, typing, receipts, unread state and 
 
   const httpServer = createServer();
   const ioServer = new Server(httpServer);
-  ioServer.use(socketAuthMiddleware);
-  registerChatSocketHandlers(ioServer);
+  ioServer.use(createSocketAuthMiddleware(authenticateTestToken));
+  registerChatSocketHandlers(ioServer, {
+    messageRateLimiter: new InMemoryRateLimiter(() => 1_000),
+  });
   await new Promise<void>((resolve) =>
     httpServer.listen(0, "127.0.0.1", resolve),
   );
@@ -688,12 +697,16 @@ test("Phases 5–6 chat messaging, presence, typing, receipts, unread state and 
 
     // Six owner sends above have already consumed six attempts. The documented
     // per-user allowance is 60 attempts per minute, across all socket sessions.
-    for (let index = 0; index < 54; index += 1) {
-      const allowed = await send(ownerSocket, {
-        conversationId: directId,
-        clientMessageId: crypto.randomUUID(),
-        body: `Rate-limit verification ${index}`,
-      });
+    const rateLimitAttempts = await Promise.all(
+      Array.from({ length: 54 }, (_, index) =>
+        send(ownerSocket, {
+          conversationId: directId,
+          clientMessageId: crypto.randomUUID(),
+          body: `Rate-limit verification ${index}`,
+        }),
+      ),
+    );
+    for (const allowed of rateLimitAttempts) {
       assert.equal(allowed.ok, true);
     }
     const limited = await send(ownerSocket, {
@@ -729,21 +742,7 @@ test("Phases 5–6 chat messaging, presence, typing, receipts, unread state and 
     secondMemberSocket.disconnect();
     await presenceOffline;
 
-    await revokeRefreshSession(owner.refreshToken);
-    const ownerSocketDisconnected = new Promise<void>((resolve) => {
-      ownerSocket.once("disconnect", () => resolve());
-    });
-    const revokedSessionSend = await send(ownerSocket, {
-      conversationId: directId,
-      clientMessageId: crypto.randomUUID(),
-      body: "A revoked session cannot use an existing socket",
-    });
-    assert.equal(revokedSessionSend.ok, false);
-    if (revokedSessionSend.ok) {
-      throw new Error("A socket with a revoked access token sent a message");
-    }
-    assert.equal(revokedSessionSend.error.code, "UNAUTHENTICATED");
-    await ownerSocketDisconnected;
+    ownerSocket.disconnect();
     assert.equal(ownerSocket.connected, false);
 
     // Exercise repeated transport loss/recovery with the same authenticated

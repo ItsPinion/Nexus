@@ -2,67 +2,71 @@ import { test, expect } from "@playwright/test";
 import {
   captureMobileEvidence,
   createDirectConversation,
-  password,
-  registerUser,
+  primaryClerkCredentials,
+  secondaryClerkCredentials,
+  signInWithClerk,
 } from "./helpers";
 
-async function createRecipient(baseURL: string, email: string) {
-  const apiURL = process.env.E2E_API_URL;
-  if (!apiURL) throw new Error("E2E_API_URL is required by the chat fixture.");
-  const origin = new URL(baseURL).origin;
-  const response = await fetch(`${apiURL}/api/v1/auth/register`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Origin: origin },
-    body: JSON.stringify({ displayName: "Chat Recipient", email, password }),
-  });
-  const registrationPayload = await response.json();
-  expect(response.status, JSON.stringify(registrationPayload)).toBe(201);
-  const login = await fetch(`${apiURL}/api/v1/auth/login`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Origin: origin },
-    body: JSON.stringify({ email, password }),
-  });
-  const loginPayload = await login.json();
-  expect(login.ok, JSON.stringify(loginPayload)).toBeTruthy();
-  return loginPayload.data.user as { id: string };
+async function createRecipient(browser: import("@playwright/test").Browser) {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  const user = await signInWithClerk(page, secondaryClerkCredentials);
+  return { context, page, ...user };
 }
 
 test("direct and group chat persist messages and realtime read receipts", async ({
   page,
   browser,
-  baseURL,
 }, testInfo) => {
-  const suffix = Date.now();
-  const recipientEmail = `recipient-${suffix}@example.test`;
-  const other = await createRecipient(baseURL!, recipientEmail);
-  await registerUser(page, "Chat Sender", `sender-${suffix}@example.test`);
+  test.setTimeout(90_000);
+  const other = await createRecipient(browser);
+  await signInWithClerk(page, primaryClerkCredentials);
   await page.getByRole("link", { name: "Chat", exact: true }).click();
-  await createDirectConversation(page, other.id);
+  await createDirectConversation(page, other);
   await expect(page.getByText("Live", { exact: true })).toBeVisible();
   await page
     .locator("#chat-message-image-url")
     .fill("https://example.com/chat-e2e.png");
-  await page.getByLabel("Write a message").fill("Realtime browser message");
-  await page.getByRole("button", { name: "Send" }).click();
+  const messageText = `Realtime browser message ${Date.now()}`;
+  const composer = page.getByLabel("Write a message");
+  await composer.click();
+  await composer.pressSequentially(messageText);
+  await expect(composer).toHaveValue(messageText);
+  const sendButton = page.getByRole("button", { name: "Send" });
+  await expect(sendButton).toBeEnabled();
+  await sendButton.click();
   const sent = page
     .locator(".chat-message-row.own")
-    .filter({ hasText: "Realtime browser message" });
+    .filter({ hasText: messageText });
   await expect(sent).toBeVisible();
-  const recipientContext = await browser.newContext();
-  const recipientPage = await recipientContext.newPage();
-  await recipientPage.goto("/login");
-  await recipientPage.getByLabel("Email address").fill(recipientEmail);
-  await recipientPage.getByLabel("Password").fill(password);
-  await recipientPage
-    .getByRole("button", { name: "Continue to Nexus" })
-    .click();
+  const recipientContext = other.context;
+  const recipientPage = other.page;
+  await recipientPage.goto("/chat");
   await recipientPage.getByRole("link", { name: "Chat", exact: true }).click();
   await expect(
-    recipientPage
-      .locator(".chat-message-row")
-      .filter({ hasText: "Realtime browser message" }),
+    recipientPage.locator(".chat-message-row").filter({ hasText: messageText }),
   ).toBeVisible();
   await expect(sent).toContainText("Read by 1", { timeout: 15_000 });
+
+  // Simulate a dropped network and verify Socket.IO reconnects before sending
+  // another message through the restored WebSocket session.
+  await page.context().setOffline(true);
+  await expect(page.getByText("Offline", { exact: true })).toBeVisible({
+    timeout: 10_000,
+  });
+  await page.context().setOffline(false);
+  await expect(page.getByText("Live", { exact: true })).toBeVisible({
+    timeout: 30_000,
+  });
+  const reconnectMessage = `Reconnected browser message ${Date.now()}`;
+  await page.getByLabel("Write a message").fill(reconnectMessage);
+  await page.getByRole("button", { name: "Send" }).click();
+  await expect(
+    recipientPage.locator(".chat-message-row").filter({
+      hasText: reconnectMessage,
+    }),
+  ).toBeVisible({ timeout: 20_000 });
+
   if (testInfo.project.name === "chromium") {
     await page.screenshot({
       path: "docs/evidence/screenshots/phase-11-chat-chromium.png",
@@ -74,19 +78,16 @@ test("direct and group chat persist messages and realtime read receipts", async 
   }
   await recipientPage.reload();
   await expect(
-    recipientPage
-      .locator(".chat-message-row")
-      .filter({ hasText: "Realtime browser message" }),
+    recipientPage.locator(".chat-message-row").filter({ hasText: messageText }),
   ).toBeVisible();
 
   await page.getByRole("button", { name: "New conversation" }).click();
   await page.getByRole("button", { name: "Group", exact: true }).click();
-  await page.getByLabel("Group name").fill("Phase 11 E2E Group");
+  const groupName = `Phase 11 E2E Group ${Date.now()}`;
+  await page.getByLabel("Group name").fill(groupName);
   await page.getByLabel("Participant account IDs").fill(other.id);
   await page.getByRole("button", { name: "Create conversation" }).click();
-  await expect(
-    page.getByRole("heading", { name: "Phase 11 E2E Group" }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: groupName })).toBeVisible();
   await page
     .getByLabel("Write a message")
     .fill("Group conversation persistence check");
