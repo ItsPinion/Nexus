@@ -124,3 +124,10 @@ This addendum records follow-up actions after the 18 December Production smoke a
 - Clerk manages authentication-related verification and password-reset email delivery. No Nexus Resend sender or `RESEND_API_KEY`/`MAIL_FROM` is required for these auth flows.
 - The three synthetic Production E2E identities and related test-only records remain pending explicit cleanup approval; no cleanup was performed.
 - Remaining Phase 13 work: complete the real account sign-in/linking check, capture final demo evidence, and complete the official internship report and handover.
+
+## Addendum — owner-reported Clerk login test (19 December 2026)
+
+- The project owner confirmed that the Production Clerk login test completed successfully and sign-in worked as expected.
+- Evidence classification: owner-reported smoke result. No screenshot, browser trace, response transcript or automated Production Clerk E2E artifact was supplied with the confirmation.
+- This closes the initial Production login smoke check. It does not by itself establish verified-primary-email linking of an existing Nexus user, profile persistence, logout/session restoration or authenticated Socket.IO; those remain separately tracked unless they were covered by the owner-run test.
+- The 34/34 Production browser E2E result predates the Clerk cutover and remains evidence for the old legacy-auth application only.

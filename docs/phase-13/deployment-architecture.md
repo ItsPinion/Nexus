@@ -209,3 +209,7 @@ Production Vercel API deployment `dpl_EbTFgkYU1vFbT2VdoeGmNDjLYoZD` and web depl
 The previous 34/34 Production browser E2E was run before Clerk cutover against the legacy auth implementation. It is not evidence of Clerk Production sign-in. A project-controlled mailbox is required to finish the real sign-in, verified-email linking, session restoration/logout, authenticated API and Socket.IO checks.
 
 **Owner decisions:** The project owner waived a separately managed backup/restore workflow; this is an accepted risk and no independent backup copy is claimed. Clerk handles authentication-related email delivery; no Nexus Resend sender is required. Preserve legacy password hashes and tables during the initial Clerk rollout; any destructive cleanup must be a separate reviewed change.
+
+## Production Clerk login confirmation — 19 December 2026
+
+The project owner reported that the Production Clerk login test completed successfully after the merged deployment. This is owner-reported login smoke evidence; no independent browser trace or automated Production Clerk E2E artifact was supplied. The result closes the initial login smoke check. Verified-primary-email linking of a pre-existing Nexus account, profile persistence, logout/session restoration and authenticated API/Socket.IO behavior remain separate checks unless explicitly included in the owner-run test.

@@ -560,3 +560,10 @@ The UI was type-checked and production-built but not exercised through browser a
 - Production Clerk publishable keys on web/API matched and the API live secret key is configured. No key values are recorded.
 - Verification boundary: the previous 34/34 Production E2E was against the old legacy-auth deployment before cutover. It must not be counted as Clerk Production E2E. A real user sign-in, verified-email linking, logout/session restoration and Socket.IO acceptance check requires a project-controlled mailbox/account.
 - Owner decisions: no separately managed backup/restore workflow (accepted risk); Clerk manages authentication email, no Nexus Resend sender required. Synthetic test account cleanup remains pending explicit approval.
+
+## 2026-12-19 — Production Clerk login confirmation
+
+- The project owner reported that the Production Clerk login test completed successfully and that sign-in worked as expected.
+- This is a user-reported smoke-test result; no test transcript, screenshot, browser trace or automated run artifact was provided, so it is recorded as owner-confirmed rather than independently reproduced.
+- This confirms the Production login flow was usable after the Clerk deployment. Existing-user verified-primary-email linking, profile persistence, logout/session restoration and authenticated API/Socket.IO behavior remain separate acceptance checks unless confirmed as part of the owner-run test.
+- The earlier 34/34 Production Chromium E2E predates the Clerk cutover and must not be attributed to the Clerk application.

@@ -4,7 +4,7 @@
 
 **Updated:** 18 December 2026  
 **Production code baseline:** main at 5394fdab34755ea358eeda00c47ddff363489606  
-**Status (19 December 2026):** Clerk migration PR #1 has been merged to `main` as `b445bec`. Production migration 0011 was applied and recorded in Drizzle's journal; the API and web deployments from that commit are both `READY`. Production `/health`, `/health/ready`, web `/` and `/login` returned HTTP 200. GitHub CI #46 and Secret Scan #107 passed. The existing-auth Production E2E result (34/34) is historical and does not validate Clerk. A real account sign-in/verified-email link check remains to be completed with a project-controlled mailbox.
+**Status (19 December 2026):** Clerk migration PR #1 has been merged to `main` as `b445bec`. Production migration 0011 was applied and recorded in Drizzle's journal; the API and web deployments from that commit are both `READY`. Production `/health`, `/health/ready`, web `/` and `/login` returned HTTP 200. GitHub CI #46 and Secret Scan #107 passed. The existing-auth Production E2E result (34/34) is historical and does not validate Clerk. The project owner subsequently confirmed successful Production Clerk sign-in on 19 December. Existing-user identity linking and downstream session/profile/realtime checks remain separately tracked.
 
 ## 1. Production topology
 
@@ -111,12 +111,11 @@ Hobby runtime-log retention is limited; an attempted query beyond the available 
 - [x] Record the owner's decision to waive separately managed backups; retain this as an accepted operational risk, not an outstanding gate.
 - [x] Use Clerk-managed authentication email; no Nexus Resend sender is required.
 - [x] Apply migration 0011, deploy the Clerk application to Production and verify web/API deployment readiness plus HTTP 200 for web `/`, `/login`, API `/health` and `/health/ready`.
-- [ ] Verify a real Clerk sign-in with a project-controlled mailbox, including verified-email linking for an existing Nexus account, logout/session restoration, profile/API authorization and Socket.IO.
+- [x] Production Clerk login smoke test — project owner confirmed successful sign-in on 19 December 2026. Recorded as owner-reported; no automated trace or screenshot was supplied.
+- [ ] Separately verify existing Nexus account linking through the verified Clerk primary email, profile persistence, logout/session restoration, authenticated API access and Socket.IO.
 - [ ] Approve cleanup of the three synthetic E2E test identities and associated test-only production records.
 - [ ] Capture a production walkthrough and sanitized screenshots.
 - [ ] Complete README setup/user/developer handover notes.
 - [ ] Obtain the department's official internship report template, formatting rules and deadline; complete and proofread the report against evidence and approved internship records.
 
 Phase 13 remains in progress until the release and handover gates above are satisfied. Phase 1 external approval/report inputs remain a separate open dependency.
-
-[executed on device: prottoy-pc (e2d79a0a-6a9d-46e8-bde9-bb02e51fa3f3)]
