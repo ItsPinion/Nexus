@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Button, Panel, Alert } from "../components/ui";
+import { Badge } from "../components/ui";
+import { Input } from "../components/ui/input";
+import { Textarea } from "../components/ui/textarea";
+import { Checkbox } from "../components/ui/checkbox";
+import { Label } from "../components/ui/label";
 import {
   contentApi,
   socialApi,
@@ -181,24 +186,30 @@ export function PlannerPage() {
             image links. Planning does not publish content.
           </p>
         </div>
-        <Button onClick={reset}>New draft</Button>
+        <Button variant="primary" onClick={reset}>
+          New draft
+        </Button>
       </header>
       {error && <Alert>{error}</Alert>}
       <Panel className="planner-editor">
         <h2>{editing ? "Edit post" : "Create a draft"}</h2>
         <form onSubmit={save} className="planner-form">
-          <label>
-            Title (optional)
-            <input
+          <div className="planner-field">
+            <Label htmlFor="planner-title">
+              Title <span>(optional)</span>
+            </Label>
+            <Input
+              id="planner-title"
               maxLength={200}
               value={form.title}
               onChange={(e) => setForm({ ...form, title: e.target.value })}
               placeholder="Campaign or internal label"
             />
-          </label>
-          <label>
-            Post text
-            <textarea
+          </div>
+          <div className="planner-field">
+            <Label htmlFor="planner-body">Post text</Label>
+            <Textarea
+              id="planner-body"
               required
               maxLength={5000}
               rows={6}
@@ -206,24 +217,27 @@ export function PlannerPage() {
               onChange={(e) => setForm({ ...form, body: e.target.value })}
               placeholder="Write your post…"
             />
-          </label>
+          </div>
           <div className="planner-counter">
             {form.body.length}/5000 characters
           </div>
-          <label>
-            External image URL (optional)
-            <input
+          <div className="planner-field">
+            <Label htmlFor="planner-image-url">
+              External image URL <span>(optional)</span>
+            </Label>
+            <Input
+              id="planner-image-url"
               type="url"
               maxLength={2048}
               value={form.imageUrl}
               onChange={(e) => setForm({ ...form, imageUrl: e.target.value })}
               placeholder="https://example.com/image.jpg"
             />
-            <small>
+            <p className="planner-field-note">
               Nexus stores the URL, not the image file. The link must be
               publicly reachable.
-            </small>
-          </label>
+            </p>
+          </div>
           <fieldset>
             <legend>Target accounts</legend>
             {accounts.length === 0 ? (
@@ -234,37 +248,47 @@ export function PlannerPage() {
             ) : (
               accounts.map((a) => (
                 <label className="planner-target" key={a.id}>
-                  <input
-                    type="checkbox"
+                  <Checkbox
                     checked={form.targets.includes(a.id)}
-                    onChange={(e) =>
+                    onCheckedChange={(checked) =>
                       setForm({
                         ...form,
-                        targets: e.target.checked
-                          ? [...form.targets, a.id]
-                          : form.targets.filter((x) => x !== a.id),
+                        targets:
+                          checked === true
+                            ? [...form.targets, a.id]
+                            : form.targets.filter((x) => x !== a.id),
                       })
                     }
                   />
-                  {a.displayName} <small>{a.username}</small>
+                  <span>
+                    {a.displayName}
+                    <small>{a.username}</small>
+                  </span>
                 </label>
               ))
             )}
           </fieldset>
-          <label>
-            Planner date/time (optional)
-            <input
+          <div className="planner-field">
+            <Label htmlFor="planner-date">
+              Planner date and time <span>(optional)</span>
+            </Label>
+            <Input
+              id="planner-date"
               type="datetime-local"
               value={form.plannedAt}
               onChange={(e) => setForm({ ...form, plannedAt: e.target.value })}
             />
-            <small>
+            <p className="planner-field-note">
               Displayed in {zone}. Adding a date marks this post as planned, not
               scheduled for automatic publishing.
-            </small>
-          </label>
+            </p>
+          </div>
           <div className="planner-actions">
-            <Button type="submit" disabled={saving || !form.body.trim()}>
+            <Button
+              type="submit"
+              variant="primary"
+              disabled={saving || !form.body.trim()}
+            >
               {saving ? "Saving…" : editing ? "Save changes" : "Save draft"}
             </Button>
             {editing && (
@@ -456,7 +480,7 @@ export function PlannerPage() {
                     </small>
                   </div>
                   <div className="planner-post-actions">
-                    <Button size="sm" onClick={() => edit(p)}>
+                    <Button size="sm" variant="outline" onClick={() => edit(p)}>
                       Edit
                     </Button>
                     {p.plannedAt &&

@@ -21,7 +21,7 @@ test("direct and group chat persist messages and realtime read receipts", async 
   test.setTimeout(90_000);
   const other = await createRecipient(browser);
   await signInWithClerk(page, primaryClerkCredentials);
-  await page.getByRole("link", { name: "Chat", exact: true }).click();
+  await page.getByRole("link", { name: "Team chat", exact: true }).click();
   await createDirectConversation(page, other);
   await expect(page.getByText("Live", { exact: true })).toBeVisible();
   await page
@@ -42,7 +42,9 @@ test("direct and group chat persist messages and realtime read receipts", async 
   const recipientContext = other.context;
   const recipientPage = other.page;
   await recipientPage.goto("/chat");
-  await recipientPage.getByRole("link", { name: "Chat", exact: true }).click();
+  await recipientPage
+    .getByRole("link", { name: "Team chat", exact: true })
+    .click();
   await expect(
     recipientPage.locator(".chat-message-row").filter({ hasText: messageText }),
   ).toBeVisible();

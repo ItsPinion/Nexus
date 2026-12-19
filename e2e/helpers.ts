@@ -38,10 +38,12 @@ export async function signInWithClerk(
   await page.goto("/login");
   await clerk.signIn({ page, emailAddress: credentials.email });
   await page.goto("/");
-  const homeHeading = page.getByRole("heading", { name: /^Welcome back,/ });
+  const homeHeading = page.getByRole("heading", {
+    name: /^(Good morning|Good afternoon|Good evening),/,
+  });
   await expect(homeHeading).toBeVisible({ timeout: 20_000 });
   await page.goto("/settings/profile");
-  const accountIdLocator = page.locator(".identity-fact code");
+  const accountIdLocator = page.locator(".profile-identity-details code");
   await expect(accountIdLocator).toBeVisible();
   const accountId = (await accountIdLocator.textContent())?.trim();
   expect(accountId).toMatch(/^[0-9a-f-]{36}$/i);
@@ -84,7 +86,7 @@ export async function createDirectConversation(
   page: Page,
   participant: { id: string; displayName: string },
 ) {
-  await page.getByRole("link", { name: "Chat", exact: true }).click();
+  await page.getByRole("link", { name: "Team chat", exact: true }).click();
   await page.getByRole("button", { name: "New conversation" }).click();
   await page.getByLabel("Participant account ID").fill(participant.id);
   await page.getByRole("button", { name: "Create conversation" }).click();

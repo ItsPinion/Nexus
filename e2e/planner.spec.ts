@@ -63,7 +63,7 @@ test("planner CRUD, mock account integration and analytics metrics", async ({
   }
   await page
     .locator("button:enabled")
-    .filter({ hasText: "Connect demo account" })
+    .filter({ hasText: "Connect profile" })
     .first()
     .click();
   const fetchMetricsButton = page
@@ -75,7 +75,7 @@ test("planner CRUD, mock account integration and analytics metrics", async ({
 
   await page.getByRole("link", { name: "Analytics", exact: true }).click();
   await expect(page.getByText("Combined audience")).toBeVisible();
-  await page.getByRole("button", { name: "Fetch all metrics" }).click();
+  await page.getByRole("button", { name: "Refresh snapshots" }).click();
   await expect(page.getByText("Metric details")).toBeVisible();
   if (testInfo.project.name === "chromium") {
     await page.screenshot({

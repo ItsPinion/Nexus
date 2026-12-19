@@ -1,56 +1,128 @@
 import { Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
+import {
+  TaskChooseOrganization,
+  TaskResetPassword,
+  TaskSetupMFA,
+} from "@clerk/react";
 import { lazy, Suspense } from "react";
 import { useAuth } from "./auth/AuthContext";
 import { LoadingScreen } from "./components/ui";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "./components/ui/card";
+import { Button } from "./components/ui/button";
 import { AppShell } from "./layout/AppShell";
-import { AuthPage } from "./pages/AuthPage";
 import { OverviewPage } from "./pages/OverviewPage";
 import { NotFoundPage } from "./pages/PlaceholderPages";
-import { PlannerPage } from "./pages/PlannerPage";
+const AuthPage = lazy(() =>
+  import("./pages/AuthPage").then((module) => ({
+    default: module.AuthPage,
+  })),
+);
+const AuthCallbackPage = lazy(() =>
+  import("./pages/AuthPage").then((module) => ({
+    default: module.AuthCallbackPage,
+  })),
+);
+const PlannerPage = lazy(() =>
+  import("./pages/PlannerPage").then((module) => ({
+    default: module.PlannerPage,
+  })),
+);
 const AnalyticsPage = lazy(() =>
   import("./pages/AnalyticsPage").then((module) => ({
     default: module.AnalyticsPage,
   })),
 );
-import { ProfilePage } from "./pages/ProfilePage";
-import { ChatPage } from "./pages/ChatPage";
-import { SocialAccountsPage } from "./pages/SocialAccountsPage";
+const ProfilePage = lazy(() =>
+  import("./pages/ProfilePage").then((module) => ({
+    default: module.ProfilePage,
+  })),
+);
+const ChatPage = lazy(() =>
+  import("./pages/ChatPage").then((module) => ({
+    default: module.ChatPage,
+  })),
+);
+const SocialAccountsPage = lazy(() =>
+  import("./pages/SocialAccountsPage").then((module) => ({
+    default: module.SocialAccountsPage,
+  })),
+);
+
+function SessionTaskLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <main className="flex min-h-screen items-center justify-center bg-background px-4 py-10 text-foreground">
+      <div className="w-full max-w-lg space-y-4">
+        <div className="text-center">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
+            Nexus identity
+          </p>
+          <h1 className="mt-2 text-xl font-semibold">
+            One more step to your workspace
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Complete this security step to finish signing in.
+          </p>
+        </div>
+        {children}
+      </div>
+    </main>
+  );
+}
 
 function RequireAuth() {
-  const { status } = useAuth();
+  const { status, errorMessage } = useAuth();
   const location = useLocation();
   if (status === "loading") return <LoadingScreen />;
-  if (status === "error") return <AuthProfileError />;
+  if (status === "error") return <AuthProfileError message={errorMessage} />;
   if (status === "anonymous")
     return <Navigate to="/login" replace state={{ from: location.pathname }} />;
   return <Outlet />;
 }
 
 function GuestOnly() {
-  const { status } = useAuth();
+  const { status, errorMessage } = useAuth();
   if (status === "loading") return <LoadingScreen />;
-  if (status === "error") return <AuthProfileError />;
+  if (status === "error") return <AuthProfileError message={errorMessage} />;
   if (status === "authenticated") return <Navigate to="/" replace />;
   return <Outlet />;
 }
 
-function AuthProfileError() {
+function AuthProfileError({ message }: { message: string | null }) {
   return (
-    <main className="auth-page">
-      <section className="auth-card">
-        <p className="eyebrow">NEXUS IDENTITY</p>
-        <h2>Could not load your workspace profile</h2>
-        <p className="muted">
-          Your Clerk session is valid, but the Nexus API could not load your
-          account. Check the API configuration and try again.
-        </p>
-        <button
-          className="button button-primary"
-          onClick={() => window.location.reload()}
-        >
-          Retry
-        </button>
-      </section>
+    <main className="flex min-h-screen items-center justify-center bg-background px-4 py-10 text-foreground">
+      <Card className="w-full max-w-lg border-border/80 bg-card shadow-2xl">
+        <CardHeader>
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
+            Nexus identity
+          </p>
+          <CardTitle as="h1" className="text-2xl">
+            Could not load your workspace profile
+          </CardTitle>
+          <CardDescription className="leading-relaxed">
+            Your Clerk session is valid, but Nexus could not load the account
+            profile. {message ?? "Check the API connection and try again."}
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="flex flex-wrap gap-2">
+            <Button onClick={() => window.location.reload()}>Retry</Button>
+            <Button
+              variant="outline"
+              onClick={() => {
+                window.location.assign("/login");
+              }}
+            >
+              Return to sign in
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
     </main>
   );
 }
@@ -58,9 +130,69 @@ function AuthProfileError() {
 export default function App() {
   return (
     <Routes>
+      <Route
+        path="/sso-callback"
+        element={
+          <Suspense
+            fallback={<LoadingScreen message="Completing secure sign-in" />}
+          >
+            <AuthCallbackPage />
+          </Suspense>
+        }
+      />
+      <Route
+        path="/session-tasks/choose-organization"
+        element={
+          <SessionTaskLayout>
+            <TaskChooseOrganization redirectUrlComplete="/" />
+          </SessionTaskLayout>
+        }
+      />
+      <Route
+        path="/session-tasks/reset-password"
+        element={
+          <SessionTaskLayout>
+            <TaskResetPassword redirectUrlComplete="/" />
+          </SessionTaskLayout>
+        }
+      />
+      <Route
+        path="/session-tasks/setup-mfa"
+        element={
+          <SessionTaskLayout>
+            <TaskSetupMFA redirectUrlComplete="/" />
+          </SessionTaskLayout>
+        }
+      />
       <Route element={<GuestOnly />}>
-        <Route path="/login/*" element={<AuthPage mode="login" />} />
-        <Route path="/register/*" element={<AuthPage mode="register" />} />
+        <Route
+          path="/login/*"
+          element={
+            <Suspense fallback={<LoadingScreen message="Loading sign in" />}>
+              <AuthPage mode="login" />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/register/*"
+          element={
+            <Suspense
+              fallback={<LoadingScreen message="Loading registration" />}
+            >
+              <AuthPage mode="register" />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/reset-password"
+          element={
+            <Suspense
+              fallback={<LoadingScreen message="Loading password recovery" />}
+            >
+              <AuthPage mode="reset-password" />
+            </Suspense>
+          }
+        />
       </Route>
       <Route element={<RequireAuth />}>
         <Route element={<AppShell />}>
@@ -75,10 +207,42 @@ export default function App() {
               </Suspense>
             }
           />
-          <Route path="/planner" element={<PlannerPage />} />
-          <Route path="/chat" element={<ChatPage />} />
-          <Route path="/accounts" element={<SocialAccountsPage />} />
-          <Route path="/settings/profile" element={<ProfilePage />} />
+          <Route
+            path="/planner"
+            element={
+              <Suspense fallback={<LoadingScreen message="Loading planner" />}>
+                <PlannerPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/chat"
+            element={
+              <Suspense
+                fallback={<LoadingScreen message="Loading conversations" />}
+              >
+                <ChatPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/accounts"
+            element={
+              <Suspense
+                fallback={<LoadingScreen message="Loading connections" />}
+              >
+                <SocialAccountsPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/settings/profile"
+            element={
+              <Suspense fallback={<LoadingScreen message="Loading profile" />}>
+                <ProfilePage />
+              </Suspense>
+            }
+          />
         </Route>
       </Route>
       <Route path="*" element={<NotFoundPage />} />
