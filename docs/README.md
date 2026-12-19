@@ -23,6 +23,7 @@ This directory is the project record for Nexus and the source material for the i
 - [Phase 12 test matrix](phase-12/test-matrix.md) — cross-browser journeys, responsive matrix, load-smoke workload and current test boundaries.
 - [Phase 12 security review](phase-12/security-review.md) — authentication/authorization review, dependency audit findings and residual risks.
 - [Current Phase 13 Production status](phase-13/current-production-status-2026-12-19.md) — Git merge reconciliation, deployment topology, Neon state, Clerk domain blocker, verified checks and open gates.
+- [Phase 13 hosted demo verification](evidence/phase-13-hosted-demo-check-2026-12-19.md) — Development key alignment, Vercel redeployments, live HTTP smoke results and the authenticated-browser verification boundary.
 - [Phase 13 deployment architecture](phase-13/deployment-architecture.md) — current Vercel, Neon, API proxy, Socket.IO and Clerk environment topology.
 - [Phase 13 operations runbook](phase-13/operations-runbook.md) — release, smoke-check, authentication-verification and data-safety procedures.
 - [Phase 3 authentication design](phase-3/authentication-design.md) — accepted implementation defaults, API inventory, session lifecycle, security boundaries and deferred account workflows.
