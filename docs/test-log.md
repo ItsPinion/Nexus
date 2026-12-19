@@ -549,3 +549,14 @@ The UI was type-checked and production-built but not exercised through browser a
 - GitHub Secret Scan passed on the reviewed branch.
 - Archived evidence: `docs/evidence/phase-1-ci-validation-2026-12-18.md`.
 - Formal project-head/department approval, official report template/deadline, D-12 retention approval and verification against official internship records remain open.
+
+## 2026-12-19 — Clerk Production cutover and post-deploy smoke
+
+- Merged Clerk authentication PR #1 into `main` as `b445becad81ebd44146e1526ebc773cafdc725e7`.
+- Applied Drizzle migration 0011 to Production. The migration adds nullable unique `users.clerk_user_id`, relaxes `users.password_hash` NOT NULL for Clerk-provisioned users, and preserves all existing password hashes, user rows, legacy session rows and reset-token tables.
+- Post-migration Neon verification: 6 users, 6 awaiting Clerk linking, 0 null password hashes, 12 legacy session rows, 0 reset-token rows, 12 migration journal records; latest hash matches migration 0011.
+- Production Vercel API and web deployments both reached READY. API `/health` and `/health/ready`, web `/` and `/login` returned HTTP 200. API readiness reported database `ok`.
+- GitHub post-merge CI run #46 passed migrations, Phase 1 validator, workspace type-check/build, API/database tests and formatting. Secret Scan #107 passed.
+- Production Clerk publishable keys on web/API matched and the API live secret key is configured. No key values are recorded.
+- Verification boundary: the previous 34/34 Production E2E was against the old legacy-auth deployment before cutover. It must not be counted as Clerk Production E2E. A real user sign-in, verified-email linking, logout/session restoration and Socket.IO acceptance check requires a project-controlled mailbox/account.
+- Owner decisions: no separately managed backup/restore workflow (accepted risk); Clerk manages authentication email, no Nexus Resend sender required. Synthetic test account cleanup remains pending explicit approval.

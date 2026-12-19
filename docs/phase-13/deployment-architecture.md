@@ -199,3 +199,13 @@ GitHub Actions Secret Scan passed after the December 17 worker changes. A CI wor
 - Removed backend-only settings from `nexus-web`, including database URLs, Clerk secret, worker secret and migration connection. Removed frontend-only Vite variables and migration connection from `nexus-api`.
 - Scoped Production database connections to Production and set Preview-only connections to Neon `nexus_preview`; the Preview schema has the Clerk migration applied.
 - The existing Production domains, environment variables, database and deployment remain unchanged. The Clerk branch Preview origins are now known and configured: web `https://nexus-web-git-feat-clerk-auth-migration-itspinions-projects.vercel.app` and API `https://nexus-api-git-feat-clerk-auth-migration-itspinions-projects.vercel.app`. Both Preview deployments are READY on commit `273a932`. Authenticated browser E2E remains outstanding.
+
+## Production Clerk cutover addendum — 19 December 2026
+
+Clerk migration PR #1 was merged into `main` as `b445becad81ebd44146e1526ebc773cafdc725e7`. Production migration 0011 is applied and recorded in the Drizzle journal. It adds nullable unique `users.clerk_user_id` and relaxes the legacy `password_hash` NOT NULL constraint so new Clerk users can be provisioned. It preserves every existing hash, all six user rows, twelve legacy session rows, and the legacy password-reset-token table. Post-migration counts were six users, six awaiting Clerk linking, zero null password hashes, twelve sessions and zero reset-token rows.
+
+Production Vercel API deployment `dpl_EbTFgkYU1vFbT2VdoeGmNDjLYoZD` and web deployment `dpl_E7ywMcxsuy8vtXxr79LsfH8hGWZL` both reached READY and have aliases `nexus-api-vert.vercel.app` and `nexus-web-green.vercel.app`. Production live smoke checks returned HTTP 200 for web / and /login, API /health and /health/ready; database readiness was ok. GitHub post-merge CI #46 and Secret Scan #107 passed.
+
+The previous 34/34 Production browser E2E was run before Clerk cutover against the legacy auth implementation. It is not evidence of Clerk Production sign-in. A project-controlled mailbox is required to finish the real sign-in, verified-email linking, session restoration/logout, authenticated API and Socket.IO checks.
+
+**Owner decisions:** The project owner waived a separately managed backup/restore workflow; this is an accepted risk and no independent backup copy is claimed. Clerk handles authentication-related email delivery; no Nexus Resend sender is required. Preserve legacy password hashes and tables during the initial Clerk rollout; any destructive cleanup must be a separate reviewed change.

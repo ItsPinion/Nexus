@@ -69,3 +69,11 @@ Before enabling real users:
 - The runtime and direct connection strings are stored only in apps/api/.env.neon and packages/db/.env.neon, ignored by Git and chmod 600. They are not embedded in this guide.
 
 The hosted database is connected and ready for the Nexus API and Socket.IO Postgres adapter. Both Vercel projects are deployed and live-verified. Remaining Phase 13 work is limited to configuring scheduled-worker and Resend credentials, completing authenticated browser E2E, and rehearsing backup/restore and rollback.
+
+## Production Clerk schema update — 19 December 2026
+
+Drizzle migration 0011 is now applied on Neon Production and recorded in the migration journal. The migration adds a nullable unique `users.clerk_user_id` column and makes `users.password_hash` nullable so Clerk-provisioned users can be created without a Nexus-owned password. It does not delete or overwrite existing password hashes, user records, sessions or reset-token tables.
+
+Post-migration read-only verification returned: six users, six users with no Clerk identity linked yet, zero users with a null legacy password hash, twelve legacy session rows, zero password-reset-token rows, and twelve migration-journal entries.
+
+The project owner waived a separately managed backup/restore workflow (accepted operational risk). Clerk manages authentication-related email delivery, so no Nexus Resend sender is required for sign-up verification or password reset. A real Production Clerk sign-in and verified-email link check remains outstanding and requires a project-controlled mailbox.

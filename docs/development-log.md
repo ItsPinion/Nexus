@@ -425,4 +425,15 @@ Nexus is confirmed as a platform with its own posts and messaging persisted in P
 - Documented the Vercel HTTPS and Neon TLS/AES-256 at-rest provider boundary; no application-layer message encryption/E2EE is claimed.
 - Recorded the tested runtime/browser matrix and local health/readiness smoke threshold without presenting it as a production SLA.
 - Corrected stale Phase 1 validator assumptions and added `corepack pnpm test:phase1` to CI. The revised validator passed **153/153 checks**; full CI and secret scan passed.
-- Updated the evidence register and retained the work on branch `docs/phase-1-technical-review` in [PR #2](https://github.com/ItsPinion/Nexus/pull/2). The PR remains open because stakeholder approvals are still required.
+- Updated the evidence register and retained the work on branch `docs/phase-1-technical-review` in [PR #2](https://github.com/ItsPinion/Nexus/pull/2). The PR remains open because stakeholder approvals are still required. 
+
+## 2026-12-19 — Clerk Production cutover and release verification
+
+- Merged Clerk authentication PR #1 into `main` as `b445becad81ebd44146e1526ebc773cafdc725e7`. The merged application replaces Nexus-owned password/session auth with Clerk for the web app, Hono API and Socket.IO.
+- Applied Drizzle migration 0011 to Production. It adds nullable unique `users.clerk_user_id` and relaxes the legacy `password_hash` NOT NULL constraint for Clerk-provisioned users. It does not drop or clear existing password hashes, user rows, sessions or password-reset tables.
+- Post-migration read-only counts: six user rows, six awaiting Clerk linking, twelve legacy session rows, zero null password hashes, zero password-reset-token rows, and twelve Drizzle migration-journal records.
+- Production web/API deployments from the merged commit both reached READY. The production aliases are `nexus-web-green.vercel.app` and `nexus-api-vert.vercel.app`; HTTP smoke checks returned 200 for web / and /login, API /health and /health/ready (database status ok).
+- GitHub post-merge CI run #46 and Secret Scan #107 passed.
+- GitHub Actions publishing worker manual run #23 passed with authenticated HTTP 200 and processed: 0. The controlled mock due-job path had separately reached succeeded with one persisted publishing attempt.
+- The project owner waived a separately managed backup/restore workflow; this is an accepted operational risk and no independent backup is claimed. Clerk manages authentication email delivery; no Nexus Resend sender is required for Clerk verification or password reset.
+- A real Production Clerk sign-in and verified-email linking check remains to be performed with a project-controlled mailbox. The existing 34/34 Production browser E2E was run before Clerk cutover against the legacy auth implementation and is not Clerk Production E2E.

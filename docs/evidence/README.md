@@ -132,3 +132,11 @@ The Phase 12 E2E runner uses the same disposable PostgreSQL/browser infrastructu
 | Evidence ID | Item | Date | Location | What it proves |
 |---|---|---|---|---|
 | E-046 | Phase 1 technical reconciliation and CI validation | 2026-12-18 | `phase-1-ci-validation-2026-12-18.md` | 153/153 design-artifact checks passed; database migrations, workspace type-check, production build, API/database integration tests, focused formatting and secret scan passed. Formal stakeholder approval remains pending. |
+
+## Phase 13 — Clerk Production cutover evidence (19 December 2026)
+
+| Evidence ID | Item | Date | Location | What it proves |
+| ----------- | ---- | ---- | -------- | -------------- |
+| E-047 | Clerk Production deployment and additive migration verification | 2026-12-19 | [Production smoke addendum](phase-13-production-smoke-2026-12-18.md) | Clerk PR #1 merged; migration 0011 applied and journaled; six users and twelve legacy sessions preserved; web/API Vercel deployments READY; web, login, API health and DB readiness smoke checks returned HTTP 200; post-merge CI #46 and Secret Scan #107 passed. This does not claim a real user Clerk sign-in was tested. |
+
+The project owner waived a separately managed backup/restore workflow (accepted operational risk). Clerk handles authentication-related email delivery, so no Nexus Resend credentials are required for Clerk verification/password-reset.
