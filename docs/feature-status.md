@@ -1,7 +1,8 @@
 # Feature and Implementation Status
 
 **Last reviewed:** 19 December 2026  
-**Source baseline:** `main` through the Production documentation review  
+**Source baseline:** `main` commit `9c5d90840aafa9f388665da1b5325bb2eaf54536`  
+**Repository checks:** CI #63 passed (Phase 1 validator, database migrations, workspace type-check/build and API/database tests); Secret Scan #130 passed. These ran against the documentation baseline commit; application source was unchanged by the documentation pass.  
 **Interpretation:** *Implemented* means code exists. *Verified* means a documented test/check passed in the stated environment. Local, Preview and Production evidence are not interchangeable.
 
 ## Current release summary
@@ -32,7 +33,7 @@
 | Hono API | Protected user/profile, chat, social, content and publishing routes | API/database integration tests passed |
 | Socket.IO | Authenticated messaging, presence, typing, receipts and reconnect behavior | Isolated integration tests passed; authenticated Production socket journey remains open |
 | PostgreSQL/Drizzle | PostgreSQL 17 schema, committed migrations, Neon runtime and migration roles | Production readiness returned HTTP 200; migration 0011 journaled |
-| CI and secret scanning | GitHub Actions validation and Secret Scan workflows | CI #51 and Secret Scan #118 passed on pre-documentation commit `2006eba`; rerun after this documentation update |
+| CI and secret scanning | GitHub Actions validation and Secret Scan workflows | CI #63 and Secret Scan #130 passed on documentation baseline commit `9c5d908`; follow-up metadata changes trigger a fresh run |
 
 ## Product feature matrix
 
