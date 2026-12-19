@@ -159,3 +159,11 @@ E-048 deliberately separates test-environment integration coverage from Producti
 | E-049 | Production Clerk Frontend API domain and session-restoration investigation | 2026-12-19 | [Current Production status report](../phase-13/current-production-status-2026-12-19.md); owner-provided browser screenshot in the 19 December conversation | Production page is stuck at “Restoring your workspace”; the deployed live publishable key decodes to `clerk.nexus-web-green.vercel.app`; the project owner has no custom domain; Vercel web-origin `/api/v1/users/me` proxy returns the expected unauthenticated 401. This establishes the current configuration blocker and the verification boundary; it does not capture the precise failing Clerk network request. |
 
 The screenshot was supplied in the conversation and is not yet stored as a repository evidence image. The API log review did not show an authenticated profile request for the observed session. Browser console/network capture, a supported Clerk Production domain and an authenticated browser run are still required to close E-049.
+
+## Phase 13 — Hosted Vercel demo using Clerk Development (19 December 2026)
+
+| Evidence ID | Item | Date / commit | Location | What it proves |
+| --- | --- | --- | --- | --- |
+| E-050 | Hosted Vercel demo key alignment, redeployment and HTTP/Neon smoke | 2026-12-19 / `335070b` | `phase-13-hosted-demo-check-2026-12-19.md` | Web Production publishable key aligned to the API's Clerk Development instance; new web/API deployments READY; deployed bundle contains the Development FAPI host; web root/login/register returned 200; API liveness/readiness returned 200 with Neon `ok`; unauthenticated profile/conversation routes returned expected 401; selected 30-minute Vercel runtime error summaries were empty. Signed-in hosted browser flow remains unverified. |
+
+E-050 is hosted-demo/test evidence. Vercel's Production deployment target uses Clerk Development credentials; this is not a Clerk Production authentication release. The earlier E-049 screenshot predates the key correction and is retained as historical evidence of the mixed-key state.
