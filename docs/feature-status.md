@@ -136,3 +136,12 @@ Update this table whenever a feature changes state, and link relevant tests and 
 - **Database:** Neon PostgreSQL 17 in Singapore; 11 application tables and the migration journal verified; restricted runtime role tested; API `/health/ready` returns HTTP 200.
 - **Compute:** Vercel Functions host HTTP and Socket.IO; GitHub Actions triggers the publishing endpoint. A separate Azure/container host is not required by the selected topology.
 - **Pending:** Authenticated Preview browser E2E against `nexus_preview` (including Clerk session persistence, verified-email linking, REST and Socket.IO), final commit's refreshed Preview deployments, due-job publishing verification, durable backup/restore and Vercel rollback rehearsal, Production Clerk cutover planning, final evidence and technical/report handover.
+
+## Phase 13 — Production Clerk cutover status (19 December 2026)
+
+- **Status:** Clerk authentication is merged into `main` and deployed to Production. Additive Drizzle migration 0011 is applied and recorded in the migration journal. Both Vercel Production deployments are READY.
+- **Production smoke:** Web `/` and `/login`, API `/health` and `/health/ready` all returned HTTP 200; database readiness reported `ok`. GitHub post-merge CI #46 and Secret Scan #107 passed.
+- **Database:** Six existing Nexus users remain, six await Clerk identity linking, twelve legacy session rows remain, zero legacy password hashes are null, and zero password-reset tokens exist. Migration 0011 adds nullable unique `users.clerk_user_id` and relaxes the old password-hash NOT NULL constraint; it preserves all existing hashes and legacy auth tables.
+- **Authentication email:** Clerk manages sign-up verification and password-reset email. No Nexus Resend sender or `RESEND_API_KEY`/`MAIL_FROM` is required for those flows.
+- **Accepted risk:** The project owner waived a separately managed backup/restore workflow. No independent retained backup is claimed.
+- **Remaining:** Verify a real Production Clerk sign-in with a project-controlled mailbox, confirm verified-primary-email linking of an existing Nexus account, and test session restoration/logout, authenticated profile/API access and Socket.IO. Capture demo evidence and complete the academic handover. The earlier 34/34 Production E2E was against legacy auth before cutover, not Clerk.
