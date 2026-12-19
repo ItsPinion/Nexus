@@ -4,7 +4,7 @@
 
 **Updated:** 18 December 2026  
 **Production code baseline:** main at 5394fdab34755ea358eeda00c47ddff363489606  
-**Status:** Core web/API/database deployment is live. Authenticated Production browser E2E has passed 34/34 checks. Durable disaster recovery and the GitHub Actions worker credential mismatch remain release gates.
+**Status (19 December 2026):** Production web/API/database remain live. The existing-auth Production Chromium E2E passed 34/34 checks. The GitHub Actions publishing worker now passes manual run #23 with authenticated HTTP 200 (`processed: 0`). Clerk migration PR #1 is synchronized with main; CI, secret scan, type-check/build, API/database tests and Preview builds passed on the preceding synced head. The latest additive-only migration refinement is under fresh CI/Preview verification. Production is not yet migrated to Clerk.
 
 ## 1. Production topology
 
@@ -14,7 +14,7 @@
 | API                 | https://nexus-api-vert.vercel.app                                     | Hono HTTP API and Socket.IO function                                      |
 | Database            | Neon project nexus, PostgreSQL 17, Singapore                          | Persistent application state                                              |
 | Scheduled publisher | GitHub Actions workflow .github/workflows/nexus-publishing-worker.yml | Authenticated five-minute trigger to the API internal publishing endpoint |
-| Email               | Resend                                                                | Not production-ready; no verified Nexus sender is available               |
+| Authentication email | Clerk | Clerk-managed sign-up verification and password-reset delivery; no Nexus Resend integration required |
 
 The API's normal database queries use the pooled Neon DATABASE_URL. Socket.IO LISTEN/NOTIFY uses the direct runtime role URL in DATABASE_URL_DIRECT. Schema migrations use the direct owner-role URL in MIGRATION_DATABASE_URL, supplied only to the trusted migration environment. Never put a database URL or secret in the web project.
 
@@ -24,15 +24,15 @@ The browser HTTP client must use /api/* on the web origin. Vercel rewrites that 
 
 1. Review the pull request, migration diff, runtime changes, environment-variable changes, and current open Phase 13 gates.
 2. Require repository CI and secret-scan workflows to pass on the exact commit being released.
-3. Before a database migration, establish a current recovery point under the approved backup policy. Confirm how the new application version behaves with both old and new schemas.
+3. Review the exact migration and confirm compatibility with both the current and new application versions. Owner decision (19 December 2026): no separate backup/restore workflow will be implemented. Treat lack of an independently managed recovery copy as an accepted project risk, not an open Phase 13 gate.
 4. Apply migrations once from the trusted release environment with corepack pnpm db:migrate and MIGRATION_DATABASE_URL. Do not run migrations automatically on each API invocation.
 5. Deploy the API and web project from the reviewed Git commit. Keep the frontend HTTP API base empty so it uses the same-origin /api rewrite; retain the direct API URL only for VITE_SOCKET_URL.
 6. Verify the production endpoints in section 3. Then run authenticated browser journeys with a dedicated test account.
-7. Only enable password-reset email after a Nexus sender domain is verified in Resend and the production API has RESEND_API_KEY and MAIL_FROM.
+7. Clerk handles authentication-related email delivery. Do not add Resend credentials for Clerk sign-up verification or password-reset flows. Test these flows through the Clerk-managed authentication UI after cutover.
 8. Verify a real due mock publishing job in a controlled test account. A scheduled invocation that returns processed: 0 proves endpoint authentication and invocation only.
 9. Capture commit, deployment IDs, test output, browser screenshots and any remaining limitations in the evidence register.
 
-Never reset or seed the production database with development fixtures. Do not merge a migration that drops or rewrites production identity data without an approved backup, tested mapping, cutover rehearsal and rollback plan.
+Never reset or seed the production database with development fixtures. Migration 0011 is additive-only: it adds a nullable unique Clerk identity column and preserves existing user rows, password hashes, legacy sessions and reset-token tables. Do not add destructive legacy-data cleanup to this cutover.
 
 ## 3. Production smoke checks
 
@@ -59,13 +59,7 @@ Both production front-end and API hostnames use separate .vercel.app registrable
 
 The Production VITE_API_URL value was corrected to blank on 18 December 2026 to select same-origin routing. The web deployment was redeployed from the current main commit; its final state and alias verification must be appended to the smoke evidence before closing this item.
 
-The currently deployed main code uses the existing Nexus authentication implementation. Clerk credentials are present in Vercel project configuration, but they do not mean the Clerk migration is live on Production. The separate draft Clerk migration PR (#1) includes a database migration that removes legacy password/session/reset-token fields and tables. Do not merge or promote that migration until:
-
-- production backup and restore are tested and retained;
-- existing-account mapping by verified primary email is validated against a safe copy of production data;
-- the forward migration is tested against a sanitized production-shaped database;
-- a backward-compatible cutover/rollback strategy is rehearsed; and
-- authenticated browser E2E passes on its preview deployment and then on a controlled production rollout.
+The currently deployed main code still uses the legacy Nexus authentication implementation. Clerk production keys are configured in Vercel, but the Clerk application release is not yet live on Production. PR #1 has been updated so migration 0011 only adds `users.clerk_user_id` and its unique constraint; it preserves the existing six user rows, password hashes, twelve legacy session rows and the legacy reset-token table. Read-only Production inspection found zero reset-token rows. The first Clerk sign-in links an existing Nexus account only through a verified Clerk primary email, preserving the Nexus UUID and role; new verified identities are provisioned as new Nexus users and duplicate claims are rejected. The owner has chosen not to implement a separate backup workflow. The current migration avoids destructive data changes; legacy auth data cleanup is deferred and must be a separate reviewed change after the Clerk cutover is stable. Before production rollout, finish Preview verification and coordinate the additive migration with deployment of the Clerk application. No Production migration has been applied yet.
 
 A local browser check on the developer machine loaded ClerkJS 6.50.1 with no page errors. That does not prove what a protected Vercel Preview deployment or the Production Clerk instance loads. On the actual affected browser page, inspect window.Clerk?.version and compare it with the minimum ClerkJS version configured for that Clerk instance. Do not treat a React-wrapper version as proof of the runtime bundle version.
 
@@ -80,20 +74,15 @@ The live Neon project currently reports:
 - All 11 committed Drizzle migrations are present in the migration journal.
 - Twelve application tables are present in public, plus drizzle.__drizzle_migrations.
 
-On this plan, scheduled snapshots are unavailable, only one manual snapshot is allowed, and manual snapshot storage is charged separately. The project also rejects branch protection on the Free plan. The successful isolated snapshot/restore test recorded on 11 December used a temporary snapshot and branch that expired on 12 December; it is historical test evidence, not a currently retained backup.
+## Owner decision — backup posture (19 December 2026)
 
-Before treating production as release-ready, choose and approve one durable approach:
+The project owner explicitly declined a separately managed backup/restore workflow. This is recorded as an accepted operational risk, not a pending release task. Neon Free currently provides six hours of point-in-time history and no scheduled snapshots; no independent retained snapshot is being claimed. Because Clerk migration 0011 is additive-only, the initial authentication cutover preserves the legacy auth columns and tables and does not require a destructive schema rollback. Do not represent this as a disaster-recovery guarantee. Any future destructive database cleanup must be separately reviewed and approved.
 
-- upgrade the Neon plan to a tier that supports the required history window, scheduled snapshots and branch protection; or
-- implement encrypted, automated, off-site logical backups with an explicit retention policy, access control, integrity checks and restore drills.
-
-Then rehearse recovery into a separate branch/database, verify schema and representative data, measure recovery time, and document who can authorize a production branch swap. Never finalize a restore over production during a routine rehearsal.
-
-Vercel code rollback does not roll back PostgreSQL schema or data. Use expand/contract migrations and keep old/new application versions compatible during a rollout. Database restore and Vercel rollback are separate operations.
+Vercel code rollback does not reverse PostgreSQL data changes. Keep the Clerk migration additive and backward-compatible for this release; defer destructive cleanup.
 
 ## 6. Publishing worker
 
-The GitHub Actions workflow is configured for a five-minute schedule. Its latest observed run (#18, 18 December 2026 at 15:22:43 UTC) failed because the internal endpoint returned HTTP 401 on all three retries. A controlled request made with the Vercel API Production WORKER_SECRET returned HTTP 200 with processed: 1 at 15:55:02 UTC. Neon confirmed that the synthetic job reached succeeded with attempts=1 and one successful publishing_attempts record. The API worker is functional, but the GitHub Actions NEXUS_WORKER_SECRET does not match the Vercel Production WORKER_SECRET. Update the repository secret in GitHub Settings → Secrets and variables → Actions to exactly match the Vercel API Production value; do not print either value in logs or commit it.
+The GitHub Actions workflow is configured for a five-minute schedule. The manual workflow dispatch on 19 December 2026 (run #23) completed successfully. Its authenticated POST returned HTTP 200 with `processed: 0`, confirming the GitHub Actions `NEXUS_WORKER_SECRET` now matches the Vercel API Production `WORKER_SECRET`. A controlled mock due-job execution had already been verified with one succeeded job and one persisted successful publishing attempt. The worker is operational; no real social provider was contacted.
 
 The Production E2E used an isolated mock social account. The provider explicitly reported liveApi=false and publishing=false; no real social network was contacted. To close the remaining worker gate:
 
@@ -106,15 +95,7 @@ Do not create a due job using a real user's content or send content to a live pr
 
 ## 7. Email delivery
 
-The production API currently has no RESEND_API_KEY or MAIL_FROM. The connected Resend account contains no verified Nexus sender domain; its only listed domain is failed and belongs to a different project. Do not reuse it.
-
-Before enabling password-reset email:
-
-1. Choose a domain controlled by the project owner.
-2. Add and verify it in Resend using the provider's DNS records.
-3. Configure the production API secrets RESEND_API_KEY and MAIL_FROM.
-4. Redeploy the API and send a password-reset test to a project-controlled test mailbox.
-5. Verify the email delivery status and reset flow end to end. Never request or record the actual API key in a report.
+Clerk manages authentication-related email delivery for the Clerk migration, including sign-up verification and password-reset messages. Nexus does not need a Resend sender, `RESEND_API_KEY` or `MAIL_FROM` for those flows. Verify the Clerk instance's email delivery configuration and test the sign-up verification and password-reset journeys in Preview and after Production cutover. Resend may be introduced later only if Nexus adds separate non-authentication transactional email features.
 
 ## 8. Vercel limits and monitoring
 
@@ -125,10 +106,11 @@ Hobby runtime-log retention is limited; an attempted query beyond the available 
 ## 9. Remaining handover items
 
 - [x] Authenticated Production browser E2E: registration/login, HttpOnly refresh cookie, rotation, logout revocation, chat, persisted message history and Socket.IO reconnect.
-- [ ] Synchronise GitHub Actions NEXUS_WORKER_SECRET with Vercel API Production WORKER_SECRET and verify a scheduled/manual workflow run.
-- [ ] Verify and retain a durable backup policy; rehearse restore and Vercel rollback separately.
-- [ ] Obtain a verified Nexus Resend sender and test password-reset delivery.
+- [x] Synchronise GitHub Actions NEXUS_WORKER_SECRET with Vercel API Production WORKER_SECRET and verify a successful manual run (#23, 19 December 2026).
 - [x] Process a controlled due mock publishing job and verify its persisted successful attempt record through the authenticated worker endpoint.
+- [x] Record the owner's decision to waive separately managed backups; retain this as an accepted operational risk, not an outstanding gate.
+- [x] Use Clerk-managed authentication email; no Nexus Resend sender is required.
+- [ ] Complete the coordinated Clerk Production cutover and verify auth, profile, API authorization and Socket.IO end to end.
 - [ ] Approve cleanup of the three synthetic E2E test identities and associated test-only production records.
 - [ ] Capture a production walkthrough and sanitized screenshots.
 - [ ] Complete README setup/user/developer handover notes.
