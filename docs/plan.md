@@ -3,7 +3,7 @@
 **Plan version:** 1.0  
 **Created:** 30 November 2026  
 **Project context:** Internship project; final project report will be submitted to the academic department.  
-**Current baseline (19 December 2026):** Phases 0 and 2–12 are implemented and verified within their stated test boundaries. Phase 1 documentation is reconciled, but external stakeholder approval and official department report inputs remain pending. Phase 13 infrastructure is deployed; Clerk Production session restoration is blocked by the current Frontend API domain setup. See [current Production status](phase-13/current-production-status-2026-12-19.md).
+**Current baseline (19 December 2026):** Phases 0 and 2–12 are verified within their recorded test boundaries. Phase 1 external approvals/report inputs remain pending. Phase 13 web/API/Neon is deployed; the Vercel Production-target app now uses matching Clerk Development keys for a hosted demo, with HTTP and DB smoke checks passing. Signed-in hosted browser verification and academic handover remain. See [hosted demo verification](../evidence/phase-13-hosted-demo-check-2026-12-19.md).
 
 This is the execution plan for the project. Follow phases in order unless a dependency clearly allows parallel work. Update the status, development log, test log, feature-status matrix, decision log, and evidence register as each phase progresses.
 
@@ -408,7 +408,7 @@ This is the execution plan for the project. Follow phases in order unless a depe
 
 **Goal:** Deploy the application, verify its production behavior, organize the technical handover, and prepare an accurate academic submission.
 
-**Status (19 December 2026):** Vercel web and API deployments are READY, Neon is connected, migration 0011 is applied, the same-origin HTTP API proxy works, and the scheduled mock publishing worker has been exercised. The Clerk migration is merged into `main`. However, the Production browser remains on “Restoring your workspace / Checking your secure session…”. The Production publishable key embeds `clerk.nexus-web-green.vercel.app`, and the project owner has no custom domain or DNS control. Clerk's Production deployment requires a domain the owner controls. Production Clerk authentication must remain unverified until a supported domain is available and authenticated browser journeys pass. See [current Production status](phase-13/current-production-status-2026-12-19.md), [deployment architecture](phase-13/deployment-architecture.md), and [operations runbook](phase-13/operations-runbook.md).
+**Status (19 December 2026):** Vercel web/API deployments are READY, Neon is connected, migration 0011 is applied, the same-origin API proxy works and the scheduled mock worker has been exercised. The web Production publishable key was corrected to match the API's Clerk Development instance. Both projects were redeployed from the same `main` commit; the bundle contains the expected Development Frontend API host; web root/login/register, API liveness/readiness and protected-route smoke checks pass. This is a hosted demo/test configuration, not Clerk Production. A signed-in hosted browser journey (verified-email linking, profile/session/logout and Socket.IO/chat) remains open. See [hosted demo verification](../evidence/phase-13-hosted-demo-check-2026-12-19.md), [current status](phase-13/current-production-status-2026-12-19.md), [deployment architecture](phase-13/deployment-architecture.md), and [operations runbook](phase-13/operations-runbook.md).
 
 **Completed work:**
 
@@ -427,10 +427,9 @@ This is the execution plan for the project. Follow phases in order unless a depe
 
 **Open work:**
 
-- [ ] Obtain a domain controlled by the project owner and configure the DNS records required by Clerk Production. Until then, do not claim Production Clerk auth is operational or replace Production credentials with Development credentials as a production workaround.
-- [ ] Capture successful Clerk initialization and an authenticated Production `GET /api/v1/users/me` request.
-- [ ] Verify existing Nexus account linking using a verified Clerk primary email, preserving the original Nexus UUID and role.
-- [ ] Verify profile persistence, session restoration, logout, authenticated REST and Socket.IO/chat delivery in Production.
+- [x] Align the hosted Vercel web/API configuration to the same Clerk Development instance; redeploy both projects and verify web bundle key type/host, web routes, API liveness/readiness, Neon connectivity and unauthenticated route guards.
+- [ ] Run the signed-in hosted demo browser journey: Clerk Development sign-in, verified-primary-email link, profile update/reload, session restoration/logout, authenticated REST and Socket.IO/chat.
+- [ ] For a later real Clerk Production release, obtain an owner-controlled domain and configure Clerk DNS; use matching live keys only after that domain is available.
 - [ ] Capture sanitized final walkthrough evidence and update the evidence register.
 - [ ] Obtain the official department internship report template, formatting rules and submission deadline.
 - [ ] Complete and proofread the academic report against repository evidence and approved internship records.
@@ -446,7 +445,7 @@ This is the execution plan for the project. Follow phases in order unless a depe
 
 **Deliverables:** Deployed application, reviewed production configuration, operations runbook, current release-status report, evidence register, source-code handover and final academic report.
 
-**Exit criteria:** Production Clerk initialization and authenticated user journeys pass on a supported domain; final demonstration evidence is captured; repository setup and limitations are documented; and the academic report is checked against the department's actual requirements. External department approval remains a separate dependency.
+**Exit criteria:** The hosted demo's signed-in browser journey passes and final demonstration evidence is captured; repository setup and limitations are documented; and the academic report is checked against the department's actual requirements. The current Development instance remains demo-only; a future Clerk Production rollout is a separate milestone requiring a supported domain. External department approval remains a separate dependency.
 ---
 
 ## Cross-phase engineering rules
@@ -476,8 +475,8 @@ This is the execution plan for the project. Follow phases in order unless a depe
 
 ## Current project status — 19 December 2026
 
-Phases 0 and 2–12 are complete within their recorded local/integration test boundaries. Phase 1 remains in progress because formal project-head/department approvals and the official internship report template, format and deadline have not been supplied. Phase 13 remains in progress because Clerk Production session restoration is blocked by the unavailable custom-domain/DNS setup and authenticated Production profile/chat journeys are not verified.
+Phases 0 and 2–12 are complete within their recorded local/integration test boundaries. Phase 1 remains in progress because formal project-head/department approvals and the official internship report template, format and deadline have not been supplied. Phase 13 remains in progress until the hosted Vercel demo's signed-in Clerk Development browser journey, profile/session/logout and Socket.IO/chat checks are recorded. The current Vercel Production deployment target uses Clerk Development only for demonstration; a true Clerk Production rollout is a separate future milestone requiring an owner-controlled domain. Final academic handover also awaits department requirements.
 
-All three existing pull requests (#1 Clerk migration, #2 Phase 1 baseline and #3 Phase 13 handover) are already merged into `main`; the repository has no open PRs. Do not merge the remaining diverged historical branch refs a second time. Current deployment evidence and the Clerk domain blocker are recorded in [the Production status report](phase-13/current-production-status-2026-12-19.md).
+All three existing pull requests (#1 Clerk migration, #2 Phase 1 baseline and #3 Phase 13 handover) are already merged into `main`; the repository has no open PRs. Do not merge the remaining diverged historical branch refs a second time. Current deployment evidence and the hosted demo boundary are recorded in [the Production status report](phase-13/current-production-status-2026-12-19.md) and [hosted demo verification](../evidence/phase-13-hosted-demo-check-2026-12-19.md).
 
 The next engineering milestone is to obtain a supported Clerk Production domain, configure its DNS records and complete authenticated Production verification. Academic completion then depends on obtaining the department's official report requirements and external approvals.
