@@ -567,3 +567,29 @@ The UI was type-checked and production-built but not exercised through browser a
 - This is a user-reported smoke-test result; no test transcript, screenshot, browser trace or automated run artifact was provided, so it is recorded as owner-confirmed rather than independently reproduced.
 - This confirms the Production login flow was usable after the Clerk deployment. Existing-user verified-primary-email linking, profile persistence, logout/session restoration and authenticated API/Socket.IO behavior remain separate acceptance checks unless confirmed as part of the owner-run test.
 - The earlier 34/34 Production Chromium E2E predates the Clerk cutover and must not be attributed to the Clerk application.
+
+
+## 19 December 2026 — Production Clerk session-restoration investigation
+
+**Environment:** Vercel Production web/API and Production Neon database.  
+**Application revision examined:** `main` commit `2006eba0b1d36336347aa0f4a7fa8fac7177c30d`.  
+**Browser evidence:** Owner-provided screenshot from `https://nexus-web-green.vercel.app`.
+
+| Check | Result | Meaning |
+| --- | --- | --- |
+| Vercel Production web deployment | READY | Web deployment is available |
+| Vercel Production API deployment | READY | API deployment is available |
+| Web `/api/v1/users/me`, no bearer token | HTTP 401 `UNAUTHENTICATED` | Expected protected-route behavior; same-origin proxy reaches Hono |
+| Clerk publishable key Frontend API host | `clerk.nexus-web-green.vercel.app` | Host extracted from the deployed `pk_live_` key |
+| Vercel web project custom domains | Only `nexus-web-green.vercel.app` | No custom domain is configured on the web project |
+| Production browser session restore | Stuck on loading screen | Clerk session restoration did not complete in the observed session |
+| Authenticated profile request in selected API logs | Not observed | Does not prove the authenticated API stage was reached |
+| Production runtime error query | No error clusters returned in the selected window | Does not rule out a client-side Clerk/FAPI failure |
+
+**Conclusion:** Clerk Production authentication is not verified. The current key points at a Frontend API hostname under `vercel.app`, while the owner has no domain/DNS control. Clerk's official Production instructions require a domain the owner controls. The exact failed Clerk network request remains unconfirmed because a browser console/network trace was not captured.
+
+**Related test evidence:** The isolated PostgreSQL 17 API suite passed 43/43 tests using deterministic test authentication. The local Chromium Clerk suite passed 10/10. Neither is Production Clerk browser evidence. The earlier 34/34 Production E2E run used legacy authentication before the Clerk cutover.
+
+**Data safety:** No Production records, accounts, sessions, identity mappings or environment variables were changed during this investigation. No manual `clerk_user_id` update or synthetic-user cleanup was performed.
+
+**Follow-up required:** Use a supported owner-controlled domain for Clerk Production, redeploy matching Clerk keys, then capture successful browser initialization, authenticated profile access, verified-email identity linking, session restoration/logout and Socket.IO/chat behavior. The documentation-only commits that follow this entry must pass the repository CI and Secret Scan workflows; no application test result is inferred from this documentation change.
