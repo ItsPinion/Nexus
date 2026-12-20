@@ -1,18 +1,13 @@
+import { useEffect, useState } from "react";
 import {
-  ArrowRight,
-  ArrowUpRight,
   CalendarDays,
   ChartNoAxesCombined,
   Link2,
   MessageCircle,
-  MousePointer2,
-  Sparkles,
-  WandSparkles,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
-import { Badge } from "../components/ui";
-import { Button } from "../components/ui/button";
+import { Badge, Button } from "../components/ui";
 import {
   Card,
   CardContent,
@@ -20,50 +15,46 @@ import {
   CardHeader,
   CardTitle,
 } from "../components/ui/card";
+import { contentApi, publishingApi, socialApi } from "../api/client";
 
 const workspaceAreas = [
   {
-    to: "/analytics",
-    title: "Analytics",
-    description:
-      "Understand audience snapshots and compare activity across your demo profiles.",
-    label: "Explore insights",
-    icon: ChartNoAxesCombined,
-    className: "area-analytics",
-    number: "01",
-    status: "Demo metrics",
-  },
-  {
     to: "/planner",
     title: "Content planner",
-    description:
-      "Turn rough ideas into drafts, add target accounts and organise your calendar.",
-    label: "Plan content",
+    description: "Write drafts, add target profiles and assign planning dates.",
+    label: "Open planner",
     icon: CalendarDays,
     className: "area-planner",
-    number: "02",
-    status: "Draft workspace",
+    status: "Drafts and plans",
   },
   {
     to: "/chat",
     title: "Team chat",
     description:
-      "Keep conversations moving with live messages, presence and read receipts.",
+      "Start direct or group conversations and follow message delivery.",
     label: "Open conversations",
     icon: MessageCircle,
     className: "area-chat",
-    number: "03",
-    status: "Real-time",
+    status: "Realtime messaging",
+  },
+  {
+    to: "/analytics",
+    title: "Analytics",
+    description:
+      "Review clearly labelled sample metrics from connected demo profiles.",
+    label: "View metrics",
+    icon: ChartNoAxesCombined,
+    className: "area-analytics",
+    status: "Sample metrics",
   },
   {
     to: "/accounts",
     title: "Social accounts",
     description:
-      "Manage connected demo profiles and inspect the capabilities available to Nexus.",
-    label: "Manage accounts",
+      "Connect mock profiles and inspect the capabilities available in this demo.",
+    label: "Manage profiles",
     icon: Link2,
     className: "area-accounts",
-    number: "04",
     status: "Mock providers",
   },
 ];
@@ -75,8 +66,17 @@ function getGreeting() {
   return "Good evening";
 }
 
+type WorkspaceSummary = {
+  drafts: number;
+  planned: number;
+  profiles: number;
+  queued: number;
+};
+
 export function OverviewPage() {
-  const { user } = useAuth();
+  const { user, accessToken, refreshAccessToken } = useAuth();
+  const [summary, setSummary] = useState<WorkspaceSummary | null>(null);
+  const [summaryLoading, setSummaryLoading] = useState(true);
   const firstName = user?.displayName.split(" ")[0] || "there";
   const date = new Intl.DateTimeFormat(undefined, {
     weekday: "long",
@@ -84,85 +84,106 @@ export function OverviewPage() {
     day: "numeric",
   }).format(new Date());
 
+  useEffect(() => {
+    let active = true;
+
+    void (async () => {
+      try {
+        const token = accessToken || (await refreshAccessToken());
+        if (!token) {
+          if (active) setSummaryLoading(false);
+          return;
+        }
+        const [content, accounts, jobs] = await Promise.all([
+          contentApi.list(token),
+          socialApi.accounts(token),
+          publishingApi.list(token),
+        ]);
+        if (!active) return;
+        setSummary({
+          drafts: content.posts.filter((post) => post.status === "draft")
+            .length,
+          planned: content.posts.filter((post) => post.plannedAt !== null)
+            .length,
+          profiles: accounts.accounts.length,
+          queued: jobs.jobs.filter((job) => job.status === "queued").length,
+        });
+      } catch {
+        if (active) setSummary(null);
+      } finally {
+        if (active) setSummaryLoading(false);
+      }
+    })();
+
+    return () => {
+      active = false;
+    };
+  }, [accessToken, refreshAccessToken]);
+
+  const summaryItems = [
+    {
+      label: "Saved drafts",
+      value: summaryLoading ? "…" : summary ? String(summary.drafts) : "—",
+      note: "Text saved in Nexus",
+    },
+    {
+      label: "Planned posts",
+      value: summaryLoading ? "…" : summary ? String(summary.planned) : "—",
+      note: "Posts with a planning date",
+    },
+    {
+      label: "Demo profiles",
+      value: summaryLoading ? "…" : summary ? String(summary.profiles) : "—",
+      note: "Mock provider connections",
+    },
+    {
+      label: "Queued jobs",
+      value: summaryLoading ? "…" : summary ? String(summary.queued) : "—",
+      note: "Publishing simulator",
+    },
+  ];
+
   return (
     <div className="overview-page">
       <header className="overview-heading">
         <div>
           <p className="eyebrow">
-            <span className="eyebrow-live-dot" />
-            YOUR WORKSPACE
-            <span className="eyebrow-divider">/</span>
-            {date.toUpperCase()}
+            Workspace <span className="eyebrow-divider">·</span> {date}
           </p>
           <h1>
             {getGreeting()}, <span>{firstName}.</span>
           </h1>
           <p>
-            Your ideas, content and conversations — all moving in one direction.
+            Here is the current state of your drafts, plans and team workspace.
           </p>
         </div>
         <Button asChild className="overview-heading-action">
-          <Link to="/planner">
-            <WandSparkles />
-            Create a draft
-          </Link>
+          <Link to="/planner">Create a draft</Link>
         </Button>
       </header>
 
-      <Card className="overview-hero">
-        <div className="overview-hero-grid" aria-hidden="true">
-          <span className="hero-orbit hero-orbit-one" />
-          <span className="hero-orbit hero-orbit-two" />
-          <span className="hero-orbit hero-orbit-three" />
-          <span className="hero-glow" />
-          <span className="hero-orbit-core">
-            <Sparkles />
-          </span>
-          <span className="hero-orbit-node hero-node-one" />
-          <span className="hero-orbit-node hero-node-two" />
-          <span className="hero-orbit-node hero-node-three" />
-        </div>
-        <CardContent className="overview-hero-content">
-          <Badge variant="outline" className="overview-hero-badge">
-            <Sparkles />A clearer way to create
-          </Badge>
-          <h2>
-            One space.
-            <br />
-            <span>More momentum.</span>
-          </h2>
-          <p>
-            Bring your planning, performance snapshots and team conversations
-            together. Pick up where you left off and keep the work flowing.
-          </p>
-          <div className="overview-hero-actions">
-            <Button asChild size="lg">
-              <Link to="/planner">
-                Open content planner <ArrowRight />
-              </Link>
-            </Button>
-            <Button asChild variant="ghost" size="lg">
-              <Link to="/analytics">
-                Explore analytics <ArrowUpRight />
-              </Link>
-            </Button>
-          </div>
-        </CardContent>
-        <div className="overview-hero-index" aria-hidden="true">
-          NEXUS / 01
-        </div>
-      </Card>
+      <section
+        className="overview-summary-grid"
+        aria-label="Workspace activity"
+      >
+        {summaryItems.map((item) => (
+          <Card className="overview-summary-card" key={item.label}>
+            <CardContent>
+              <span>{item.label}</span>
+              <strong>{item.value}</strong>
+              <small>{item.note}</small>
+            </CardContent>
+          </Card>
+        ))}
+      </section>
 
       <section className="overview-section">
         <div className="overview-section-heading">
           <div>
-            <p className="eyebrow">THE WORKSPACE</p>
-            <h2>Choose what to work on</h2>
-            <p>
-              Everything is one click away. No clutter, no context switching.
-            </p>
+            <p className="eyebrow">Workspace tools</p>
+            <h2>Continue your work</h2>
+            <p>Open the area that matches what you need to do next.</p>
           </div>
-          <span className="overview-section-count">04 AREAS</span>
         </div>
 
         <div className="overview-grid">
@@ -174,17 +195,14 @@ export function OverviewPage() {
                   <div className="overview-card-icon">
                     <Icon />
                   </div>
-                  <span className="overview-card-number">{area.number}</span>
+                  <Badge variant="outline">{area.status}</Badge>
                 </CardHeader>
                 <CardContent className="overview-card-content">
-                  <Badge variant="outline" className="overview-card-badge">
-                    {area.status}
-                  </Badge>
                   <CardTitle as="h3">{area.title}</CardTitle>
                   <CardDescription>{area.description}</CardDescription>
                   <Link to={area.to} className="overview-card-link">
                     {area.label}
-                    <ArrowUpRight />
+                    <span aria-hidden="true">→</span>
                   </Link>
                 </CardContent>
               </Card>
@@ -196,16 +214,16 @@ export function OverviewPage() {
       <section className="overview-bottom-grid">
         <Card className="overview-note-card">
           <CardContent>
-            <div className="overview-note-icon">
-              <MousePointer2 />
+            <div className="overview-note-icon" aria-hidden="true">
+              <span>N</span>
             </div>
             <div>
-              <p className="eyebrow">A NOTE ON YOUR DATA</p>
-              <h3>Demo providers. Real workspace workflows.</h3>
+              <p className="eyebrow">Data and integrations</p>
+              <h3>Demo providers are clearly labelled.</h3>
               <p>
-                Social analytics currently uses deterministic mock snapshots.
-                Drafts and chat messages are persisted, while live provider
-                OAuth and publishing remain disabled.
+                Drafts and chat messages are persisted in Nexus. Social profiles
+                and analytics use mock providers; live OAuth and publishing
+                remain disabled in this release.
               </p>
             </div>
           </CardContent>
@@ -214,13 +232,13 @@ export function OverviewPage() {
         <Card className="overview-profile-card">
           <CardContent>
             <div className="overview-profile-topline">
-              <span>ACCOUNT STATUS</span>
+              <span>Account status</span>
               <Badge tone="success">Active</Badge>
             </div>
             <h3>{user?.displayName}</h3>
             <p>{user?.email}</p>
             <Link to="/settings/profile">
-              Manage profile <ArrowUpRight />
+              Manage profile <span aria-hidden="true">→</span>
             </Link>
           </CardContent>
         </Card>

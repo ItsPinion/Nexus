@@ -88,7 +88,10 @@ export async function createDirectConversation(
 ) {
   await page.getByRole("link", { name: "Team chat", exact: true }).click();
   await page.getByRole("button", { name: "New conversation" }).click();
-  await page.getByLabel("Participant account ID").fill(participant.id);
+  await page.getByLabel("Search teammates").fill(participant.displayName);
+  await page
+    .getByRole("button", { name: "Add " + participant.displayName })
+    .click();
   await page.getByRole("button", { name: "Create conversation" }).click();
   // Creating a direct chat is idempotent: an existing thread is selected
   // with its history rather than showing the empty-thread state.

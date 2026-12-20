@@ -6,6 +6,7 @@ import {
   type FormEvent,
 } from "react";
 import { io, type Socket } from "socket.io-client";
+import { MessageCircle } from "lucide-react";
 import { useAuth } from "../auth/AuthContext";
 import { Input } from "../components/ui/input";
 import { Textarea } from "../components/ui/textarea";
@@ -40,6 +41,7 @@ type Message = {
   sender: { id: string; displayName: string };
 };
 type Member = { id: string; displayName: string; role: "owner" | "member" };
+type DirectoryUser = { id: string; displayName: string };
 type Conversation = {
   id: string;
   kind: "direct" | "group";
@@ -112,7 +114,16 @@ export function ChatPage() {
   const [conversationKind, setConversationKind] = useState<"direct" | "group">(
     "direct",
   );
-  const [participantInput, setParticipantInput] = useState("");
+  const [participantQuery, setParticipantQuery] = useState("");
+  const [participantResults, setParticipantResults] = useState<DirectoryUser[]>(
+    [],
+  );
+  const [selectedParticipants, setSelectedParticipants] = useState<
+    DirectoryUser[]
+  >([]);
+  const [participantSearchLoading, setParticipantSearchLoading] =
+    useState(false);
+  const [participantSearchError, setParticipantSearchError] = useState("");
   const [groupTitle, setGroupTitle] = useState("");
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState("");
@@ -141,6 +152,43 @@ export function ChatPage() {
     },
     [accessToken, refreshAccessToken],
   );
+
+  useEffect(() => {
+    const query = participantQuery.trim();
+    if (!dialogOpen || query.length < 2) {
+      setParticipantResults([]);
+      setParticipantSearchLoading(false);
+      setParticipantSearchError("");
+      return;
+    }
+
+    let active = true;
+    const timeout = window.setTimeout(() => {
+      setParticipantSearchLoading(true);
+      setParticipantSearchError("");
+      void authenticatedRequest<{ users: DirectoryUser[] }>(
+        "/api/v1/users/directory?q=" + encodeURIComponent(query),
+      )
+        .then((result) => {
+          if (active) setParticipantResults(result.users);
+        })
+        .catch((cause) => {
+          if (active) {
+            setParticipantSearchError(
+              cause instanceof Error ? cause.message : "People search failed.",
+            );
+          }
+        })
+        .finally(() => {
+          if (active) setParticipantSearchLoading(false);
+        });
+    }, 250);
+
+    return () => {
+      active = false;
+      window.clearTimeout(timeout);
+    };
+  }, [authenticatedRequest, dialogOpen, participantQuery]);
 
   const loadConversations = useCallback(async () => {
     try {
@@ -410,15 +458,10 @@ export function ChatPage() {
     event.preventDefault();
     setCreateError("");
     const participantIds = [
-      ...new Set(
-        participantInput
-          .split(/[\s,]+/)
-          .map((item) => item.trim())
-          .filter(Boolean),
-      ),
+      ...new Set(selectedParticipants.map((participant) => participant.id)),
     ];
     if (participantIds.length === 0) {
-      setCreateError("Enter at least one participant account ID.");
+      setCreateError("Search for and select at least one person.");
       return;
     }
     if (conversationKind === "direct" && participantIds.length !== 1) {
@@ -448,7 +491,10 @@ export function ChatPage() {
       ]);
       setSelectedId(result.conversation.id);
       setDialogOpen(false);
-      setParticipantInput("");
+      setParticipantQuery("");
+      setParticipantResults([]);
+      setSelectedParticipants([]);
+      setParticipantSearchError("");
       setGroupTitle("");
       setError("");
     } catch (cause) {
@@ -564,7 +610,7 @@ export function ChatPage() {
   return (
     <>
       <PageHeader
-        eyebrow="COLLABORATION"
+        eyebrow="Collaboration"
         title="Team chat"
         description="Persistent direct and group conversations, backed by PostgreSQL and live Socket.IO delivery."
         actions={
@@ -572,6 +618,10 @@ export function ChatPage() {
             variant="primary"
             onClick={() => {
               setCreateError("");
+              setParticipantQuery("");
+              setParticipantResults([]);
+              setSelectedParticipants([]);
+              setParticipantSearchError("");
               setDialogOpen(true);
             }}
           >
@@ -812,11 +862,29 @@ export function ChatPage() {
               </form>
             </>
           ) : (
-            <EmptyState
-              icon="◌"
-              title="Select a conversation"
-              description="Choose a conversation from your inbox or create a new direct or group chat."
-            />
+            <div className="chat-start-state">
+              <span className="chat-start-icon" aria-hidden="true">
+                <MessageCircle size={22} />
+              </span>
+              <h2>No conversation selected</h2>
+              <p>
+                Search registered Nexus users by display name to start a direct
+                or group conversation.
+              </p>
+              <Button
+                type="button"
+                onClick={() => {
+                  setCreateError("");
+                  setParticipantQuery("");
+                  setParticipantResults([]);
+                  setSelectedParticipants([]);
+                  setParticipantSearchError("");
+                  setDialogOpen(true);
+                }}
+              >
+                Find a teammate
+              </Button>
+            </div>
           )}
         </Panel>
       </div>
@@ -824,7 +892,7 @@ export function ChatPage() {
       <Dialog
         open={dialogOpen}
         title="New conversation"
-        description="Use participant account IDs from their Profile settings."
+        description="Find people by display name. Email addresses are never shown in search results."
         onClose={() => setDialogOpen(false)}
       >
         <form className="chat-create-form" onSubmit={handleCreateConversation}>
@@ -836,7 +904,10 @@ export function ChatPage() {
             <Button
               type="button"
               variant={conversationKind === "direct" ? "primary" : "secondary"}
-              onClick={() => setConversationKind("direct")}
+              onClick={() => {
+                setConversationKind("direct");
+                setSelectedParticipants((current) => current.slice(0, 1));
+              }}
             >
               Direct
             </Button>
@@ -858,26 +929,100 @@ export function ChatPage() {
               required
             />
           )}
-          <TextField
-            label={
-              conversationKind === "direct"
-                ? "Participant account ID"
-                : "Participant account IDs"
-            }
-            value={participantInput}
-            onChange={(event) => setParticipantInput(event.target.value)}
-            placeholder={
-              conversationKind === "direct"
-                ? "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
-                : "Paste IDs separated by commas"
-            }
-            required
-            hint={
-              conversationKind === "direct"
-                ? "Open Profile settings to copy the account ID."
-                : "Enter one or more IDs, separated by commas or spaces."
-            }
-          />
+          <div className="chat-participant-picker">
+            <label htmlFor="participant-search">Search teammates</label>
+            <Input
+              id="participant-search"
+              value={participantQuery}
+              onChange={(event) => setParticipantQuery(event.target.value)}
+              placeholder="Type a display name…"
+              autoComplete="off"
+            />
+            <p className="chat-picker-hint">
+              {conversationKind === "direct"
+                ? "Choose one person for a direct conversation."
+                : "Choose one or more people for a group conversation."}
+            </p>
+            {selectedParticipants.length > 0 && (
+              <div
+                className="chat-selected-participants"
+                aria-label="Selected participants"
+              >
+                {selectedParticipants.map((person) => (
+                  <button
+                    type="button"
+                    key={person.id}
+                    className="chat-selected-person"
+                    aria-label={"Remove " + person.displayName}
+                    onClick={() =>
+                      setSelectedParticipants((current) =>
+                        current.filter((item) => item.id !== person.id),
+                      )
+                    }
+                  >
+                    <span>{person.displayName}</span>
+                    <span aria-hidden="true">×</span>
+                  </button>
+                ))}
+              </div>
+            )}
+            {participantQuery.trim().length < 2 ? (
+              <p className="chat-directory-message">
+                Enter at least two characters to search.
+              </p>
+            ) : participantSearchLoading ? (
+              <p className="chat-directory-message">Searching people…</p>
+            ) : participantSearchError ? (
+              <p className="chat-directory-message" role="alert">
+                {participantSearchError}
+              </p>
+            ) : participantResults.length === 0 ? (
+              <p className="chat-directory-message">
+                No matching people found. Only registered Nexus users appear
+                here.
+              </p>
+            ) : (
+              <div className="chat-person-results" role="list">
+                {participantResults.map((person) => {
+                  const selected = selectedParticipants.some(
+                    (item) => item.id === person.id,
+                  );
+                  return (
+                    <button
+                      type="button"
+                      role="listitem"
+                      key={person.id}
+                      className="chat-person-result"
+                      aria-label={
+                        (selected ? "Selected " : "Add ") + person.displayName
+                      }
+                      disabled={
+                        selected ||
+                        (conversationKind === "direct" &&
+                          selectedParticipants.length > 0)
+                      }
+                      onClick={() => {
+                        if (conversationKind === "direct") {
+                          setSelectedParticipants([person]);
+                        } else {
+                          setSelectedParticipants((current) => [
+                            ...current,
+                            person,
+                          ]);
+                        }
+                      }}
+                    >
+                      <span className="chat-person-avatar" aria-hidden="true">
+                        {person.displayName.slice(0, 1).toUpperCase()}
+                      </span>
+                      <strong>{person.displayName}</strong>
+                      <span>{selected ? "Selected" : "Add"}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
           {createError && <Alert>{createError}</Alert>}
           <div className="form-actions">
             <Button
@@ -887,7 +1032,11 @@ export function ChatPage() {
             >
               Cancel
             </Button>
-            <Button type="submit" variant="primary" disabled={creating}>
+            <Button
+              type="submit"
+              variant="primary"
+              disabled={creating || selectedParticipants.length === 0}
+            >
               {creating ? "Creating…" : "Create conversation"}
             </Button>
           </div>

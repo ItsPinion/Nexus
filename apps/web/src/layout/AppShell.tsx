@@ -1,6 +1,5 @@
 import {
   Activity,
-  ArrowUpRight,
   CalendarDays,
   ChartNoAxesCombined,
   ChevronDown,
@@ -11,7 +10,6 @@ import {
   PanelLeft,
   Settings2,
   ShieldCheck,
-  Sparkles,
 } from "lucide-react";
 import {
   Link,
@@ -53,12 +51,12 @@ const titles: Record<string, string> = {
 function LinkBrand() {
   return (
     <Link to="/" className="brand">
-      <span className="brand-mark">
-        <Sparkles aria-hidden="true" />
+      <span className="brand-mark brand-mark-letter" aria-hidden="true">
+        N
       </span>
       <span className="brand-copy">
         <strong>Nexus</strong>
-        <small>CREATOR WORKSPACE</small>
+        <small>Social workspace</small>
       </span>
     </Link>
   );
@@ -152,17 +150,6 @@ export function AppShell() {
         <NavigationLinks />
 
         <div className="sidebar-bottom">
-          <div className="sidebar-callout">
-            <div className="sidebar-callout-icon">
-              <Sparkles />
-            </div>
-            <div>
-              <strong>Keep ideas moving</strong>
-              <p>Plan, connect and collaborate from one place.</p>
-            </div>
-            <ArrowUpRight className="sidebar-callout-arrow" />
-          </div>
-
           <div className="sidebar-bottom-rule" />
 
           <DropdownMenu>

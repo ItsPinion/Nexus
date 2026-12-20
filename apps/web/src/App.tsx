@@ -1,9 +1,13 @@
-import { Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
 import {
-  TaskChooseOrganization,
-  TaskResetPassword,
-  TaskSetupMFA,
-} from "@clerk/react";
+  Navigate,
+  Outlet,
+  Route,
+  Routes,
+  useLocation,
+  useNavigate,
+} from "react-router-dom";
+import { useState } from "react";
+import { TaskResetPassword, TaskSetupMFA } from "@clerk/react";
 import { lazy, Suspense } from "react";
 import { useAuth } from "./auth/AuthContext";
 import { LoadingScreen } from "./components/ui";
@@ -72,6 +76,55 @@ function SessionTaskLayout({ children }: { children: React.ReactNode }) {
         {children}
       </div>
     </main>
+  );
+}
+
+function UnsupportedOrganizationTask() {
+  const { logout } = useAuth();
+  const navigate = useNavigate();
+  const [signingOut, setSigningOut] = useState(false);
+  const [error, setError] = useState("");
+
+  async function returnToSignIn() {
+    setSigningOut(true);
+    setError("");
+    const signedOut = await logout();
+    if (signedOut) {
+      navigate("/login", { replace: true });
+      return;
+    }
+    setError("Nexus could not end this session. Please retry.");
+    setSigningOut(false);
+  }
+
+  return (
+    <Card className="session-task-card">
+      <CardHeader>
+        <p className="text-xs font-semibold text-primary">Workspace access</p>
+        <CardTitle as="h2" className="text-2xl">
+          Organization access is not enabled
+        </CardTitle>
+        <CardDescription className="leading-relaxed">
+          This sign-in requires an organization-selection step, but this Nexus
+          instance is configured for personal workspaces. We cannot skip a
+          required identity step or create an organization on your behalf.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="grid gap-3">
+        {error ? (
+          <p role="alert" className="text-sm text-destructive">
+            {error}
+          </p>
+        ) : null}
+        <Button onClick={() => void returnToSignIn()} disabled={signingOut}>
+          {signingOut ? "Signing out…" : "Sign out and return to sign in"}
+        </Button>
+        <p className="text-xs text-muted-foreground">
+          If you expected organization access, ask the workspace administrator
+          to configure the Clerk organization policy.
+        </p>
+      </CardContent>
+    </Card>
   );
 }
 
@@ -144,7 +197,7 @@ export default function App() {
         path="/session-tasks/choose-organization"
         element={
           <SessionTaskLayout>
-            <TaskChooseOrganization redirectUrlComplete="/" />
+            <UnsupportedOrganizationTask />
           </SessionTaskLayout>
         }
       />

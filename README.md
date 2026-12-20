@@ -9,6 +9,7 @@ The authenticated Nexus Workspace Overview:
 ![Nexus Workspace Overview showing the navigation sidebar and main dashboard](docs/evidence/screenshots/nexus-front-page.png)
 
 See the [14-route UI audit](docs/ui-route-audit.md) for route-by-route findings and the complete screenshot set.
+See the [remediation log](docs/route-remediation-log.md) for the step-by-step fixes, verification results and post-fix screenshots.
 
 **Release:** **v1.0.0 — 20 December 2026.** Nexus v1.0.0 is the first consolidated release of the agreed MVP/demo scope. The web app and API are deployed on Vercel with Neon PostgreSQL. The hosted deployment uses matching Clerk Development credentials and is intended for demonstration/testing, not real production-user authentication. See the [v1.0.0 release notes](docs/release-v1.0.0.md) and [hosted deployment verification](docs/evidence/phase-13-hosted-demo-check-2026-12-19.md).
 

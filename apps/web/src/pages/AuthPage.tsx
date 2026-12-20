@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { HandleSSOCallback, useSignIn, useSignUp } from "@clerk/react";
 import {
@@ -792,48 +792,42 @@ function ResetPasswordForm() {
 
 function AuthVisual() {
   return (
-    <aside className="relative hidden min-h-screen overflow-hidden border-r border-white/10 lg:block">
+    <aside className="auth-visual relative hidden min-h-screen overflow-hidden border-r border-white/10 lg:block">
       <div
         aria-hidden="true"
         className="absolute inset-0 bg-[url('/auth-background.gif')] bg-cover bg-center"
       />
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 bg-gradient-to-br from-[#08080d]/90 via-[#090911]/65 to-violet-950/75"
-      />
+      <div aria-hidden="true" className="absolute inset-0 bg-slate-950/80" />
       <div className="relative flex min-h-screen flex-col justify-between p-12 xl:p-16">
         <AuthBrand />
         <div className="max-w-xl pb-8">
-          <p className="mb-5 text-xs font-semibold uppercase tracking-[0.22em] text-violet-300">
-            One workspace · Connected workflows
+          <p className="mb-5 text-sm font-medium text-slate-300">
+            Nexus workspace
           </p>
           <h2 className="text-4xl font-semibold leading-[1.12] tracking-tight text-white xl:text-5xl">
-            Everything connected.
+            Plan content.
             <br />
-            <span className="text-violet-200">Nothing scattered.</span>
+            <span className="text-slate-200">Work as a team.</span>
           </h2>
-          <p className="mt-6 max-w-md text-base leading-7 text-white/65">
-            A focused workspace for social insights, content planning, and team
-            conversations.
+          <p className="mt-6 max-w-md text-base leading-7 text-white/75">
+            Keep post drafts, planning dates and team conversations in one
+            workspace. Social metrics are marked as demo data.
           </p>
-          <div className="mt-10 grid gap-4 border-t border-white/15 pt-7 text-sm text-white/75">
+          <div className="mt-10 grid gap-4 border-t border-white/15 pt-7 text-sm text-white/80">
             {[
-              "One identity across the Nexus workspace",
-              "Verified sign-in and account recovery",
-              "Clerk sessions verified by the Nexus API",
-            ].map((item, index) => (
+              "Drafts remain editable before publishing",
+              "Direct and group messages are stored in Nexus",
+              "Sample social metrics are clearly labelled",
+            ].map((item) => (
               <div key={item} className="flex items-center gap-3">
-                <CheckCircle2 className="size-4 shrink-0 text-violet-300" />
+                <CheckCircle2 className="size-4 shrink-0 text-slate-300" />
                 <span>{item}</span>
-                <span className="ml-auto font-mono text-[10px] text-white/35">
-                  0{index + 1}
-                </span>
               </div>
             ))}
           </div>
         </div>
-        <p className="text-xs tracking-wide text-white/45">
-          NEXUS · BUILT IN PHASES. DESIGNED TO SCALE.
+        <p className="text-xs tracking-wide text-white/55">
+          Content planning · Team messaging · Demo analytics
         </p>
       </div>
     </aside>
@@ -850,17 +844,29 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
       ? "Create your account"
       : "Reset your password";
   const description = isLogin
-    ? "Choose your preferred sign-in method."
+    ? "Sign in to manage drafts, conversations and your workspace."
     : isRegister
-      ? "Create your Nexus account to get started."
-      : "We'll send a verification code to your email address.";
+      ? "Create an account to start using the Nexus workspace."
+      : "Verify your email address, then choose a new password.";
 
   return (
-    <div className="min-h-screen bg-background text-foreground lg:grid lg:grid-cols-2">
-      <AuthVisual />
-      <main className="flex min-h-screen items-center justify-center px-4 py-10 sm:px-6 lg:px-10">
+    <div
+      className={
+        "min-h-screen bg-background text-foreground " +
+        (isReset ? "auth-reset-layout" : "lg:grid lg:grid-cols-2")
+      }
+    >
+      {!isReset ? <AuthVisual /> : null}
+      <main
+        className={
+          "flex min-h-screen items-center justify-center px-4 py-10 sm:px-6 lg:px-10 " +
+          (isReset ? "auth-reset-main" : "")
+        }
+      >
         <div className="w-full max-w-[460px] space-y-6">
-          <div className="flex justify-center lg:hidden">
+          <div
+            className={"flex justify-center " + (isReset ? "" : "lg:hidden")}
+          >
             <AuthBrand />
           </div>
           <Card className="border-border/80 bg-card/95 shadow-2xl shadow-black/35 backdrop-blur">
@@ -941,28 +947,57 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
 
 export function AuthCallbackPage() {
   const navigate = useNavigate();
+  const [timedOut, setTimedOut] = useState(false);
+
+  useEffect(() => {
+    const timeout = window.setTimeout(() => setTimedOut(true), 20_000);
+    return () => window.clearTimeout(timeout);
+  }, []);
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-background px-4 text-foreground">
-      <div className="flex w-full max-w-md flex-col items-center gap-3 rounded-xl border border-border bg-card px-6 py-6 text-center text-sm text-muted-foreground shadow-lg">
-        <HandleSSOCallback
-          navigateToApp={({ session, decorateUrl }) => {
-            const destination = session?.currentTask
-              ? `/session-tasks/${session.currentTask.key}`
-              : "/";
-            const url = decorateUrl(destination);
-            if (url.startsWith("http")) {
-              window.location.href = url;
-            } else {
-              navigate(url, { replace: true });
-            }
-          }}
-          navigateToSignIn={() => navigate("/login", { replace: true })}
-          navigateToSignUp={() => navigate("/register", { replace: true })}
-        />
-        <LoaderCircle className="size-5 animate-spin text-primary" />
-        Finishing secure sign-in…
-        <div id="clerk-captcha" />
+    <main className="sso-callback-page flex min-h-screen items-center justify-center bg-background px-4 text-foreground">
+      <div className="sso-callback-card flex w-full max-w-md flex-col items-center gap-4 rounded-xl border border-border bg-card px-7 py-8 text-center shadow-lg">
+        {!timedOut ? (
+          <>
+            <HandleSSOCallback
+              navigateToApp={({ session, decorateUrl }) => {
+                const destination = session?.currentTask
+                  ? "/session-tasks/" + session.currentTask.key
+                  : "/";
+                const url = decorateUrl(destination);
+                if (url.startsWith("http")) {
+                  window.location.href = url;
+                } else {
+                  navigate(url, { replace: true });
+                }
+              }}
+              navigateToSignIn={() => navigate("/login", { replace: true })}
+              navigateToSignUp={() => navigate("/register", { replace: true })}
+            />
+            <LoaderCircle className="size-5 animate-spin text-primary" />
+            <p className="text-sm text-muted-foreground">
+              Completing secure sign-in…
+            </p>
+            <div id="clerk-captcha" />
+          </>
+        ) : (
+          <>
+            <p className="eyebrow">Sign-in interrupted</p>
+            <h1 className="text-xl font-semibold">
+              We couldn’t finish signing you in.
+            </h1>
+            <p
+              role="alert"
+              className="text-sm leading-relaxed text-muted-foreground"
+            >
+              The identity provider did not complete the callback in time. Your
+              account has not been changed. Return to sign in and try again.
+            </p>
+            <Button asChild className="w-full">
+              <Link to="/login">Return to sign in</Link>
+            </Button>
+          </>
+        )}
       </div>
     </main>
   );

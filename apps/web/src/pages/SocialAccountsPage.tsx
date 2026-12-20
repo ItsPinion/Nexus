@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ArrowUpRight,
   CheckCircle2,
-  Globe2,
   Link2,
   RefreshCw,
   ShieldCheck,
@@ -26,10 +25,23 @@ import {
 } from "../components/ui/card";
 import { Skeleton } from "../components/ui/skeleton";
 
-function PlatformMark() {
+function PlatformMark({ platform }: { platform: string }) {
+  const value = platform.toLowerCase();
+  const mark = value.includes("instagram")
+    ? { label: "IG", className: "platform-instagram" }
+    : value.includes("youtube")
+      ? { label: "YT", className: "platform-youtube" }
+      : value.includes("mock-x") || value === "x-like"
+        ? { label: "X", className: "platform-x" }
+        : { label: "SO", className: "platform-other" };
+
   return (
-    <span className="social-platform-glyph">
-      <Globe2 aria-hidden="true" />
+    <span
+      className={"social-platform-glyph " + mark.className}
+      aria-label={platform + " demo provider"}
+      title={platform + " demo provider"}
+    >
+      {mark.label}
     </span>
   );
 }
@@ -181,9 +193,13 @@ export function SocialAccountsPage() {
   );
 
   return (
-    <div className="social-page">
+    <div
+      className={
+        "social-page " + (accounts.length === 0 ? "social-page-empty" : "")
+      }
+    >
       <PageHeader
-        eyebrow="INTEGRATIONS"
+        eyebrow="Integrations"
         title="Social accounts"
         description="Manage connected demo profiles and see exactly which provider capabilities are enabled."
         actions={
@@ -214,10 +230,10 @@ export function SocialAccountsPage() {
 
       {error && <Alert>{error}</Alert>}
 
-      <section className="social-section">
+      <section className="social-section social-section-connected">
         <div className="social-section-heading">
           <div>
-            <p className="eyebrow">CONNECTED</p>
+            <p className="eyebrow">Connected profiles</p>
             <h2>Your profiles</h2>
             <p>Profiles currently available to your Nexus workspace.</p>
           </div>
@@ -262,7 +278,7 @@ export function SocialAccountsPage() {
                   <div className="social-account-heading">
                     <div className="social-account-identity">
                       <span className="social-platform-mark">
-                        <PlatformMark />
+                        <PlatformMark platform={account.externalId} />
                       </span>
                       <div>
                         <h3>{account.displayName}</h3>
@@ -276,7 +292,7 @@ export function SocialAccountsPage() {
                     </Badge>
                   </div>
                   <div className="social-account-meta">
-                    <span>MOCK PROVIDER</span>
+                    <span>Demo provider</span>
                     <span>Read scopes: {account.scopes.join(", ")}</span>
                   </div>
                   <div className="social-account-actions">
@@ -310,10 +326,13 @@ export function SocialAccountsPage() {
         )}
       </section>
 
-      <section className="social-section" id="available-profiles">
+      <section
+        className="social-section social-section-available"
+        id="available-profiles"
+      >
         <div className="social-section-heading">
           <div>
-            <p className="eyebrow">DEMO DIRECTORY</p>
+            <p className="eyebrow">Demo directory</p>
             <h2>Available profiles</h2>
             <p>Add sample identities to test Nexus workflows.</p>
           </div>
@@ -331,7 +350,7 @@ export function SocialAccountsPage() {
                 <CardContent>
                   <div className="social-account-heading">
                     <span className="social-platform-mark">
-                      <PlatformMark />
+                      <PlatformMark platform={identity.externalId} />
                     </span>
                     {isConnected ? (
                       <Badge tone="success">Connected</Badge>
@@ -379,7 +398,7 @@ export function SocialAccountsPage() {
       {capabilities && (
         <Card className="social-capabilities">
           <CardHeader>
-            <p className="eyebrow">ENVIRONMENT</p>
+            <p className="eyebrow">Provider status</p>
             <CardTitle as="h2">Provider capabilities</CardTitle>
             <CardDescription>
               Current feature flags returned by the mock provider.

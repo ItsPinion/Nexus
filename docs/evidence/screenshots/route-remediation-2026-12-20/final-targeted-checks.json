@@ -1,0 +1,56 @@
+{
+  "date": "2026-12-20",
+  "viewport": "1440x1000",
+  "base": "http://localhost:5190 (local remediated build)",
+  "chat": {
+    "find_a_teammate_visible": true,
+    "search_no_match_copy": "Only registered Nexus users appear here.",
+    "conversation_created": false,
+    "reason": "The existing test workspace contains one user; positive selection is API-tested with an isolated two-user database."
+  },
+  "planner": {
+    "month_collapsed_by_default": true,
+    "show_hide_toggle_verified": true,
+    "duplicate_header_new_draft_removed": true
+  },
+  "overview": {
+    "summary_cards_rendered": true,
+    "card_surface": "neutral",
+    "radial_glow": "disabled"
+  },
+  "analytics": {
+    "demo_empty_state_heading": "Connect a demo profile to see sample metrics",
+    "sample_data_disclosure": true,
+    "full_page_height_px": 1024
+  },
+  "profile": {
+    "copy_action_added": true,
+    "clipboard_copy_verified_in_one_browser_run": true,
+    "later_headless_retry": "intermittent"
+  },
+  "sso": {
+    "timeout_seconds": 20,
+    "incomplete_callback_recovery_verified": true,
+    "full_oauth_round_trip": "not tested"
+  },
+  "organization_task": {
+    "personal_workspace_recovery_screen_verified": true,
+    "organizations_enabled": false
+  },
+  "favicon": {
+    "svg_and_ico_present": true,
+    "ico_http_status": 200
+  },
+  "browser_route_run": {
+    "http_errors": 0,
+    "page_errors": 0
+  },
+  "automated_tests": {
+    "phase2_gates": "20/20 passed",
+    "api_database_tests": "44/44 passed",
+    "typecheck": "passed",
+    "production_build": "passed",
+    "changed_file_prettier": "passed",
+    "git_diff_check": "passed"
+  }
+}

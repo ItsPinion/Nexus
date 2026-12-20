@@ -2,6 +2,8 @@ import { useState, type FormEvent } from "react";
 import {
   AtSign,
   BadgeCheck,
+  Check,
+  Copy,
   Fingerprint,
   LockKeyhole,
   Save,
@@ -28,6 +30,41 @@ export function ProfilePage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "failed">(
+    "idle",
+  );
+
+  async function copyAccountId() {
+    if (!user?.id) return;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(user.id);
+      } else {
+        throw new Error("Clipboard API unavailable");
+      }
+      setCopyStatus("copied");
+      window.setTimeout(() => setCopyStatus("idle"), 1800);
+    } catch {
+      // Clipboard access can be denied in embedded or restricted browsers.
+      // Fall back to the browser's selection-based copy command.
+      try {
+        const field = document.createElement("textarea");
+        field.value = user.id;
+        field.setAttribute("readonly", "");
+        field.style.position = "fixed";
+        field.style.opacity = "0";
+        document.body.appendChild(field);
+        field.select();
+        const copied = document.execCommand("copy");
+        field.remove();
+        if (!copied) throw new Error("Copy command was rejected");
+        setCopyStatus("copied");
+        window.setTimeout(() => setCopyStatus("idle"), 1800);
+      } catch {
+        setCopyStatus("failed");
+      }
+    }
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -57,7 +94,7 @@ export function ProfilePage() {
   return (
     <div className="profile-page">
       <PageHeader
-        eyebrow="ACCOUNT & SECURITY"
+        eyebrow="Account and security"
         title="Profile settings"
         description="Manage the personal details attached to your Nexus identity."
       />
@@ -66,8 +103,7 @@ export function ProfilePage() {
         <Card className="profile-identity-card">
           <CardContent>
             <div className="profile-cover-art">
-              <span className="profile-cover-orbit profile-cover-orbit-one" />
-              <span className="profile-cover-orbit profile-cover-orbit-two" />
+              <span className="profile-cover-label">Personal workspace</span>
             </div>
             <Avatar className="profile-avatar">
               <AvatarFallback>{initials}</AvatarFallback>
@@ -83,7 +119,24 @@ export function ProfilePage() {
             <div className="profile-identity-details">
               <div>
                 <span>Account ID</span>
-                <code>{user?.id}</code>
+                <div className="profile-id-row">
+                  <code>{user?.id}</code>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    className="profile-copy-id"
+                    aria-label="Copy account ID"
+                    onClick={() => void copyAccountId()}
+                  >
+                    {copyStatus === "copied" ? <Check /> : <Copy />}
+                    {copyStatus === "copied"
+                      ? "Copied"
+                      : copyStatus === "failed"
+                        ? "Copy failed"
+                        : "Copy"}
+                  </Button>
+                </div>
               </div>
               <div>
                 <span>Workspace</span>
@@ -103,7 +156,7 @@ export function ProfilePage() {
               <div className="profile-section-icon">
                 <UserRound />
               </div>
-              <p className="eyebrow">PERSONAL DETAILS</p>
+              <p className="eyebrow">Personal details</p>
               <CardTitle as="h2">Your profile</CardTitle>
               <CardDescription>
                 Keep the name shown across your Nexus workspace up to date.
@@ -165,7 +218,7 @@ export function ProfilePage() {
               <div className="profile-section-icon security">
                 <ShieldCheck />
               </div>
-              <p className="eyebrow">SECURITY</p>
+              <p className="eyebrow">Security</p>
               <CardTitle as="h2">Your account is protected</CardTitle>
               <CardDescription>
                 Nexus uses Clerk for authentication and verifies your session

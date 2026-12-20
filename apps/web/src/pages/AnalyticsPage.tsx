@@ -195,9 +195,9 @@ export function AnalyticsPage() {
   return (
     <div className="analytics-page">
       <PageHeader
-        eyebrow="PERFORMANCE OVERVIEW"
+        eyebrow="Performance overview"
         title="Analytics"
-        description="A unified snapshot of audience and activity across your connected demo profiles."
+        description="Review clearly labelled sample audience and activity metrics from connected demo profiles."
         actions={
           <Button
             onClick={refreshMetrics}
@@ -243,14 +243,16 @@ export function AnalyticsPage() {
             <div className="analytics-empty-icon">
               <Waypoints />
             </div>
-            <p className="eyebrow">NO DATA SOURCES</p>
-            <CardTitle as="h2">Connect a profile to get started</CardTitle>
+            <p className="eyebrow">No data sources</p>
+            <CardTitle as="h2">
+              Connect a demo profile to see sample metrics
+            </CardTitle>
             <CardDescription>
-              Your analytics view is populated from the demo accounts you
-              connect. Add a profile to see audience and activity snapshots.
+              Choose a sample profile to populate this view. The resulting
+              numbers are deterministic demo snapshots, not live social data.
             </CardDescription>
             <Button asChild>
-              <a href="/accounts">Manage social accounts</a>
+              <a href="/accounts">Browse demo profiles</a>
             </Button>
           </CardContent>
         </Card>

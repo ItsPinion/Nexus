@@ -792,3 +792,31 @@ test("Phases 5–6 chat messaging, presence, typing, receipts, unread state and 
     await new Promise<void>((resolve) => ioServer.close(() => resolve()));
   }
 });
+
+test("the authenticated people directory returns minimal results and excludes the current user", async () => {
+  const owner = await createTestUser("directory-owner");
+  const target = await createTestUser("directory-target");
+
+  const unauthenticated = await request(
+    undefined,
+    "/api/v1/users/directory?q=directory-target",
+  );
+  assert.equal(unauthenticated.status, 401);
+
+  const shortQuery = await request(owner.token, "/api/v1/users/directory?q=x");
+  assert.equal(shortQuery.status, 400);
+
+  const result = await request<{
+    users: Array<{ id: string; displayName: string; email?: string }>;
+  }>(owner.token, "/api/v1/users/directory?q=directory-target");
+  assert.equal(result.status, 200);
+  assert.ok("data" in result.payload);
+  assert.deepEqual(result.payload.data.users, [
+    { id: target.user.id, displayName: target.user.displayName },
+  ]);
+  assert.equal(
+    result.payload.data.users.some((person) => person.id === owner.user.id),
+    false,
+  );
+  assert.equal("email" in result.payload.data.users[0]!, false);
+});

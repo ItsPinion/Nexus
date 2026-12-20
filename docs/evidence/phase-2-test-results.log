@@ -1,5 +1,5 @@
 NEXUS PHASE 2 DATABASE AND API FOUNDATION VERIFICATION
-Started: 2026-12-20T05:18:12+05:30
+Started: 2026-12-20T19:44:38+05:30
 Repository: /home/prottoy/Documents/Github/Nexus
 
 === Required CLI tools are available ===
@@ -12,16 +12,16 @@ PASS: Separate app environment examples include required variables
 PASS: Compose configuration is valid, credential-driven, and loopback-only
 
 === Start isolated PostgreSQL test service ===
- Network nexus-phase2-14812-14704_default Creating
- Volume nexus-phase2-14812-14704_nexus_pgdata Creating
- Volume nexus-phase2-14812-14704_nexus_pgdata Created
- Network nexus-phase2-14812-14704_default Created
- Container nexus-phase2-14812-14704-db-1 Creating
- Container nexus-phase2-14812-14704-db-1 Created
- Container nexus-phase2-14812-14704-db-1 Starting
- Container nexus-phase2-14812-14704-db-1 Started
- Container nexus-phase2-14812-14704-db-1 Waiting
- Container nexus-phase2-14812-14704-db-1 Healthy
+ Volume nexus-phase2-9207-32441_nexus_pgdata Creating
+ Network nexus-phase2-9207-32441_default Creating
+ Volume nexus-phase2-9207-32441_nexus_pgdata Created
+ Network nexus-phase2-9207-32441_default Created
+ Container nexus-phase2-9207-32441-db-1 Creating
+ Container nexus-phase2-9207-32441-db-1 Created
+ Container nexus-phase2-9207-32441-db-1 Starting
+ Container nexus-phase2-9207-32441-db-1 Started
+ Container nexus-phase2-9207-32441-db-1 Waiting
+ Container nexus-phase2-9207-32441-db-1 Healthy
 /run/postgresql:5432 - accepting connections
 PASS: Isolated PostgreSQL container reached healthy state
 
@@ -60,7 +60,7 @@ PASS: Drizzle migration generation reports no schema drift
 No config path provided, using default 'drizzle.config.ts'
 Reading config file '/home/prottoy/Documents/Github/Nexus/packages/db/drizzle.config.ts'
 Using 'pg' driver for database querying
-[⣷] applying migrations...[2K[1G[⣯] applying migrations...[2K[1G[⣟] applying migrations...[2K[1G[✓] migrations applied successfully!PASS: Apply the committed migration to an empty PostgreSQL database
+[⣷] applying migrations...[2K[1G[⣯] applying migrations...[2K[1G[✓] migrations applied successfully!PASS: Apply the committed migration to an empty PostgreSQL database
 PASS: Users schema and Drizzle migration history exist after migration
 
 === Run the intentionally empty development seed strategy ===
@@ -93,119 +93,126 @@ PASS: Database reset refuses production environments before invoking Docker
 > @nexus/db@1.0.0 build /home/prottoy/Documents/Github/Nexus/packages/db
 > tsc -p tsconfig.build.json
 
-✔ database environment accepts PostgreSQL URLs (5.85679ms)
-✔ database environment rejects missing, malformed, or non-PostgreSQL URLs (2.442526ms)
-✔ database environment accepts a separate direct migration URL (0.366613ms)
-✔ database environment rejects a malformed direct migration URL (6.27417ms)
-✔ database environment treats a blank direct migration URL as unset (0.474645ms)
-✔ database client can ping PostgreSQL and close its connection pool (269.279026ms)
+✔ database environment accepts PostgreSQL URLs (1.811749ms)
+✔ database environment rejects missing, malformed, or non-PostgreSQL URLs (1.457381ms)
+✔ database environment accepts a separate direct migration URL (0.506758ms)
+✔ database environment rejects a malformed direct migration URL (1.065283ms)
+✔ database environment treats a blank direct migration URL as unset (0.346494ms)
+✔ database client can ping PostgreSQL and close its connection pool (73.391915ms)
 <-- GET /api/v1/users/me
---> GET /api/v1/users/me [33m401[0m 2ms
+--> GET /api/v1/users/me [33m401[0m 3ms
 <-- GET /api/v1/users/me
---> GET /api/v1/users/me [32m200[0m 1ms
+--> GET /api/v1/users/me [32m200[0m 0ms
 <-- GET /api/v1/users/me
---> GET /api/v1/users/me [33m401[0m 1ms
+--> GET /api/v1/users/me [33m401[0m 0ms
 <-- POST /api/v1/auth/login
---> POST /api/v1/auth/login [33m404[0m 0ms
-✔ protected API routes reject requests without a Clerk bearer token (9.786366ms)
-✔ a verified Clerk identity is attached to the Nexus profile context (3.218335ms)
-✔ invalid Clerk credentials are rejected and the old password endpoints are gone (3.76277ms)
-✔ Socket.IO accepts mapped Clerk sessions and rejects missing or invalid tokens (42.613391ms)
-✔ first Clerk sign-in links a verified email to the existing Nexus UUID and role (28.81489ms)
-✔ Clerk cannot claim an existing Nexus email unless its primary address is verified (1.209194ms)
-✔ first Clerk sign-in provisions a Nexus profile for a new verified identity (8.108726ms)
-✔ a verified email already linked to another Clerk identity cannot be claimed (7.960032ms)
+--> POST /api/v1/auth/login [33m404[0m 1ms
+✔ protected API routes reject requests without a Clerk bearer token (12.583451ms)
+✔ a verified Clerk identity is attached to the Nexus profile context (2.848379ms)
+✔ invalid Clerk credentials are rejected and the old password endpoints are gone (4.010491ms)
+✔ Socket.IO accepts mapped Clerk sessions and rejects missing or invalid tokens (238.446936ms)
+✔ first Clerk sign-in links a verified email to the existing Nexus UUID and role (14.102651ms)
+✔ Clerk cannot claim an existing Nexus email unless its primary address is verified (0.98761ms)
+✔ first Clerk sign-in provisions a Nexus profile for a new verified identity (5.540591ms)
+✔ a verified email already linked to another Clerk identity cannot be claimed (5.970107ms)
 <-- GET /api/v1/conversations
---> GET /api/v1/conversations [33m401[0m 3ms
+--> GET /api/v1/conversations [33m401[0m 2ms
 <-- POST /api/v1/conversations
---> POST /api/v1/conversations [32m201[0m 29ms
+--> POST /api/v1/conversations [32m201[0m 23ms
 <-- POST /api/v1/conversations
---> POST /api/v1/conversations [32m201[0m 10ms
+--> POST /api/v1/conversations [32m201[0m 11ms
 <-- POST /api/v1/conversations
---> POST /api/v1/conversations [32m201[0m 20ms
-<-- GET /api/v1/conversations/ba371473-1b78-401c-a4b4-7d287c145dae/messages
---> GET /api/v1/conversations/ba371473-1b78-401c-a4b4-7d287c145dae/messages [33m404[0m 3ms
+--> POST /api/v1/conversations [32m201[0m 11ms
+<-- GET /api/v1/conversations/9d60eb67-f53f-4e2c-abe9-697c305204ea/messages
+--> GET /api/v1/conversations/9d60eb67-f53f-4e2c-abe9-697c305204ea/messages [33m404[0m 2ms
 <-- GET /api/v1/conversations
---> GET /api/v1/conversations [32m200[0m 13ms
-<-- GET /api/v1/conversations
---> GET /api/v1/conversations [32m200[0m 7ms
+--> GET /api/v1/conversations [32m200[0m 10ms
 <-- GET /api/v1/conversations
 --> GET /api/v1/conversations [32m200[0m 7ms
 <-- GET /api/v1/conversations
---> GET /api/v1/conversations [32m200[0m 7ms
-<-- GET /api/v1/conversations/ba371473-1b78-401c-a4b4-7d287c145dae/messages?limit=2
---> GET /api/v1/conversations/ba371473-1b78-401c-a4b4-7d287c145dae/messages?limit=2 [32m200[0m 8ms
-<-- GET /api/v1/conversations/ba371473-1b78-401c-a4b4-7d287c145dae/messages?limit=2&cursor=MjAyNi0xMi0xOVQyMzo0ODoyOC45NDFafjE4MzIwOGQ3LTQ3ODgtNDM3ZC04YWZlLWE2NzE4OThhMzNlOQ
---> GET /api/v1/conversations/ba371473-1b78-401c-a4b4-7d287c145dae/messages?limit=2&cursor=MjAyNi0xMi0xOVQyMzo0ODoyOC45NDFafjE4MzIwOGQ3LTQ3ODgtNDM3ZC04YWZlLWE2NzE4OThhMzNlOQ [32m200[0m 6ms
-<-- GET /api/v1/conversations/ba371473-1b78-401c-a4b4-7d287c145dae/messages?cursor=bad
---> GET /api/v1/conversations/ba371473-1b78-401c-a4b4-7d287c145dae/messages?cursor=bad [33m400[0m 2ms
-<-- PATCH /api/v1/conversations/ba371473-1b78-401c-a4b4-7d287c145dae/members
---> PATCH /api/v1/conversations/ba371473-1b78-401c-a4b4-7d287c145dae/members [33m403[0m 6ms
-<-- PATCH /api/v1/conversations/ba371473-1b78-401c-a4b4-7d287c145dae/members
---> PATCH /api/v1/conversations/ba371473-1b78-401c-a4b4-7d287c145dae/members [32m200[0m 24ms
-<-- GET /api/v1/conversations/ba371473-1b78-401c-a4b4-7d287c145dae/messages
---> GET /api/v1/conversations/ba371473-1b78-401c-a4b4-7d287c145dae/messages [33m404[0m 1ms
-<-- POST /api/v1/conversations/ba371473-1b78-401c-a4b4-7d287c145dae/leave
---> POST /api/v1/conversations/ba371473-1b78-401c-a4b4-7d287c145dae/leave [33m409[0m 22ms
-<-- PATCH /api/v1/conversations/ba371473-1b78-401c-a4b4-7d287c145dae/members
---> PATCH /api/v1/conversations/ba371473-1b78-401c-a4b4-7d287c145dae/members [32m200[0m 30ms
-<-- POST /api/v1/conversations/ba371473-1b78-401c-a4b4-7d287c145dae/leave
---> POST /api/v1/conversations/ba371473-1b78-401c-a4b4-7d287c145dae/leave [32m200[0m 6ms
-<-- PATCH /api/v1/conversations/ba371473-1b78-401c-a4b4-7d287c145dae/members
---> PATCH /api/v1/conversations/ba371473-1b78-401c-a4b4-7d287c145dae/members [32m200[0m 13ms
+--> GET /api/v1/conversations [32m200[0m 6ms
 <-- GET /api/v1/conversations
 --> GET /api/v1/conversations [32m200[0m 7ms
-<-- GET /api/v1/conversations/3bdaff96-851e-48d9-a635-7ce15f0308ca/messages
---> GET /api/v1/conversations/3bdaff96-851e-48d9-a635-7ce15f0308ca/messages [32m200[0m 3ms
-✔ Phases 5–6 chat messaging, presence, typing, receipts, unread state and authorization (37827.051734ms)
-✔ API environment accepts valid values and applies defaults (3.552154ms)
-✔ API environment rejects missing or non-PostgreSQL database URLs (4.709672ms)
-✔ API environment rejects invalid ports and CORS origins without echoing values (3.854165ms)
+<-- GET /api/v1/conversations/9d60eb67-f53f-4e2c-abe9-697c305204ea/messages?limit=2
+--> GET /api/v1/conversations/9d60eb67-f53f-4e2c-abe9-697c305204ea/messages?limit=2 [32m200[0m 7ms
+<-- GET /api/v1/conversations/9d60eb67-f53f-4e2c-abe9-697c305204ea/messages?limit=2&cursor=MjAyNi0xMi0yMFQxNDoxNDo1NC4wNTRafjQ2NjAyYmE2LThkOTctNDlmNi1iYmI0LWNlOGJkOGYyNjg2Yg
+--> GET /api/v1/conversations/9d60eb67-f53f-4e2c-abe9-697c305204ea/messages?limit=2&cursor=MjAyNi0xMi0yMFQxNDoxNDo1NC4wNTRafjQ2NjAyYmE2LThkOTctNDlmNi1iYmI0LWNlOGJkOGYyNjg2Yg [32m200[0m 8ms
+<-- GET /api/v1/conversations/9d60eb67-f53f-4e2c-abe9-697c305204ea/messages?cursor=bad
+--> GET /api/v1/conversations/9d60eb67-f53f-4e2c-abe9-697c305204ea/messages?cursor=bad [33m400[0m 4ms
+<-- PATCH /api/v1/conversations/9d60eb67-f53f-4e2c-abe9-697c305204ea/members
+--> PATCH /api/v1/conversations/9d60eb67-f53f-4e2c-abe9-697c305204ea/members [33m403[0m 4ms
+<-- PATCH /api/v1/conversations/9d60eb67-f53f-4e2c-abe9-697c305204ea/members
+--> PATCH /api/v1/conversations/9d60eb67-f53f-4e2c-abe9-697c305204ea/members [32m200[0m 20ms
+<-- GET /api/v1/conversations/9d60eb67-f53f-4e2c-abe9-697c305204ea/messages
+--> GET /api/v1/conversations/9d60eb67-f53f-4e2c-abe9-697c305204ea/messages [33m404[0m 2ms
+<-- POST /api/v1/conversations/9d60eb67-f53f-4e2c-abe9-697c305204ea/leave
+--> POST /api/v1/conversations/9d60eb67-f53f-4e2c-abe9-697c305204ea/leave [33m409[0m 4ms
+<-- PATCH /api/v1/conversations/9d60eb67-f53f-4e2c-abe9-697c305204ea/members
+--> PATCH /api/v1/conversations/9d60eb67-f53f-4e2c-abe9-697c305204ea/members [32m200[0m 13ms
+<-- POST /api/v1/conversations/9d60eb67-f53f-4e2c-abe9-697c305204ea/leave
+--> POST /api/v1/conversations/9d60eb67-f53f-4e2c-abe9-697c305204ea/leave [32m200[0m 5ms
+<-- PATCH /api/v1/conversations/9d60eb67-f53f-4e2c-abe9-697c305204ea/members
+--> PATCH /api/v1/conversations/9d60eb67-f53f-4e2c-abe9-697c305204ea/members [32m200[0m 10ms
+<-- GET /api/v1/conversations
+--> GET /api/v1/conversations [32m200[0m 4ms
+<-- GET /api/v1/conversations/66940c46-99bb-4a54-bdd7-8723332d1b97/messages
+--> GET /api/v1/conversations/66940c46-99bb-4a54-bdd7-8723332d1b97/messages [32m200[0m 2ms
+✔ Phases 5–6 chat messaging, presence, typing, receipts, unread state and authorization (37578.328784ms)
+<-- GET /api/v1/users/directory?q=directory-target
+--> GET /api/v1/users/directory?q=directory-target [33m401[0m 1ms
+<-- GET /api/v1/users/directory?q=x
+--> GET /api/v1/users/directory?q=x [33m400[0m 1ms
+<-- GET /api/v1/users/directory?q=directory-target
+--> GET /api/v1/users/directory?q=directory-target [32m200[0m 4ms
+✔ the authenticated people directory returns minimal results and excludes the current user (26.883795ms)
+✔ API environment accepts valid values and applies defaults (4.549915ms)
+✔ API environment rejects missing or non-PostgreSQL database URLs (4.820772ms)
+✔ API environment rejects invalid ports and CORS origins without echoing values (4.224906ms)
 <-- GET /missing
 --> GET /missing [33m404[0m 1ms
-Unhandled API error { requestId: 'c02fe177-d0fd-433f-9bab-916d2c109c0f', name: 'Error' }
+Unhandled API error { requestId: '14c932f1-142e-494e-b9c0-5bd73db5aa5e', name: 'Error' }
 <-- GET /health
---> GET /health [32m200[0m 1ms
+--> GET /health [32m200[0m 0ms
 <-- GET /health/ready
 --> GET /health/ready [32m200[0m 1ms
 <-- GET /health/ready
---> GET /health/ready [31m503[0m 1ms
+--> GET /health/ready [31m503[0m 0ms
 <-- GET /health/ready
-✔ request ID middleware adds a UUID header and success envelope (11.27557ms)
-✔ Zod validation returns a structured 400 error without echoing input (2.37525ms)
-✔ malformed JSON returns INVALID_JSON (1.052479ms)
-✔ unknown API routes use the documented 404 error envelope (6.275446ms)
-✔ unexpected server errors return generic 500 responses (2.107369ms)
-✔ liveness is independent of database availability (4.285669ms)
-✔ readiness returns 200 only when the database check succeeds (5.270331ms)
-✔ readiness returns a generic 503 when the database is unavailable (6.515016ms)
+✔ request ID middleware adds a UUID header and success envelope (8.835093ms)
+✔ Zod validation returns a structured 400 error without echoing input (2.05927ms)
+✔ malformed JSON returns INVALID_JSON (1.227036ms)
+✔ unknown API routes use the documented 404 error envelope (5.97025ms)
+✔ unexpected server errors return generic 500 responses (1.482322ms)
+✔ liveness is independent of database availability (3.165686ms)
+✔ readiness returns 200 only when the database check succeeds (3.173642ms)
+✔ readiness returns a generic 503 when the database is unavailable (3.575247ms)
 --> GET /health/ready [32m200[0m 28ms
-✔ readiness checks the configured PostgreSQL database (32.450046ms)
-✔ graceful shutdown closes the server before the database and runs once (3.16102ms)
-Mock publish succeeded { jobId: '0c5f1cb1-2b57-4c62-a8b6-bb04d86daaf1', attempt: 2 }
-✔ publishing worker recovers a stale processing lease after an interrupted worker (119.364419ms)
-✔ publishing worker route rejects requests when no sufficiently strong secret is configured (53.204174ms)
-✔ publishing worker route rejects missing and invalid bearer tokens (5.14174ms)
-✔ publishing worker route processes a bounded batch for an authenticated caller (6.455311ms)
-✔ rate limiter blocks the 61st attempt and resets at the window boundary (2.647961ms)
-✔ shared success envelope schema accepts data and request metadata (17.878552ms)
-✔ shared success envelope schema rejects missing or invalid request IDs (1.585308ms)
-✔ shared error envelope schema requires code, message, details and request ID (2.91675ms)
-✔ mock provider identities are deterministic and safe (5.528265ms)
-✔ metrics fixtures are normalized and deterministic (1.452716ms)
-✔ mock capability claims accurately disable live actions (0.98647ms)
-✔ token vault encrypts and decrypts secrets (19.243944ms)
-✔ token vault uses distinct IVs and detects tampering (8.069482ms)
-✔ token vault rejects invalid keys and payload versions (0.637669ms)
-✔ OAuth state hashes are verifiable without storing the raw state (3.54907ms)
-ℹ tests 43
+✔ readiness checks the configured PostgreSQL database (30.543521ms)
+✔ graceful shutdown closes the server before the database and runs once (2.858314ms)
+Mock publish succeeded { jobId: 'b0de3811-6f0c-4cd0-a676-30d902e4c56b', attempt: 2 }
+✔ publishing worker recovers a stale processing lease after an interrupted worker (163.756358ms)
+✔ publishing worker route rejects requests when no sufficiently strong secret is configured (43.576438ms)
+✔ publishing worker route rejects missing and invalid bearer tokens (6.863044ms)
+✔ publishing worker route processes a bounded batch for an authenticated caller (6.450079ms)
+✔ rate limiter blocks the 61st attempt and resets at the window boundary (2.112506ms)
+✔ shared success envelope schema accepts data and request metadata (6.69739ms)
+✔ shared success envelope schema rejects missing or invalid request IDs (0.951962ms)
+✔ shared error envelope schema requires code, message, details and request ID (2.739597ms)
+✔ mock provider identities are deterministic and safe (3.502135ms)
+✔ metrics fixtures are normalized and deterministic (1.190737ms)
+✔ mock capability claims accurately disable live actions (0.638086ms)
+✔ token vault encrypts and decrypts secrets (15.737723ms)
+✔ token vault uses distinct IVs and detects tampering (6.469955ms)
+✔ token vault rejects invalid keys and payload versions (1.013422ms)
+✔ OAuth state hashes are verifiable without storing the raw state (4.473301ms)
+ℹ tests 44
 ℹ suites 0
-ℹ pass 43
+ℹ pass 44
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 41039.341345
+ℹ duration_ms 39990.407754
 PASS: API, database configuration, validation, readiness, lifecycle and error tests
 
 === Workspace TypeScript checks ===
@@ -223,8 +230,8 @@ PASS: API, database configuration, validation, readiness, lifecycle and error te
 
 Scope: 4 of 5 workspace projects
 apps/web typecheck$ tsc --noEmit
-packages/shared typecheck$ tsc --noEmit
 packages/db typecheck$ tsc --noEmit
+packages/shared typecheck$ tsc --noEmit
 packages/shared typecheck: Done
 packages/db typecheck: Done
 apps/web typecheck: Done
@@ -238,33 +245,34 @@ PASS: Workspace TypeScript checks
 > corepack pnpm -r build
 
 Scope: 4 of 5 workspace projects
-apps/web build$ tsc -b && vite build
 packages/db build$ tsc -p tsconfig.build.json
 packages/shared build$ tsc -p tsconfig.build.json
-packages/shared build: Done
-packages/db build: Done
+apps/web build$ tsc -b && vite build
 apps/web build: vite v6.4.6 building for production...
 apps/web build: transforming...
+packages/shared build: Done
+packages/db build: Done
 apps/web build: ✓ 2905 modules transformed.
 apps/web build: rendering chunks...
 apps/web build: computing gzip size...
 apps/web build: dist/index.html                               0.62 kB │ gzip:   0.36 kB
-apps/web build: dist/assets/index-BYhRbArD.css              123.33 kB │ gzip:  24.75 kB
-apps/web build: dist/assets/circle-check-8k_mndVZ.js          0.24 kB │ gzip:   0.21 kB
-apps/web build: dist/assets/refresh-cw-Bm0lkB9J.js            0.36 kB │ gzip:   0.25 kB
-apps/web build: dist/assets/textarea-BpE4Toia.js              0.62 kB │ gzip:   0.38 kB
-apps/web build: dist/assets/ProfilePage-DbeKtmoS.js           6.28 kB │ gzip:   2.28 kB
-apps/web build: dist/assets/SocialAccountsPage-BjpjCTb7.js    8.19 kB │ gzip:   2.84 kB
-apps/web build: dist/assets/AuthPage-DInrjEHV.js             19.64 kB │ gzip:   5.51 kB
-apps/web build: dist/assets/PlannerPage-DGD1IjgC.js          41.51 kB │ gzip:  16.45 kB
-apps/web build: dist/assets/ChatPage-DvaQBTgK.js             55.04 kB │ gzip:  17.57 kB
-apps/web build: dist/assets/AnalyticsPage-D46UxCDe.js       407.40 kB │ gzip: 112.22 kB
-apps/web build: dist/assets/index-DJC6Psdl.js               540.63 kB │ gzip: 166.46 kB
-apps/web build: ✓ built in 7.61s
+apps/web build: dist/assets/index-LVgtUewv.css              126.32 kB │ gzip:  25.52 kB
+apps/web build: dist/assets/check-aYNwhQPd.js                 0.16 kB │ gzip:   0.16 kB
+apps/web build: dist/assets/circle-check-9JYtnAF1.js          0.24 kB │ gzip:   0.21 kB
+apps/web build: dist/assets/refresh-cw-CCVBmdb_.js            0.36 kB │ gzip:   0.25 kB
+apps/web build: dist/assets/textarea-DSwja-vH.js              0.62 kB │ gzip:   0.38 kB
+apps/web build: dist/assets/ProfilePage-DyQbXkbT.js           6.93 kB │ gzip:   2.57 kB
+apps/web build: dist/assets/SocialAccountsPage-Cvzvgnbs.js    8.40 kB │ gzip:   2.81 kB
+apps/web build: dist/assets/AuthPage-WjRhbDOd.js             20.46 kB │ gzip:   5.78 kB
+apps/web build: dist/assets/PlannerPage-DoZ9FgQ8.js          41.84 kB │ gzip:  16.52 kB
+apps/web build: dist/assets/ChatPage-lppsIAOv.js             56.97 kB │ gzip:  18.07 kB
+apps/web build: dist/assets/AnalyticsPage-CA63FA7X.js       407.40 kB │ gzip: 112.21 kB
+apps/web build: dist/assets/index-DCOW74w2.js               540.60 kB │ gzip: 166.46 kB
 apps/web build: (!) Some chunks are larger than 500 kB after minification. Consider:
 apps/web build: - Using dynamic import() to code-split the application
 apps/web build: - Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
 apps/web build: - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+apps/web build: ✓ built in 4.03s
 apps/web build: Done
 apps/api build$ corepack pnpm run build:workspace && tsc -p tsconfig.json
 apps/api build: > @nexus/api@1.0.0 build:workspace /home/prottoy/Documents/Github/Nexus/apps/api
@@ -282,16 +290,16 @@ PASS: Running API confirms PostgreSQL readiness
 PASS: Socket.IO remains attached to the API HTTP server
 PASS: SIGTERM gracefully closes Socket.IO and the database connection pool
 
-Completed: 2026-12-20T05:19:37+05:30
-Temporary Compose project: nexus-phase2-14812-14704
+Completed: 2026-12-20T19:45:48+05:30
+Temporary Compose project: nexus-phase2-9207-32441
 All Phase 2 runtime resources will be removed by cleanup.
- Container nexus-phase2-14812-14704-db-1 Stopping
- Container nexus-phase2-14812-14704-db-1 Stopped
- Container nexus-phase2-14812-14704-db-1 Removing
- Container nexus-phase2-14812-14704-db-1 Removed
- Volume nexus-phase2-14812-14704_nexus_pgdata Removing
- Network nexus-phase2-14812-14704_default Removing
- Volume nexus-phase2-14812-14704_nexus_pgdata Removed
- Network nexus-phase2-14812-14704_default Removed
+ Container nexus-phase2-9207-32441-db-1 Stopping
+ Container nexus-phase2-9207-32441-db-1 Stopped
+ Container nexus-phase2-9207-32441-db-1 Removing
+ Container nexus-phase2-9207-32441-db-1 Removed
+ Volume nexus-phase2-9207-32441_nexus_pgdata Removing
+ Network nexus-phase2-9207-32441_default Removing
+ Volume nexus-phase2-9207-32441_nexus_pgdata Removed
+ Network nexus-phase2-9207-32441_default Removed
 
 Phase 2 test summary: 20 passed, 0 failed.

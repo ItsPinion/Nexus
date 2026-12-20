@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { PageHeader, EmptyState, Panel } from "../components/ui";
+import { Button, PageHeader, EmptyState, Panel } from "../components/ui";
 
 export function AnalyticsPage() {
   return (
@@ -60,15 +60,28 @@ export function ChatPage() {
 
 export function NotFoundPage() {
   return (
-    <div className="not-found">
-      <p className="eyebrow">404 · NOT FOUND</p>
-      <h1>This page does not exist.</h1>
-      <p className="page-description">
-        The address may be incorrect or the page may have moved.
-      </p>
-      <Link className="text-link" to="/">
-        Return to overview ↗
+    <main className="not-found">
+      <Link to="/" className="not-found-brand" aria-label="Nexus home">
+        <span aria-hidden="true">N</span>
+        Nexus
       </Link>
-    </div>
+      <section className="not-found-card" aria-labelledby="not-found-title">
+        <p className="not-found-code">404</p>
+        <p className="not-found-eyebrow">Page not found</p>
+        <h1 id="not-found-title">We couldn’t find that page.</h1>
+        <p className="not-found-description">
+          The link may be outdated, or the address may have been entered
+          incorrectly. Return to your workspace and continue from there.
+        </p>
+        <div className="not-found-actions">
+          <Button asChild>
+            <Link to="/">Back to Nexus overview</Link>
+          </Button>
+          <Link to="/login" className="not-found-signin">
+            Sign in
+          </Link>
+        </div>
+      </section>
+    </main>
   );
 }

@@ -9,7 +9,7 @@ import {
 } from "../http.js";
 import { requireAuth, type RequireAuthMiddleware } from "../auth/middleware.js";
 import { db, users } from "@nexus/db";
-import { eq } from "drizzle-orm";
+import { and, asc, eq, ilike, ne } from "drizzle-orm";
 
 const profileUpdateSchema = z.strictObject({
   displayName: z.string().trim().min(2).max(80),
@@ -31,6 +31,50 @@ export function createProfileRoutes(
         "Authentication is required.",
       );
     return successResponse(c, { user });
+  });
+
+  routes.get("/directory", async (c) => {
+    const currentUser = c.get("currentUser");
+    if (!currentUser) {
+      return errorResponse(
+        c,
+        401,
+        "UNAUTHENTICATED",
+        "Authentication is required.",
+      );
+    }
+
+    const parsedQuery = z
+      .string()
+      .trim()
+      .min(2)
+      .max(80)
+      .safeParse(c.req.query("q"));
+    if (!parsedQuery.success) {
+      return errorResponse(
+        c,
+        400,
+        "VALIDATION_ERROR",
+        "Enter at least two characters to search for a person.",
+      );
+    }
+
+    // Search by display name only. Never expose email addresses or account
+    // metadata through the participant picker.
+    const escapedQuery = parsedQuery.data.replace(/[%_]/g, "\\$&");
+    const matches = await db
+      .select({ id: users.id, displayName: users.displayName })
+      .from(users)
+      .where(
+        and(
+          ne(users.id, currentUser.id),
+          ilike(users.displayName, "%" + escapedQuery + "%"),
+        ),
+      )
+      .orderBy(asc(users.displayName))
+      .limit(20);
+
+    return successResponse(c, { users: matches });
   });
 
   routes.patch("/me", async (c) => {

@@ -45,6 +45,7 @@ export function PlannerPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [month, setMonth] = useState(new Date());
+  const [calendarExpanded, setCalendarExpanded] = useState(false);
   const token = accessToken;
   const load = useCallback(async () => {
     if (!token) return;
@@ -179,16 +180,18 @@ export function PlannerPage() {
     <div className="planner-page">
       <header className="page-header">
         <div>
-          <p className="eyebrow">CONTENT MANAGEMENT</p>
+          <p className="eyebrow">Content management</p>
           <h1>Content planner</h1>
           <p className="page-description">
             Write, organize, preview and plan text posts with optional external
             image links. Planning does not publish content.
           </p>
         </div>
-        <Button variant="primary" onClick={reset}>
-          New draft
-        </Button>
+        {editing ? (
+          <Button variant="outline" onClick={reset}>
+            Cancel edit
+          </Button>
+        ) : null}
       </header>
       {error && <Alert>{error}</Alert>}
       <Panel className="planner-editor">
@@ -352,42 +355,59 @@ export function PlannerPage() {
             >
               →
             </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              aria-expanded={calendarExpanded}
+              onClick={() => setCalendarExpanded((expanded) => !expanded)}
+            >
+              {calendarExpanded ? "Hide month" : "Show month"}
+            </Button>
           </div>
         </div>
-        <div className="planner-grid">
-          <div className="planner-weekdays">
-            {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => (
-              <span key={d}>{d}</span>
-            ))}
+        {calendarExpanded ? (
+          <div className="planner-grid">
+            <div className="planner-weekdays">
+              {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => (
+                <span key={d}>{d}</span>
+              ))}
+            </div>
+            <div className="planner-days">
+              {days.map((d) => {
+                const key = d.toDateString();
+                const items = visiblePosts.filter(
+                  (p) => new Date(p.plannedAt!).toDateString() === key,
+                );
+                return (
+                  <div
+                    className={`planner-day ${d.getMonth() !== month.getMonth() ? "outside" : ""}`}
+                    key={key}
+                  >
+                    <span className="planner-day-number">{d.getDate()}</span>
+                    {items.map((p) => (
+                      <button
+                        className="planner-event"
+                        key={p.id}
+                        onClick={() => edit(p)}
+                        title="Edit planned draft"
+                      >
+                        {p.title || p.body.slice(0, 30)}
+                        <small>Draft · {p.targets.length} target(s)</small>
+                      </button>
+                    ))}
+                  </div>
+                );
+              })}
+            </div>
           </div>
-          <div className="planner-days">
-            {days.map((d) => {
-              const key = d.toDateString();
-              const items = visiblePosts.filter(
-                (p) => new Date(p.plannedAt!).toDateString() === key,
-              );
-              return (
-                <div
-                  className={`planner-day ${d.getMonth() !== month.getMonth() ? "outside" : ""}`}
-                  key={key}
-                >
-                  <span className="planner-day-number">{d.getDate()}</span>
-                  {items.map((p) => (
-                    <button
-                      className="planner-event"
-                      key={p.id}
-                      onClick={() => edit(p)}
-                      title="Edit planned draft"
-                    >
-                      {p.title || p.body.slice(0, 30)}
-                      <small>Draft · {p.targets.length} target(s)</small>
-                    </button>
-                  ))}
-                </div>
-              );
-            })}
-          </div>
-        </div>
+        ) : (
+          <p className="planner-calendar-collapsed">
+            {visiblePosts.length === 0
+              ? "No planned dates yet. Add a date to a draft, then show the calendar to review it."
+              : String(visiblePosts.length) +
+                " planned item(s) saved. Show the month to review their dates."}
+          </p>
+        )}
       </Panel>
       <Panel>
         <h2>Publishing queue</h2>
