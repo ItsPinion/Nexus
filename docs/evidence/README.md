@@ -195,11 +195,3 @@ E-054 uses the existing synthetic Clerk E2E identity. The SSO callback was opene
 | E-055       | Ordered Nexus UI remediations and post-fix screenshots | 2026-12-20 | [Remediation log](../route-remediation-log.md); screenshots/route-remediation-2026-12-20/ | Records each route fix, desktop screenshot evidence, API directory authorization/privacy checks, build/type-check/format results, and remaining OAuth, second-user and mobile verification boundaries. |
 
 E-055 uses the existing synthetic Clerk Development identity. No conversation, post, profile edit or social-account connection was created during the visual checks. The chat picker therefore shows the truthful no-match state for this one-user workspace; its positive result behavior is covered by the isolated two-user API test.
-
-## Hard-edge oblique design pass (20 December 2026)
-
-| Evidence ID | Item                                                | Date       | Location                                                                                                              | What it proves                                                                                                                                                                                                  |
-| ----------- | --------------------------------------------------- | ---------- | --------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| E-056       | Site-wide square-corner and oblique geometry update | 2026-12-20 | [Remediation log](../route-remediation-log.md); screenshots/route-remediation-2026-12-20/sharp-edge-verification.json | All six primary DOM routes contain zero non-zero computed border radii; dialog verified; six desktop route captures and three 390px mobile captures saved without horizontal overflow; browser errors are zero. |
-
-E-056 changes presentation only. It does not change authentication, user data, drafts, messages, or social-provider behavior.
