@@ -196,3 +196,26 @@ The Phase 2 harness used a fresh disposable PostgreSQL database and cleaned up i
 - Run real Google OAuth and pending Clerk MFA/reset session tasks with an approved test account.
 - Repeat the screenshots at mobile and tablet widths.
 - Continue treating the current Clerk Development instance as demonstration/testing only.
+
+### Step 13 — Sharp-edge and oblique geometry
+
+**Problem:** The visual system still used rounded corners across native CSS declarations and generated Tailwind/shadcn utility classes. This left cards, controls, dialogs, avatars, navigation and other interface elements visually inconsistent with a sharp-edged design direction.
+
+**Change:** Added a central geometry override that sets every rendered element and pseudo-element to border-radius: 0. Replaced rounded card/control silhouettes with angular clipped polygons featuring diagonal cuts. Added slanted page-edge rules and skewed micro-label accents while keeping body text upright. Applied the treatment to cards, panels, dialogs, inputs, buttons, badges, navigation, avatars and the main workspace surfaces.
+
+**Verification:** Playwright scanned all rendered DOM elements on Overview, Planner, Chat, Analytics, Social Accounts and Profile settings. It found zero elements with a non-zero computed border radius. The open New conversation dialog also measured 0px. Six desktop routes and three 390px mobile routes were captured; mobile document width equalled viewport width on all three. The browser run had zero failed HTTP responses and zero JavaScript page errors.
+
+**Screenshots:**
+
+- [sharp-overview.png](evidence/screenshots/route-remediation-2026-12-20/sharp-overview.png)
+- [sharp-planner.png](evidence/screenshots/route-remediation-2026-12-20/sharp-planner.png)
+- [sharp-chat.png](evidence/screenshots/route-remediation-2026-12-20/sharp-chat.png)
+- [sharp-chat-dialog.png](evidence/screenshots/route-remediation-2026-12-20/sharp-chat-dialog.png)
+- [sharp-analytics.png](evidence/screenshots/route-remediation-2026-12-20/sharp-analytics.png)
+- [sharp-social-accounts.png](evidence/screenshots/route-remediation-2026-12-20/sharp-social-accounts.png)
+- [sharp-profile.png](evidence/screenshots/route-remediation-2026-12-20/sharp-profile.png)
+- [sharp-mobile-overview.png](evidence/screenshots/route-remediation-2026-12-20/sharp-mobile-overview.png)
+- [sharp-mobile-planner.png](evidence/screenshots/route-remediation-2026-12-20/sharp-mobile-planner.png)
+- [sharp-mobile-chat.png](evidence/screenshots/route-remediation-2026-12-20/sharp-mobile-chat.png)
+
+**Verification data:** [sharp-edge-verification.json](evidence/screenshots/route-remediation-2026-12-20/sharp-edge-verification.json)
