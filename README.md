@@ -199,7 +199,7 @@ The Phase 12 runner archives its output to `docs/evidence/phase-12-e2e-results.l
 
 ## Project documentation
 
-See [docs/README.md](docs/README.md) for the documentation index and [docs/plan.md](docs/plan.md) for the phase-by-phase execution roadmap. Requirements, architecture, technical decisions, development history, test results, report preparation notes, and evidence are maintained under `docs/`.
+See [docs/README.md](docs/README.md) for the documentation index, [the documentation closeout](docs/documentation-closeout-2026-12-21.md) for the final v1.0.0 documentation status, and [docs/plan.md](docs/plan.md) for the phase-by-phase execution roadmap. Requirements, architecture, technical decisions, development history, test results, report preparation notes, and evidence are maintained under `docs/`.
 
 ## Scope decisions
 
