@@ -14,6 +14,7 @@ This directory is the project record for Nexus and the source material for the i
 ## Release documents
 
 - [v1.0.0 release record](release-v1.0.0.md) — release scope, deployment, verification summary, accepted limitations and deferred work.
+- [Documentation closeout (21 December 2026)](documentation-closeout-2026-12-21.md) — final documentation index check, current GitHub workflow status, stale-reference reconciliation and declared-scope closure.
 - [Changelog](../CHANGELOG.md) — user-visible changes and release history.
 
 ## Documents
@@ -29,7 +30,7 @@ This directory is the project record for Nexus and the source material for the i
 - [Phase 12 security review](phase-12/security-review.md) — authentication/authorization review, dependency audit findings and residual risks.
 - [UI route audit](ui-route-audit.md) — 14 route screenshots, route-by-route visual review, usability findings, conditional Clerk task outcomes and prioritized recommendations.
 - [UI route remediation log](route-remediation-log.md) — ordered fixes, source changes, per-step screenshots, verification results and remaining boundaries.
-- [Current Phase 13 deployment status](phase-13/current-production-status-2026-12-19.md) — deployment topology, Neon state, Clerk environment classification and verification boundaries.
+- [Current Phase 13 deployment status](phase-13/current-production-status-2026-12-19.md) — dated deployment topology, Neon state, Clerk environment classification and verification boundaries (historical snapshot; see the documentation closeout for the latest repository status).
 - [Phase 13 hosted demo verification](evidence/phase-13-hosted-demo-check-2026-12-19.md) — Development key alignment, Vercel redeployments, live HTTP smoke results and the authenticated-browser verification boundary.
 - [Main-branch reconciliation](evidence/main-branch-reconciliation-2026-12-19.md) — Remote branch inventory, merged PR state, blob-level source checks and reconciliation of historical Phase 13 documentation.
 - [Phase 13 deployment architecture](phase-13/deployment-architecture.md) — current Vercel, Neon, API proxy, Socket.IO and Clerk environment topology.
