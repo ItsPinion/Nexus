@@ -160,14 +160,16 @@ The 30-minute Vercel warning/error query after the hosted demo redeployment retu
 
 ## 12. Evidence and acceptance checklist
 
+The following checklist records the hosted MVP/demo acceptance boundary. Items marked **deferred** are deliberately outside v1.0.0 and are not outstanding release tasks.
+
 - [x] Web and API deployments from the same reviewed `main` commit both reached READY.
 - [x] Web root, login and registration routes returned HTTP 200 after Clerk Development key alignment.
 - [x] API liveness and Neon-backed readiness returned HTTP 200.
 - [x] Same-origin protected profile and conversations routes returned the expected unauthenticated HTTP 401 without a token.
 - [x] Deployed web bundle was inspected and contains the Clerk Development publishable key/Frontend API host that matches the API environment.
-- [x] GitHub CI #86 and Secret Scan #153 passed on the branch-reconciliation baseline commit `f90d9827b45ca1e89d5cb969998a37cb20429387`. CI completed Phase 1 validation, PostgreSQL migrations, workspace type-check/build, API/database tests and formatting. A later documentation-only commit to this runbook/test log will trigger its own checks.
-- [ ] Complete the signed-in hosted Vercel browser journey: sign-in, verified-email link, profile update/reload, session restoration/logout and authenticated REST.
-- [ ] Verify authenticated Socket.IO connect, direct/group messaging, receipts and reconnect in the hosted browser.
+- [x] GitHub CI and Secret Scan passed on the consolidated main baseline; current workflow results are recorded in the [documentation closeout](../documentation-closeout-2026-12-21.md).
+- **Deferred beyond v1.0.0:** Signed-in hosted browser journey using Clerk Development (sign-in, verified-email link, profile update/reload, session restoration/logout and authenticated REST).
+- **Deferred beyond v1.0.0:** Authenticated hosted Socket.IO journey (connect, direct/group messaging, receipts and reconnect).
 
 ## 13. v1.0.0 release operating profile
 
@@ -176,3 +178,8 @@ The v1.0.0 release is the hosted MVP/demo scope accepted by the project owner. T
 The release includes the current implemented application features and mock social workflow. The operational boundaries in this runbook remain part of the release contract: presence/typing/rate-limit state is process-local, live social-provider integrations are not enabled, and no separately managed retained backup/restore service is claimed. The user-facing feature list and deferred scope are in [the release notes](../release-v1.0.0.md).
 
 No follow-up work is required to call the declared v1.0.0 MVP/demo scope released. Any change to the accepted environment, live-provider, scale or recovery boundaries belongs to a separately planned release.
+
+
+## 14. Documentation closeout — 21 December 2026
+
+The v1.0.0 hosted MVP/demo documentation set is closed and indexed. The two hosted authenticated-browser journeys listed above remain explicitly deferred by release scope; they are not unfinished documentation tasks or acceptance blockers for v1.0.0. The latest repository CI and Secret Scan results are recorded in [the documentation closeout](../documentation-closeout-2026-12-21.md). No production configuration or application data was changed as part of this documentation closeout.
